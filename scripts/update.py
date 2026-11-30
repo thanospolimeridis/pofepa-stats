@@ -90,7 +90,7 @@ def head(url):
         with urlopen(request, timeout=45) as response:
             if not safe_url(response.geturl()):
                 raise ValueError(f'Source redirected to an unapproved URL: {url} -> {response.geturl()}')
-            return dict(response.headers.items())
+            return response.headers  # case-insensitive lookups
     except FETCH_ERRORS:
         return None
     finally:
@@ -100,7 +100,7 @@ def head(url):
 def same_upload(url, path):
     """True when the site's ETag for an uploaded file is the cached file's MD5."""
     headers = head(url)
-    etag = (headers or {}).get('ETag', (headers or {}).get('etag', '')).strip('"')
+    etag = ((headers.get('ETag') if headers is not None else None) or '').strip('"')
     return len(etag) == 32 and etag == hashlib.md5(path.read_bytes()).hexdigest()
 
 
@@ -142,7 +142,7 @@ def check(cache_dir, staging, newest_seasons=2, deep=False):
     overlay.mkdir(parents=True)
     base, live = Cache(cache_dir, offline=True), Cache(overlay)
     report = {'checked_at': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'seasons': [],
-              'changes': [], 'unavailable': [], 'requests': 0}
+              'changes': [], 'unavailable': [], 'requests': 0, 'downloads': 0}
     reviewed = {r['url'] for r in json.loads((ROOT / 'data/document-reviews.json').read_text())}
 
     def cached(url, filename=None):
@@ -153,6 +153,7 @@ def check(cache_dir, staging, newest_seasons=2, deep=False):
 
     def fetch(url, filename=None):
         report['requests'] += 1
+        report['downloads'] += 1
         try:
             return live.get(url, filename)[1]
         except SourceUnavailable as error:
@@ -256,7 +257,8 @@ def counted(counts):
 
 
 def describe(report):
-    lines = [f'Checked {report["requests"]} sources (seasons {", ".join(report["seasons"])}).']
+    lines = [f'Checked {report["requests"]} sources, downloading {report["downloads"]} '
+             f'(seasons {", ".join(report["seasons"])}).']
     totals = Counter()
     for item in report['changes']:
         state = 'new' if item['new'] else 'changed'
@@ -359,7 +361,7 @@ def guard(control, new, report, reviews):
         raise Stop('Fixture ids are positional and these now name other teams (a row was inserted or removed '
                    'on the page); look at them by hand:\n  ' + '\n  '.join(moved[:20]))
     if cited:
-        raise Stop('Reviewed fixtures changed score:\n  ' + '\n  '.join(cited[:20]))
+        raise Stop('Fixtures with reviewed or unavailable match sheets changed score:\n  ' + '\n  '.join(cited[:20]))
 
 
 def unchanged_by_refreshes(data, cache):
@@ -415,8 +417,8 @@ def apply(report, cache_dir, staging, as_of, run_tests=True):
         for job in jobs:
             job.result()
     control, new = load(staging / 'control.json'), load(staging / 'new.json')
-    reviews = json.loads((ROOT / 'data/match-sheet-reviews.json').read_text())
-    cited = {r['fixture'] for r in reviews.values()}
+    cited = {r['fixture'] for name in ('match-sheet-reviews.json', 'match-sheet-unavailable.json')
+             for r in json.loads((ROOT / 'data' / name).read_text()).values()}
     guard(control, new, report, cited)
     delta = summary(control, new)
     try:
@@ -429,22 +431,27 @@ def apply(report, cache_dir, staging, as_of, run_tests=True):
     except Conflict as error:
         raise Stop(f'Merge conflict: {error}') from error
     validate(merged)
+    save(merged, staging / 'merged.json')
     cache = OverlayCache(cache_dir, overlay, unavailable)
     unchanged_by_refreshes(merged, cache)
     regions, unclassified = manifest(merged, cache_reader(cache_dir, overlay))
 
+    documents = {name: (ROOT / name).read_text(encoding='utf-8') for name in [*CLAIMS, 'data/competition-regions.json']}
     save(merged, ROOT / 'data/catalog')
     write_manifest(regions)
     for name in CLAIMS:
-        path = ROOT / name
-        path.write_text(sync(name, path.read_text(encoding='utf-8'), merged), encoding='utf-8')
+        (ROOT / name).write_text(sync(name, documents[name], merged), encoding='utf-8')
     if run_tests:
         log('Running the unit tests...')
         result = subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests'], cwd=ROOT,
                                 capture_output=True, text=True)
         if result.returncode:
-            raise Stop('The unit tests fail with the updated data. The changes are left in the working tree '
-                       'for inspection (git diff); capture/ was not changed.\n' + result.stderr[-4000:])
+            # Put everything back, so the next run starts from the same state.
+            save(catalog, ROOT / 'data/catalog')
+            for name, text in documents.items():
+                (ROOT / name).write_text(text, encoding='utf-8')
+            raise Stop('The unit tests fail with the updated data, so nothing was applied. The merged catalog '
+                       f'is in {staging / "merged.json"} for inspection.\n' + result.stderr[-4000:])
     moved = promote(overlay, cache_dir)
     shutil.rmtree(staging)
     return delta, moved, unclassified

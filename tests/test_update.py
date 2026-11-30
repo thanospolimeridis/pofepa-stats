@@ -1,4 +1,5 @@
 """The data update: what the check notices, and how the merge applies it."""
+from email.message import Message
 import hashlib
 import json
 from pathlib import Path
@@ -109,7 +110,7 @@ class ChangeTests(unittest.TestCase):
         update.guard({**control, 'fixtures': [fixture]}, {**control, 'fixtures': [{**fixture, 'score': [5, 0]}]}, report, set())
         with self.assertRaisesRegex(update.Stop, 'positional'):
             update.guard({**control, 'fixtures': [fixture]}, {**control, 'fixtures': [{**fixture, 'away': 'C'}]}, report, set())
-        with self.assertRaisesRegex(update.Stop, 'Reviewed fixtures'):
+        with self.assertRaisesRegex(update.Stop, 'reviewed or unavailable'):
             update.guard({**control, 'fixtures': [fixture]}, {**control, 'fixtures': [{**fixture, 'score': [5, 0]}]}, report, {'f1'})
         with self.assertRaisesRegex(update.Stop, 'no workbook'):
             update.guard({**control, 'fixtures': []}, {**control, 'matches': [{'id': 'm'}], 'fixtures': []}, report, set())
@@ -157,7 +158,9 @@ class CheckTests(unittest.TestCase):
         return body if isinstance(body, bytes) else body.encode()
 
     def head(self, url):
-        return {'ETag': '"' + hashlib.md5(self.site[url]).hexdigest() + '"'}
+        headers = Message()  # what urllib returns: header names in any case
+        headers['etag'] = '"' + hashlib.md5(self.site[url]).hexdigest() + '"'
+        return headers
 
     def check(self):
         return update.check(self.cache, self.staging)
@@ -172,6 +175,7 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(report['changes'], [])
         self.assertEqual(self.staged(), [])
         self.assertNotIn(BOOK, self.fetched)  # its ETag matched the cached copy
+        self.assertEqual(report['downloads'], report['requests'] - 1)
         self.assertIn('Nothing new to apply.', update.describe(report))
 
     def test_new_results_and_documents_are_staged_and_described(self):
