@@ -5,6 +5,12 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.2.2 — 2026-11-30
+
+- Add a data update that checks the site cheaply and applies only what changed
+- Update data from the source site (2026-11-30)
+- Restore files when the update's tests fail and guard unavailable-sheet fixtures
+
 ## 0.2.1 — 2026-11-28
 
 - Drop the focus frame around the page title after navigation
