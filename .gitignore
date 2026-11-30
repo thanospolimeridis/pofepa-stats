@@ -8,3 +8,4 @@ __pycache__/
 .qa/
 data/catalog.tmp/
 data/catalog.old/
+.update/

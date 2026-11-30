@@ -69,6 +69,20 @@ python3 scripts/cup_draws.py
 
 The collector discovers all linked workbooks and result seasons rather than maintaining a fixed month list. `--refresh` refetches sources; `--cache PATH` selects the raw cache; `--output PATH` stages a separate collection. Validation must pass before the output is atomically replaced. Only a source that cannot be fetched at all is deferred as unavailable; a parse error, a changed reviewed document or a missing tool such as `pdftotext` stops the run. A team round whose parallel columns do not align yields no fixtures and is listed under coverage as `unaligned_round`, with the number of results it prints. A refresh that changes a cached source keeps its previous bytes in `capture/replaced/`, and a failed refresh keeps the cached copy. The source-cell audit requires the original ignored `capture/` downloads.
 
+## Keeping the data current
+
+```sh
+python3 scripts/update.py --check    # what is new on the site; changes nothing (exit 3 when there is something to apply)
+python3 scripts/update.py            # check, then apply it to data/catalog/
+python3 scripts/update.py --commit   # the same, then commit the data update on the current branch
+```
+
+The check reads the ranking index, the landing pages of the two newest seasons and every competition page and document they link (about 100 requests, under a minute). It compares what the parsers read, not the page bytes, which change on every site publish. Uploaded workbooks and PDFs are compared by ETag, which is the file's MD5, so an unchanged file is not downloaded. New workbooks and seasons are always found; `--all-seasons` and `--deep` (every workbook, not only the last twelve months) widen the check. Fetched copies are staged in `.update/` and discarded when nothing changed, so a run with no news writes nothing.
+
+Applying runs two complete offline collections side by side: one from `capture/` as it is, which reproduces the committed catalog, and one with the new sources laid over it. Only their difference is merged into `data/catalog/` (`scripts/catalog_delta.py`), so a new month's workbook, a new competition or a re-identified athlete is handled exactly as a full collection handles it, while the catalog keeps its order. The update stops without changing anything if the merge meets a catalog value that differs from the earlier collection, if a fixture keeps its id but names other teams, if singles or rankings change without a new workbook, if validation fails, if the refresh scripts would still change the merged catalog, or if the unit tests fail. On success it updates the figures stated in this README and in `docs/SOURCES.md`, regenerates `data/competition-regions.json`, and only then moves the new sources into `capture/`, keeping replaced bytes in `capture/replaced/`.
+
+Two things stay with a person. A new version of a reviewed PDF or image is held in `capture/held/` and reported on every run until its transcription in `data/document-reviews.json` is checked again; the rest of the update goes ahead without it. New match-sheet links are added as pending reviews; their singles reach athlete histories through the monthly ranking workbook or a reviewed sheet. Publishing the update is a release (see [Deployment](#deployment)): `patch` for new results in covered competitions, `minor` for a new season or competition.
+
 ## Identity and evidence
 
 - Reviewed corrections expand beside the match to show the original record, corrected result, supporting match sheet, review note and document hash. Match CSV exports include structured source references and correction provenance.

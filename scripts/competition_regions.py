@@ -110,23 +110,35 @@ def attach_regions(data):
                                          else competition_type(event['name'], ' '.join(source_urls[s] for s in event['sources'])))
 
 
-def generate():
-    from dataset import load
-    data = load()
+def manifest(data, read):
+    """Regional context for every competition source, from the cached season pages.
+
+    `read(filename)` returns the cached bytes stored under the cache's standard
+    name for a URL, so an update can read newer pages before they are cached.
+    """
     urls = {s['url'] for s in data['sources'] if any(s['id'] in e['sources'] for e in data['events'] if e['kind'] == 'fixtures')}
     links, pages = {}, []
     for season in data['coverage']['season_inventory']:
         url = season['url']
         filename = hashlib.sha256(url.encode()).hexdigest()[:16] + '.html'  # the cache's standard name for this URL
-        body = (ROOT / 'capture' / filename).read_bytes()
+        body = read(filename)
         pages.append({'url': url, 'sha256': hashlib.sha256(body).hexdigest()})
         for target, context in regional_links(body.decode(), url).items():
             if target in urls:
                 links.setdefault(target, {**context, 'page': url})
-    output = {'pages': pages, 'links': links}
+    return {'pages': pages, 'links': links}, sorted(urls - links.keys())
+
+
+def write_manifest(output):
     (ROOT / 'data/competition-regions.json').write_text(json.dumps(output, ensure_ascii=False, indent=2) + '\n')
-    print(f'Regional source context retained for {len(links)} / {len(urls)} competition sources.')
-    for url in sorted(urls - links.keys()):
+
+
+def generate():
+    from dataset import load
+    output, unclassified = manifest(load(), lambda filename: (ROOT / 'capture' / filename).read_bytes())
+    write_manifest(output)
+    print(f'Regional source context retained for {len(output["links"])} / {len(output["links"]) + len(unclassified)} competition sources.')
+    for url in unclassified:
         print('Unclassified:', url)
 
 

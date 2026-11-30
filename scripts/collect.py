@@ -101,6 +101,10 @@ class Cache:
         self.offline, self.refresh = offline, refresh
         self.sources = {}
 
+    def file(self, filename):
+        """Where a cached source lives. OverlayCache reads newer copies first."""
+        return self.path / filename
+
     @staticmethod
     def fetch(url):
         request = Request(url, headers={"User-Agent": "pofepa-stats/0.1 (public sports archive)"})
@@ -117,7 +121,7 @@ class Cache:
         if not safe_url(url):
             raise ValueError(f"Unapproved source URL: {url}")
         filename = filename or uid("", url) + Path(urlparse(url).path).suffix
-        path = self.path / filename
+        path = self.file(filename)
         meta_path = path.with_suffix(path.suffix + ".meta.json")
         if (self.refresh or not path.exists()) and not self.offline:
             try:
@@ -152,6 +156,29 @@ class Cache:
         sid = uid("s-", url)
         self.sources[sid] = {"id": sid, **metadata, "sha256": sha(body), "bytes": len(body)}
         return sid, path
+
+
+class OverlayCache(Cache):
+    """The cache as it would be with newer copies of some sources laid over it.
+
+    Offline and read-only: a source in `overlay` is read from there, every
+    other source from `base`. Nothing is written to either folder, so the base
+    cache stays the record of what the committed catalog was built from.
+    """
+    def __init__(self, base, overlay, unavailable=()):
+        super().__init__(Path(base), offline=True)
+        self.overlay, self.unavailable = Path(overlay), set(unavailable)
+
+    def file(self, filename):
+        newer = self.overlay / filename
+        return newer if newer.exists() else self.path / filename
+
+    def get(self, url, filename=None):
+        # A newly linked source that could not be fetched is deferred, as an
+        # online collection would defer it, rather than stopping the run.
+        if url in self.unavailable and not self.file(filename or uid("", url) + Path(urlparse(url).path).suffix).exists():
+            raise SourceUnavailable(f"{url}: not fetched")
+        return super().get(url, filename)
 
 
 def ranking_rows(sheet):
