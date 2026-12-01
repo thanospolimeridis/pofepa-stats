@@ -83,6 +83,16 @@ Applying runs two complete offline collections side by side: one from `capture/`
 
 Two things stay with a person. A new version of a reviewed PDF or image is held in `capture/held/` and reported on every run until its transcription in `data/document-reviews.json` is checked again; the rest of the update goes ahead without it. New match-sheet links are added as pending reviews; their singles reach athlete histories through the monthly ranking workbook or a reviewed sheet. `capture/` and the branch holding the updated catalog move together: once an update has moved new sources into a clone's `capture/`, merge its data commit into `develop` before running another update or an offline collection from that clone. Publishing the update is a release (see [Deployment](#deployment)): `patch` for new results in covered competitions, `minor` for a new season or competition.
 
+### Every Monday
+
+```sh
+.venv/bin/python scripts/weekly_update.py --install     # schedule it (Mondays 08:00, or --hour/--minute)
+.venv/bin/python scripts/weekly_update.py --dry-run     # what a run would find and do; applies and pushes nothing
+.venv/bin/python scripts/weekly_update.py --uninstall   # remove the schedule
+```
+
+`scripts/weekly_update.py` runs the update unattended through launchd on this Mac, since `capture/` exists only here. It works in its own clone on `develop` (`../pofepa-stats-updater`, created by `--install`) and uses this checkout's `capture/`. A run fast-forwards the clone, runs `update.py --commit`, runs `scripts/check_all.sh`, pushes `develop`, and then publishes a `patch` release, but only when every commit since the last release is a data update and none of them adds a competition or a season. Anything else (other unreleased work on `develop`, or a minor release) stops at `develop` for a person to release. Afterwards it fast-forwards this checkout's `develop` when that is checked out without changes, so `capture/` and the catalog stay together. A failed step pushes nothing and keeps its commit in the clone; the next run checks and pushes it first. Each run posts a notification and writes a log and `last-run.json` to `~/Library/Logs/pofepa-stats/`. A Mac that is asleep at the time runs the job when it wakes; one that is shut down skips that week. launchd starts the virtual environment's Python directly because macOS grants it access to `~/Documents`, which it refuses to a shell script.
+
 ## Identity and evidence
 
 - Reviewed corrections expand beside the match to show the original record, corrected result, supporting match sheet, review note and document hash. Match CSV exports include structured source references and correction provenance.
