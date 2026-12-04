@@ -1,11 +1,15 @@
 """The README badges drawn for a release: what they say, their colour and their shape."""
 from pathlib import Path
 import sys
+import io
+import tempfile
 import unittest
+from unittest import mock
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
+import badges as badges_script  # noqa: E402
 from badges import BLUE, GREY, badges, coverage_color, svg, text_width  # noqa: E402
 
 SVG = '{http://www.w3.org/2000/svg}'
@@ -60,6 +64,30 @@ class BadgeSetTests(unittest.TestCase):
                                  'python-coverage.svg': (['python coverage', '50%'], '#dfb317'),
                                  'js-coverage.svg': (['js coverage', '99%'], '#97ca00')})
         self.assertNotIn('release.svg', badges(MEASURED, None), 'a copy without VERSION has no release to name')
+
+
+
+class CommandTests(unittest.TestCase):
+    def test_draws_every_badge_into_the_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / 'dist' / 'badges'
+            with mock.patch.object(badges_script, 'measure', return_value=MEASURED) as measured, \
+                    mock.patch.object(badges_script, 'read_version', return_value='1.2.3'), \
+                    mock.patch.object(sys, 'argv', ['badges.py', str(Path(tmp) / 'coverage'), str(folder)]), \
+                    mock.patch('sys.stdout', new_callable=io.StringIO) as out:
+                badges_script.main()
+            measured.assert_called_once_with(Path(tmp) / 'coverage')
+            self.assertEqual(sorted(p.name for p in folder.iterdir()), ['js-coverage.svg', 'python-coverage.svg', 'release.svg'])
+            self.assertIn('v1.2.3', (folder / 'release.svg').read_text())
+            self.assertEqual(out.getvalue(), f'Drew js-coverage.svg, python-coverage.svg, release.svg in {folder}.\n')
+
+    def test_no_recording_draws_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / 'badges'
+            with mock.patch.object(sys, 'argv', ['badges.py', tmp, str(folder)]), \
+                    self.assertRaisesRegex(SystemExit, 'No badges: there is no Python recording'):
+                badges_script.main()
+            self.assertFalse(folder.exists())
 
 
 if __name__ == '__main__':

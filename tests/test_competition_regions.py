@@ -1,11 +1,15 @@
+import hashlib
 import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from competition_regions import attach_regions, named_region, regional_links
+import competition_regions
+from competition_regions import attach_regions, manifest, named_region, regional_links, write_manifest
 from dataset import load
 
 
@@ -65,6 +69,40 @@ class CompetitionRegionTests(unittest.TestCase):
             self.assertIn(url, sources)
             self.assertIn(context['page'], pages)
             self.assertTrue(context['heading'])
+
+
+class ManifestTests(unittest.TestCase):
+    SEASON = 'https://www.pofepa.gr/2026-2027.html'
+    PAGE = ('<div id="wsite-content"><div class="paragraph"><strong>Κεντρική Μακεδονία</strong><br>'
+            '<a href="a1.html">Α1 Κατηγορία</a> <a href="cup.html">Κύπελλο</a></div></div>')
+
+    def test_records_each_page_and_the_context_of_every_competition_source(self):
+        a1, cup, lost = (f'https://www.pofepa.gr/{name}.html' for name in ('a1', 'cup', 'lost'))
+        data = {'coverage': {'season_inventory': [{'url': self.SEASON}]},
+                'sources': [{'id': 's-a1', 'url': a1}, {'id': 's-cup', 'url': cup}, {'id': 's-lost', 'url': lost},
+                            {'id': 's-book', 'url': 'https://www.pofepa.gr/uploads/book.xlsx'}],
+                'events': [{'kind': 'fixtures', 'sources': ['s-a1', 's-cup', 's-lost']},
+                           {'kind': 'singles', 'sources': ['s-book']}]}
+        body = self.PAGE.encode()
+        name = hashlib.sha256(self.SEASON.encode()).hexdigest()[:16] + '.html'
+        read = mock.Mock(side_effect=lambda filename: body)
+        output, unclassified = manifest(data, read)
+        read.assert_called_once_with(name)
+        self.assertEqual(output['pages'], [{'url': self.SEASON, 'sha256': hashlib.sha256(body).hexdigest()}])
+        self.assertEqual(sorted(output['links']), [a1, cup])
+        self.assertEqual(output['links'][cup], {'region': 'central-macedonia', 'heading': 'Κεντρική Μακεδονία',
+                                                'label': 'Κύπελλο', 'competition_type': 'cup', 'page': self.SEASON})
+        self.assertEqual(unclassified, [lost])
+
+    def test_the_manifest_is_written_as_indented_json(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / 'data').mkdir()
+            with mock.patch.object(competition_regions, 'ROOT', Path(tmp)):
+                write_manifest({'pages': [], 'links': {'u': {'region': 'Αττική'}}})
+            text = (Path(tmp) / 'data/competition-regions.json').read_text()
+        self.assertEqual(json.loads(text), {'pages': [], 'links': {'u': {'region': 'Αττική'}}})
+        self.assertIn('"region": "Αττική"', text)
+        self.assertTrue(text.endswith('}\n'))
 
 
 if __name__ == '__main__':
