@@ -37,6 +37,7 @@ routes.push('events?region=crete&season=2025-2026','events?region=central-macedo
 routes.push('event/e-872537db429e91ee','event/e-076a3ed10707b3f2','event/e-c3a3dcdc39edcc8e','event/e-df9707fab1c9c47f','event/e-5d1c3230f89cd9aa','event/e-d7de6d7827232949','events?competition=cup');
 routes.push('event/e-517d2fa8e574a147','event/e-517d2fa8e574a147?page=1','event/e-517d2fa8e574a147?page=99');
 const otherSeasonEvent=db.events.find(e=>e.kind==='singles'&&e.season==='2024-2025');
+routes.push('home?list=BET%2050-59','home?list=%CE%93%CE%A5%CE%9D%CE%91%CE%99%CE%9A%CE%A9%CE%9D','home?list=nonsense');
 routes.push('matches?season=2025-2026','matches?q=papadopoulos&season=2025-2026','matches?season=2025-2026&event='+otherSeasonEvent.id,'matches?view=teams&season=2025-2026','nonexistent','event/missing');
 const fullMatches=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync('dist/data/matches.json.gz')));
 const eventSeason=new Map(db.events.map(e=>[e.id,e.season]));
@@ -124,6 +125,11 @@ for(const language of ['el','en']) for(const route of routes){
     assert.equal((html.match(/<td class="source-cell">/g)||[]).length,Math.min(size,about.sources.length),'Source inventory is paginated');
     assert(html.includes('data-page-key="sheetpage"')&&html.includes('data-page-key="sourcepage"'),'Long audit lists have pagers');
   }
+  if(route.startsWith('home?list=BET')){
+    const latest=db.coverage.ranking_periods.at(-1),snaps=db.snapshots.filter(s=>s.region==='national'&&s.list==='BET 50-59'&&s.period<=latest).sort((a,b)=>a.period<b.period?-1:1);
+    for(const s of snaps.slice(-2))assert(requests.includes(s.archive),route+' loads its list and the month before: '+s.period);
+    assert.equal(requests.filter(r=>r.startsWith('data/r-')).length,2,route+' loads no other ranking tables');
+  }
   if(route==='home'){
     const season=db.events.filter(e=>e.kind==='singles'&&e.region==='national').map(e=>e.season).sort().at(-1).replace('-','–');
     assert(app.innerHTML.includes(language==='el'?'Αγωνιστική περίοδος '+season:season+' season'),'Home competitions follow the newest season in the data');
@@ -165,17 +171,25 @@ for(const language of ['el','en']){
   assert.equal(points(profile('')),points(profile('?season=2025-2026')),'Match season must not shorten ranking history');
   assert.notEqual(metrics(profile('')),metrics(profile('?season=2025-2026')),'Season must update match statistics');
   assert(profile('').indexOf('id="athlete-rankings"')<profile('').indexOf('id="athlete-matches"'),'Keep ranking chart before matches');
-  // Home layout: totals in the hero, then the latest-ranking banner, a compact ranking and linked competitions.
+  // Home layout: heading and search, list links, then the ranking with its context tiles, then recent results.
   const home=rendered.get(language+':home'),at=text=>home.indexOf(text),count=(html,pattern)=>(html.match(pattern)||[]).length;
   assert(home.includes(`<b>POFEPA STATS</b> · <a class="source-link version-link" href="https://github.com/thanospolimeridis/pofepa-stats/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">v${fs.readFileSync('VERSION','utf8').trim()}</a>`),'The footer names the release and links to its notes');
-  assert(at('class="stats-band"')>0&&at('class="stats-band"')<at('<main'),'Home statistics sit in the hero');
-  assert(at('<main')<at('class="latest-ranking"')&&at('class="latest-ranking"')<at('class="grid-two"'),'The latest-ranking banner opens the page content');
-  const homeRanking=home.match(/<section class="panel home-card home-ranking">[\s\S]*?<\/section>/)[0];
-  assert.equal(count(homeRanking,/<th /g),4,'The home ranking names its category once, above the table');
-  assert.equal(count(homeRanking,/class="rank-chip"/g),6,'Home ranking positions are chips');
-  assert.equal(count(home,/<a class="event-row" href="#event\//g),4,'Each home competition is one linked row');
+  assert(at('<main')<at('class="home-head"')&&at('class="home-head"')<at('class="chips home-tabs"')&&at('class="chips home-tabs"')<at('class="home-board"'),'Home opens with its heading, then the list links, then the board');
+  assert(at('class="home-board"')<at('<td class="match-players">'),'Recent results follow the ranking board');
+  const tabs=home.match(/<nav class="chips home-tabs"[\s\S]*?<\/nav>/)[0];
+  assert.equal(count(tabs,/aria-current="page"/g),1,'Exactly one ranking list is current');
+  assert(tabs.includes('href="#home"')&&count(tabs,/href="#home\?list=/g)>=3,'The first list is plain #home, the others carry list=');
+  const lead=home.match(/<section class="panel lead-ranking"[\s\S]*?<\/section>/)[0];
+  assert.equal(count(lead,/<td class="rank-num/g),10,'The home ranking shows the top ten');
+  assert.equal(count(lead,/<span class="move /g),10,'Each row shows its change from the month before');
+  assert(lead.includes('href="#rankings?class=GENERAL"'),'The full-table link opens the same list');
+  for(const id of ['home-gainers','home-months','home-regions'])assert(home.includes(`id="${id}"`),'Home shows the '+id+' tile');
+  assert.equal(count(home.match(/class="month-bars"[\s\S]*?<\/div>/)[0],/<span /g),13,'Thirteen months of matches');
+  const women=rendered.get(language+':home?list=%CE%93%CE%A5%CE%9D%CE%91%CE%99%CE%9A%CE%A9%CE%9D');
+  assert(women.includes('href="#rankings?class=WOMEN"')&&women.includes('aria-current="page">'+(language==='el'?'Γυναίκες':'Women')+'</a>'),'A chosen list is shown and marked current');
+  assert.equal(rendered.get(language+':home?list=nonsense').match(/<section class="panel lead-ranking"[\s\S]*?<\/section>/)[0],lead,'An unknown list falls back to the overall ranking');
   const rankings=rendered.get(language+':rankings');
-  assert(rankings.includes('<span class="badge neutral">')&&!rankings.includes('class="rank-chip"'),'Full ranking tables keep the category column and plain positions');
+  assert(rankings.includes('<span class="badge neutral">'),'Full ranking tables keep the category column');
   // Match rows carry each player's games beside the name; score bars scale to the most frequent score.
   assert(count(home,/<td class="match-players">/g)>0,'Home lists recent matches');
   for(const html of [home,profile('')])assert.equal(count(html,/class="set-score"/g),2*count(html,/<td class="match-players">/g),'Every player in a match row carries their games');
@@ -202,5 +216,20 @@ assert(!app.innerHTML.includes('Loading archive'),'Rendering failure must not le
 handlers.click({target:{closest:()=>({id:'reload',dataset:{}})}});
 assert(reloaded,'Recovery must refresh the index as well as the player data');
 console.log('Passed stale deployment recovery check.');
+
+// The month before is context only: if its table cannot be fetched, home still
+// shows the latest ranking, without the change column or the points-gained tile.
+{const latest=db.coverage.ranking_periods.at(-1);
+  const previous=db.snapshots.filter(s=>s.region==='national'&&s.list==='ΓΕΝΙΚΟΣ'&&s.period<latest).sort((a,b)=>a.period<b.period?-1:1).at(-1);
+  const app={innerHTML:'',addEventListener(){}},errors=[];
+  const context={Pofepa:C,PofepaEvidence:Evidence,PofepaAthleteStats:AthleteStats,document:{getElementById:id=>id==='site-data'?{textContent:JSON.stringify(manifest)}:app,documentElement:{},querySelector:()=>({addEventListener(){}})},location:{hash:'#home'},window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:()=>'el'},URLSearchParams,Intl,console:{error:error=>errors.push(error)},setTimeout,clearTimeout,Blob,Response,DecompressionStream,Uint8Array,atob,
+    fetch:async path=>path.split('?')[0]===previous.archive?new Response('',{status:503}):new Response(fs.readFileSync('dist/'+path.split('?')[0]))};
+  vm.runInNewContext(fs.readFileSync('src/app.js','utf8'),context,require('./lib/source.js')('app.js',{timeout:10000}));
+  await context.window.pofepaReady;
+  assert.equal(errors.length,0,'A missing previous month is not an error');
+  const lead=app.innerHTML.match(/<section class="panel lead-ranking"[\s\S]*?<\/section>/)?.[0]||'';
+  assert.equal((lead.match(/<td class="rank-num/g)||[]).length,10,'The latest ranking still shows');
+  assert(!lead.includes('class="move ')&&!app.innerHTML.includes('id="home-gainers"'),'Without the month before there is no change column or gainers tile');
+  console.log('Passed home without the previous month.');}
 
 })().catch(error=>{console.error(error);process.exitCode=1;});

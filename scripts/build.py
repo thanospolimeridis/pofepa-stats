@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build lazy GitHub Pages data shards and a self-contained offline archive."""
 import base64
-from collections import defaultdict
+from collections import Counter, defaultdict
 import gzip
 import hashlib
 import json
@@ -136,7 +136,9 @@ def build():
     data['player_redirects'] = json.loads((ROOT / 'data/player-redirects.json').read_text())
     stamp(data, read_version())
     data['ranking_index'] = 'https://www.pofepa.gr/piiotanualphakappaepsilonsigmaf-alphaxiiotaomicronlambdaomicrongammaetasigmaetasigmaf.html'
-    html = (ROOT / 'src/template.html').read_text()
+    # Derived after stamp(), so the data hash covers only the catalog itself.
+    data['matches_by_month'] = sorted(Counter(m['date'][:7] for m in data['matches']).items())
+    html =(ROOT / 'src/template.html').read_text()
     for marker, filename in [('STYLE', 'style.css'), ('CORE', 'core.js'), ('EVIDENCE', 'evidence.js'), ('ATHLETES', 'athlete-stats.js'), ('APP', 'app.js')]:
         html = html.replace(f'/*{marker}*/', (ROOT / 'src' / filename).read_text())
     dist = ROOT / 'dist'
