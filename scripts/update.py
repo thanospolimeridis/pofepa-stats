@@ -35,7 +35,9 @@ On success it rewrites the figures that README.md and docs/SOURCES.md state,
 regenerates data/competition-regions.json, commits (with --commit), and only
 then moves the staged sources into capture/ (keeping replaced bytes in
 capture/replaced/). Any error before that puts the files back. A run stopped
-while moving sources leaves .update/applied.json, and the next run finishes it.
+while moving sources leaves .update/applied.json, and the next run finishes it,
+or, when the catalog no longer records those sources, sets it aside in
+.update-discarded-<time>/ for a person.
 
 Some changes wait for a person instead of stopping the rest:
 
@@ -45,6 +47,9 @@ Some changes wait for a person instead of stopping the rest:
   are positional, so a row was inserted, removed or renamed) is held there too;
 - a new workbook or season that could not be downloaded keeps the ranking
   index change waiting until it can;
+- a ranking index that drops a workbook whose placeholder players or results
+  reviewed match sheets name is held: a re-issued workbook gives those records
+  new ids, so the reviews must be pointed at the new ones by hand;
 - records the update removes are listed in its report and commit, so the
   weekly job does not publish them unreviewed.
 
