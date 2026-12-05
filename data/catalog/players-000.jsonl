@@ -3770,17 +3770,17 @@
 {"id":"p-2926","registration":"2926","name":"ΑΝΔΡΕΟΥ ΑΛΕΞΑΝΔΡΟΣ","aliases":[],"club":"c-9018fb397d81d90e","category":"ANE 18-39","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2953","registration":"2953","name":"ΞΑΝΘΟΠΟΥΛΟΣ ΑΛΕΞΑΝΔΡΟΣ","aliases":[],"club":"c-8cca71a76d497eb2","category":"BET 30-39","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2822","registration":"2822","name":"ΜΠΟΥΡΟΥΣ ΠΕΤΡΟΣ","aliases":[],"club":"c-62c72b9b745d6036","category":"BET 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
-{"id":"p-2927","registration":"2927","name":"ΒΕΡΕΚΕΤΗΣ ΜΗΝΑΣ","aliases":[],"club":"c-4fb2fa797fb0ab44","category":"ANE 18-39","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
-{"id":"p-2928","registration":"2928","name":"ΜΠΑΧΑΣ ΣΤΑΜΑΤΙΟΣ","aliases":[],"club":"c-4fb2fa797fb0ab44","category":"BET 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2684","registration":"2684","name":"ΣΤΑΥΡΟΠΟΥΛΟΣ ΝΙΚΟΛΑΟΣ","aliases":[],"club":"c-f4c43075104008bc","category":"BET 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2718-b536ffb8","registration":"2718","name":"ΠΑΠΑΓΕΩΡΓΙΟΥ ΗΛΙΑΣ","aliases":[],"club":"c-701bca828c7e6be0","category":"ANE 18-39","period":"2026-10","provisional":false,"identity_conflict":true,"historical_identity":""}
 {"id":"p-2973","registration":"2973","name":"ΚΑΛΑΪΤΖΗΣ ΔΗΜΗΤΡΙΟΣ","aliases":[],"club":"c-babf054344e4f61d","category":"BET 30-39","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2860","registration":"2860","name":"ΤΖΟΥΦΡΑΣ ΜΙΧΑΗΛ","aliases":[],"club":"c-006570b58edf0456","category":"ANE 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
+{"id":"p-2927","registration":"2927","name":"ΒΕΡΕΚΕΤΗΣ ΜΗΝΑΣ","aliases":[],"club":"c-4fb2fa797fb0ab44","category":"ANE 18-39","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2841","registration":"2841","name":"ΚΑΛΑΒΡΥΤΙΝΟΣ ΑΓΙΣ-ΝΙΚΟΛΑΟΣ","aliases":[],"club":"c-8e1b2045147e8a6d","category":"ANE 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2861","registration":"2861","name":"ΣΙΜΟΝΙΑΝ ΣΙΜΩΝ","aliases":[],"club":"c-650a40d83ab33928","category":"ANE 18-39","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-5573","registration":"5573","name":"ΛΕΓΓΕΡΗΣ ΑΓΓΕΛΟΣ","aliases":[],"club":"","category":"BET 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2840","registration":"2840","name":"ΜΕΣΣΑΔΟΣ ΝΙΚΟΛΑΟΣ","aliases":[],"club":"c-8e1b2045147e8a6d","category":"BET 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2858","registration":"2858","name":"ΠΛΙΑΣΣΑΣ ΕΛΕΥΘΕΡΙΟΣ","aliases":[],"club":"c-006570b58edf0456","category":"ANE 18-39","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
+{"id":"p-2928","registration":"2928","name":"ΜΠΑΧΑΣ ΣΤΑΜΑΤΙΟΣ","aliases":[],"club":"c-4fb2fa797fb0ab44","category":"BET 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2945","registration":"2945","name":"ΜΟΡΦΙΑΔΑΚΗΣ ΕΥΑΓΓΕΛΟΣ","aliases":[],"club":"c-f3784b589b4b9c93","category":"ANE 60-64","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2942","registration":"2942","name":"ΛΑΟΥΡΑΣ ΠΑΥΛΟΣ","aliases":[],"club":"c-5f7b4b2cbc9f84dd","category":"BET 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2906","registration":"2906","name":"ΑΤΤΙΚΟΣ ΙΩΑΝΝΗΣ","aliases":[],"club":"c-21167cbef79d755e","category":"ANE 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
@@ -3791,7 +3791,6 @@
 {"id":"p-2900","registration":"2900","name":"ΒΟΤΣΗΣ ΣΤΑΥΡΟΣ","aliases":[],"club":"c-458ecc8f3f9aacd5","category":"BET 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2893","registration":"2893","name":"ΦΟΥΡΤΟΥΛΑΚΗΣ ΙΩΑΝΝΗΣ","aliases":[],"club":"c-fdef47517cad673f","category":"BET 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2940","registration":"2940","name":"ΑΣΑΡΙΩΤΗΣ ΚΥΡΙΑΚΟΣ","aliases":[],"club":"c-458ecc8f3f9aacd5","category":"ANE 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
-{"id":"p-2987","registration":"2987","name":"ΧΡΗΣΤΙΔΗΣ ΘΩΜΑΣ","aliases":[],"club":"c-279b57814682f972","category":"ANE 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2876","registration":"2876","name":"ΝΟΜΙΚΟΣ ΑΛΕΞΑΝΔΡΟΣ-ΓΕΩΡΓΙΟΣ","aliases":[],"club":"c-cabd6fb3898bdb49","category":"ANE 18-39","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2921","registration":"2921","name":"ΠΑΝΟΡΜΙΟΥ ΒΑΣΙΛΙΚΗ-ΑΝΝΑ","aliases":[],"club":"c-8b76970fde8cbf6a","category":"ΓΥΝ BET","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2930","registration":"2930","name":"ΜΠΡΑΝΤΙΝΟ ΑΝΔΡΕΑΣ","aliases":[],"club":"c-c31548b00a72eeea","category":"ANE 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
@@ -3809,6 +3808,7 @@
 {"id":"p-2834","registration":"2834","name":"ΚΟΥΤΡΑΚΗ ΕΥΣΤΑΘΙΑ","aliases":[],"club":"c-1ef27c1e72879ef7","category":"ΓΥΝ ΑΝΕ","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2838","registration":"2838","name":"ΚΩΣΤΟΥΡΟΣ ΜΗΝΑΣ","aliases":[],"club":"c-8e1b2045147e8a6d","category":"ANE 18-39","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2986","registration":"2986","name":"ΚΟΛΙΟΣ ΔΗΜΗΤΡΙΟΣ","aliases":[],"club":"c-fc3aa1266d2e82aa","category":"ANE 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
+{"id":"p-2987","registration":"2987","name":"ΧΡΗΣΤΙΔΗΣ ΘΩΜΑΣ","aliases":[],"club":"c-279b57814682f972","category":"ANE 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2873","registration":"2873","name":"ΓΕΩΡΓΙΑΔΗΣ ΠΑΥΛΟΣ","aliases":[],"club":"c-3ed0aa7e804ba6dd","category":"ANE 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2496","registration":"2496","name":"ΜΠΡΙΣΚΟΛΑΣ ΓΕΩΡΓΙΟΣ","aliases":[],"club":"c-28ec06441273f5c5","category":"BET 30-39","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2824","registration":"2824","name":"ΤΣΙΑΒΟΣ ΙΩΑΝΝΗΣ","aliases":[],"club":"c-7d75d95c525c6cba","category":"BET 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
@@ -3818,14 +3818,14 @@
 {"id":"p-2979","registration":"2979","name":"ΠΑΠΑΝΤΗΣ ΦΩΤΙΟΣ","aliases":[],"club":"c-4341280fb76abcb3","category":"ANE 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-5571","registration":"5571","name":"ΡΑΧΙΑΝΙΩΤΗΣ ΑΝΔΡΕΑΣ","aliases":[],"club":"","category":"BET 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2960","registration":"2960","name":"ΦΑΤΣΕΑΣ ΧΡΗΣΤΟΣ","aliases":[],"club":"c-17b61c4285165e8a","category":"ANE 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
-{"id":"p-2825","registration":"2825","name":"ΞΥΛΟΓΙΑΝΝΗΣ ΓΕΩΡΓΙΟΣ","aliases":[],"club":"c-7d75d95c525c6cba","category":"BET 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2848","registration":"2848","name":"ΣΤΑΜΟΥΛΙΑΣ ΑΝΑΣΤΑΣΙΟΣ","aliases":[],"club":"c-046e0cdfa97dc7eb","category":"BET 30-39","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2917","registration":"2917","name":"ΛΑΛΙΩΤΗ ΜΠΕΤΤΥ","aliases":[],"club":"c-21167cbef79d755e","category":"ΓΥΝ ΑΝΕ","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2968","registration":"2968","name":"ΠΑΠΑΔΗΜΗΤΡΙΟΥ ΓΕΩΡΓΙΟΣ","aliases":[],"club":"c-ddfb090669505e5a","category":"ANE 18-39","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
+{"id":"p-2825","registration":"2825","name":"ΞΥΛΟΓΙΑΝΝΗΣ ΓΕΩΡΓΙΟΣ","aliases":[],"club":"c-7d75d95c525c6cba","category":"BET 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2837","registration":"2837","name":"ΔΕΜΙΡΤΖΟΓΛΟΥ ΣΤΑΥΡΟΣ","aliases":[],"club":"c-8e1b2045147e8a6d","category":"ANE 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
-{"id":"p-2897","registration":"2897","name":"ΓΙΑΚΟΥΜΟΓΛΟΥ ΓΕΩΡΓΙΟΣ","aliases":[],"club":"c-cc575e8d6331a42d","category":"ANE 70+","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
-{"id":"p-2911","registration":"2911","name":"ΚΑΓΙΑΜΠΑΚΗΣ ΧΡΙΣΤΟΦΟΡΟΣ","aliases":[],"club":"c-cc575e8d6331a42d","category":"ANE 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2898","registration":"2898","name":"ΚΥΡΙΑΚΙΔΗΣ ΝΕΚΤΑΡΙΟΣ","aliases":[],"club":"c-cc575e8d6331a42d","category":"ANE 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
+{"id":"p-2911","registration":"2911","name":"ΚΑΓΙΑΜΠΑΚΗΣ ΧΡΙΣΤΟΦΟΡΟΣ","aliases":[],"club":"c-cc575e8d6331a42d","category":"ANE 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
+{"id":"p-2897","registration":"2897","name":"ΓΙΑΚΟΥΜΟΓΛΟΥ ΓΕΩΡΓΙΟΣ","aliases":[],"club":"c-cc575e8d6331a42d","category":"ANE 70+","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2816","registration":"2816","name":"ΠΑΠΑΚΩΝΣΤΑΝΤΙΝΟΥ ΚΩΝΣΤΑΝΤΙΝΟΣ","aliases":[],"club":"c-301c764e70a95062","category":"ANE 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2935","registration":"2935","name":"ΚΟΛΟΚΑ ΑΙΜΙΛΙΑ ΑΙΚΑΤΕΡΙΝΗ","aliases":[],"club":"c-f476f3eb39b55c8f","category":"ΓΥΝ BET","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2889","registration":"2889","name":"ΚΑΡΥΣΤΙΟΣ ΕΛΕΥΘΕΡΙΟΣ","aliases":[],"club":"c-77d7ce110aba28a8","category":"ANE 18-39","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
@@ -3844,9 +3844,9 @@
 {"id":"p-2967","registration":"2967","name":"ΒΛΑΧΟΣ ΙΩΑΝΝΗΣ","aliases":[],"club":"c-ddfb090669505e5a","category":"ANE 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2859","registration":"2859","name":"ΣΗΜΑΝΤΗΡΗΣ ΓΕΩΡΓΙΟΣ","aliases":[],"club":"c-006570b58edf0456","category":"ANE 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2980","registration":"2980","name":"ΒΟΥΡΓΟΥΤΖΗΣ ΠΑΝΑΓΙΩΤΗΣ","aliases":[],"club":"c-4341280fb76abcb3","category":"ANE 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
+{"id":"p-2977","registration":"2977","name":"ΣΠΑΛΑ ΕΥΓΕΝΙΑ","aliases":[],"club":"c-7ad5f9055c4f1536","category":"ΓΥΝ ΑΝΕ","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2978","registration":"2978","name":"ΛΙΒΑΝΟΣ ΙΩΑΝΝΗΣ","aliases":[],"club":"c-4341280fb76abcb3","category":"ANE 50-59","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2969","registration":"2969","name":"ΖΑΧΟΣ ΘΩΜΑΣ","aliases":[],"club":"c-17b61c4285165e8a","category":"ANE 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
-{"id":"p-2977","registration":"2977","name":"ΣΠΑΛΑ ΕΥΓΕΝΙΑ","aliases":[],"club":"c-7ad5f9055c4f1536","category":"ΓΥΝ ΑΝΕ","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2976","registration":"2976","name":"ΚΑΡΑΜΑΝΩΛΗ ΑΓΓΕΛΙΚΗ","aliases":[],"club":"c-7ad5f9055c4f1536","category":"ΓΥΝ ΑΝΕ","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"p-2975","registration":"2975","name":"ΣΤΑΥΡΟΠΟΥΛΟΣ ΣΤΑΥΡΟΣ","aliases":[],"club":"c-7ad5f9055c4f1536","category":"ANE 40-49","period":"2026-10","provisional":false,"identity_conflict":false,"historical_identity":""}
 {"id":"u-7f83b0a4a0f26184","registration":"","name":"ΠΕΤΡΑΚΗ ΕΜΜΑΝΟΥΕΛΑ","aliases":[],"club":"c-b37511798131838f","category":"","period":"2011-10","provisional":true}
@@ -9126,4 +9126,4 @@
 {"id":"u-8a97fadb62b414fd","registration":"","name":"ΚΟΧΥΛΗΣ ΝΙΚΟΛΑΟΣ","aliases":[],"club":"","category":"","period":"2026-09","provisional":true}
 {"id":"u-77e9dabb0f9020b5","registration":"","name":"ΠΑΠΑΔΟΠΟΥΛΟΣ ΧΡΗΣΤΟΣ","aliases":[],"club":"","category":"","period":"2026-09","provisional":true}
 {"id":"u-7cc418133d7e8abd","registration":"","name":"ΤΑΡΑΜΠΟΥΛΟΥΣ ΖΑΚ","aliases":[],"club":"c-5693d9e79629555f","category":"","period":"2026-09","provisional":true}
-{"id":"u-ded023a5b8bec5dd","registration":"","name":"ΤΑΡΑΜΠΟΥΛΟΥΣ ΖΑΚ","aliases":[],"club":"c-5693d9e79629555f","category":"","period":"2026-10","provisional":true}
+{"id":"u-508db9f8f08b9f6c","registration":"","name":"ΤΑΡΑΜΠΟΥΛΟΥΣ ΖΑΚ","aliases":[],"club":"c-5693d9e79629555f","category":"","period":"2026-10","provisional":true}
