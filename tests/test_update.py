@@ -221,6 +221,54 @@ class CheckTests(unittest.TestCase):
         self.assertEqual([u['url'] for u in report['unavailable']], [LEAGUE])
         self.assertEqual(report['changes'], [])
 
+    def test_a_page_whose_rows_name_other_teams_is_held_and_the_rest_goes_ahead(self):
+        other = BASE + '2026-2027-b.html'
+        self.site[SEASON] = season_page([(LEAGUE, 'Α1'), (other, 'Β'), (CUP, 'Κύπελλο')])
+        self.site[other] = league_page([('Χ', 'Υ', '3-5')])
+        # A row inserted at the top: every later row's positional id now names other teams.
+        self.site[LEAGUE] = league_page([('ΝΕΑ', 'ΟΜΑΔΑ', '1/12'), ('ΑΚΤΩΡ', 'PLAYS7', '5-2'), ('ΠΡΟΟΔΟΣ', 'ΑΤΝ', '2/12')])
+        report = self.check()
+        page = next(c for c in report['changes'] if c['url'] == LEAGUE)
+        self.assertTrue(page['held'])
+        self.assertEqual(page['fixtures']['teams_changed'], 2)
+        self.assertEqual({c['url'] for c in update.applicable(report)}, {SEASON, other})
+        text = update.describe(report)
+        self.assertIn('(changed; held because 2 fixture row(s) now name other teams; look at the page by hand)', text)
+        self.assertNotIn('changed teams.', text.splitlines()[-1])  # held rows are not in the totals
+        update.hold(report, self.staging, self.cache)
+        self.assertEqual((self.cache / 'held' / Path(page['held']).name).read_text(), self.site[LEAGUE])
+
+    def test_an_index_change_waits_for_a_workbook_that_could_not_be_fetched(self):
+        new_book = BASE + 'uploads/5/7/2/5/5725823/rl_be_11-2026.xlsx'
+        self.site[INDEX] = index_page([(BOOK, 'ΟΚΤ/2026'), (new_book, 'ΝΟΕ/2026')])
+        self.site[new_book] = b'november'
+
+        def fetch(url):
+            if url == new_book:
+                raise collect.URLError('down')
+            return self.fetch(url)
+        with mock.patch.object(collect.Cache, 'fetch', side_effect=fetch):
+            report = self.check()
+        self.assertEqual(report['changes'], [])
+        self.assertEqual(report['waiting'], ['rl_be_11-2026.xlsx'])
+        self.assertNotIn('rankings.html', self.staged())
+        self.assertIn('Ranking index change waiting for rl_be_11-2026.xlsx', update.describe(report))
+        report = self.check()  # once it can be fetched, it is an ordinary change
+        self.assertEqual({c['kind'] for c in report['changes']}, {'index', 'workbook'})
+
+    def test_an_index_change_waits_for_a_new_season_that_could_not_be_fetched(self):
+        new_season = BASE + '2027-2028.html'
+        self.site[INDEX] = self.site[INDEX].replace('<a href="/2026-2027.html">', '<a href="/2027-2028.html">2027-2028</a><a href="/2026-2027.html">')
+
+        def fetch(url):
+            if url == new_season:
+                raise collect.URLError('down')
+            return self.fetch(url)
+        with mock.patch.object(collect.Cache, 'fetch', side_effect=fetch):
+            report = self.check()
+        self.assertEqual(report['waiting'], ['2027-2028'])
+        self.assertFalse(any(c['kind'] == 'index' for c in report['changes']))
+
     def test_promote_keeps_the_replaced_bytes(self):
         self.site[LEAGUE] = league_page([('ΑΚΤΩΡ', 'PLAYS7', '5-2'), ('ΠΡΟΟΔΟΣ', 'ΑΤΝ', '2/12')])
         self.check()

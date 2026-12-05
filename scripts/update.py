@@ -19,25 +19,38 @@ committed catalog, and one with the staged sources laid over it. Only the
 difference between them is merged into data/catalog/ (scripts/catalog_delta.py),
 so new workbooks, new competitions and re-identified athletes are handled
 exactly as a full collection handles them, while the catalog keeps its order.
+Every run first checks that each source the catalog records is in capture/
+with the bytes the catalog records; when it is not, the update stops and
+`--repair` puts back the recorded copies kept in capture/replaced/.
+
 The update stops, changing nothing, when:
 
 - a merge meets a catalog value that differs from the earlier collection;
 - a fixture keeps its id but its teams change (fixture ids are positional);
 - singles, athletes or rankings change although no workbook did;
-- the cached copy of a changed source is not the one the catalog records;
 - the merged catalog fails validation, or the refresh scripts would still
   change it, or the unit tests fail.
 
 On success it rewrites the figures that README.md and docs/SOURCES.md state,
-regenerates data/competition-regions.json, and only then moves the staged
-sources into capture/ (keeping replaced bytes in capture/replaced/).
+regenerates data/competition-regions.json, commits (with --commit), and only
+then moves the staged sources into capture/ (keeping replaced bytes in
+capture/replaced/). Any error before that puts the files back. A run stopped
+while moving sources leaves .update/applied.json, and the next run finishes it.
 
-Two things are left for a person. A new version of a reviewed PDF or image
-(data/document-reviews.json pins each to its SHA-256) is held in capture/held/
-for a fresh visual review and reported on every run until it is reviewed; the
-rest of the update goes ahead without it. Individual match sheets are not
-transcribed: new sheet links become pending reviews. Publishing stays a
-release (README, "Deployment").
+Some changes wait for a person instead of stopping the rest:
+
+- a new version of a reviewed PDF or image (data/document-reviews.json pins
+  each to its SHA-256) is held in capture/held/ for a fresh visual review;
+- a competition page whose fixture rows now name other teams (fixture ids
+  are positional, so a row was inserted, removed or renamed) is held there too;
+- a new workbook or season that could not be downloaded keeps the ranking
+  index change waiting until it can;
+- records the update removes are listed in its report and commit, so the
+  weekly job does not publish them unreviewed.
+
+Each held item is reported on every run until it is dealt with. Individual
+match sheets are not transcribed: new sheet links become pending reviews.
+Publishing stays a release (README, "Deployment").
 """
 import argparse
 from collections import Counter
@@ -69,6 +82,8 @@ from workbooks import inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 NEWS = 3
+APPLIED = 'applied.json'  # in the staging folder: the update got past its tests
+UPDATE_PATHS = ['data/catalog', 'data/competition-regions.json', *CLAIMS]
 DOCUMENT_TYPES = ('.pdf', '.jpg', '.jpeg', '.png')
 RESULT_TYPES = ('.html', *DOCUMENT_TYPES)
 
@@ -239,12 +254,39 @@ def check(cache_dir, staging, newest_seasons=2, deep=False):
             if previous == after:
                 discard(new)
                 continue
-            change('page', url, f'{season} · {after["title"] or label}', old, season=season,
-                   fixtures=fixture_changes(previous['fixtures'], after['fixtures']),
+            counts = fixture_changes(previous['fixtures'], after['fixtures'])
+            # Fixture ids are positional: a row that now names other teams means
+            # rows moved. That page waits for a person; the rest goes ahead.
+            held = {'held': new.name} if counts.get('teams_changed') else {}
+            change('page', url, f'{season} · {after["title"] or label}', old, season=season, fixtures=counts,
                    title_changed=bool(old) and previous['title'] != after['title'],
-                   skipped_rounds=[len(previous['skipped']), len(after['skipped'])] if previous['skipped'] != after['skipped'] else None)
+                   skipped_rounds=[len(previous['skipped']), len(after['skipped'])] if previous['skipped'] != after['skipped'] else None,
+                   **held)
+    withhold_index(report, overlay, base, books, menu)
     (staging / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=1) + '\n')
     return report
+
+
+def withhold_index(report, overlay, base, books, menu):
+    """Keep a ranking index change waiting while a workbook or season it adds could not be fetched.
+
+    Applied without them, the next collection would read a link to a source
+    that is in neither the cache nor the staging folder and stop.
+    """
+    failed = {u['url'] for u in report['unavailable']}
+    missing = [b['filename'] for b in books if b['url'] in failed and not (overlay / b['filename']).exists()
+               and not base.file(b['filename']).exists()]
+    missing += [name for name, url in menu if url in failed and not base.file(uid('', url) + Path(urlparse(url).path).suffix).exists()]
+    index = next((c for c in report['changes'] if c['kind'] == 'index'), None)
+    if not missing or index is None:
+        return
+    dependent = {b['url'] for b in books if b['filename'] in index['new_workbooks']}
+    for item in [index, *(c for c in report['changes'] if c['kind'] == 'workbook' and c['url'] in dependent)]:
+        report['changes'].remove(item)
+        name = 'rankings.html' if item is index else item['url'].rsplit('/', 1)[-1]
+        for path in (overlay / name, overlay / (name + '.meta.json')):
+            path.unlink(missing_ok=True)
+    report['waiting'] = missing
 
 
 FIXTURE_LABELS = {'results': 'new results', 'scores_changed': 'changed scores', 'sheet_links': 'new match-sheet links',
@@ -264,8 +306,13 @@ def describe(report):
         state = 'new' if item['new'] else 'changed'
         if item['kind'] == 'page':
             counts = item['fixtures']
-            totals.update(counts)
+            if not item.get('held'):
+                totals.update(counts)
             parts = [counted(counts)] if counts else []
+            if item.get('held'):
+                lines.append(f'  {item["label"]} (changed; held because {counts["teams_changed"]} fixture row(s) now '
+                             f'name other teams; look at the page by hand): {", ".join(parts)}')
+                continue
             if item.get('skipped_rounds'):
                 parts.append('unaligned rounds {} -> {}'.format(*item['skipped_rounds']))
             if item.get('title_changed'):
@@ -283,6 +330,8 @@ def describe(report):
             lines.append(f'  {item["kind"].title()} {item["label"]} ({state})')
     for item in report['unavailable']:
         lines.append(f'  Could not fetch {item["url"]}: {item["detail"]}')
+    if report.get('waiting'):
+        lines.append(f'  Ranking index change waiting for {", ".join(report["waiting"])}, which could not be fetched.')
     if totals:
         lines.append(f'Team fixtures: {counted(totals)}.')
     if not applicable(report):
@@ -304,6 +353,91 @@ def hold(report, staging, cache_dir):
                 if (overlay / name).exists():
                     (overlay / name).replace(folder / name)
             item['held'] = str(folder / item['held'])
+
+
+# ---------------------------------------------------------------- capture/ and the catalog
+
+def cache_name(url, books):
+    """The file in capture/ that holds a catalog source."""
+    if url == RANKINGS:
+        return 'rankings.html'
+    return books.get(url) or uid('', url) + Path(urlparse(url).path).suffix
+
+
+def out_of_step(catalog, cache_dir):
+    """Sources the catalog records whose cached copy is missing or holds other bytes."""
+    books = {b['url']: b['filename'] for b in catalog['coverage'].get('workbook_inventory', [])}
+    problems = []
+    for source in catalog['sources']:
+        name = cache_name(source['url'], books)
+        path = cache_dir / name
+        if not path.exists():
+            problems.append((source, name, 'missing'))
+        elif sha(path.read_bytes()) != source['sha256']:
+            problems.append((source, name, 'other bytes'))
+    return problems
+
+
+def require_in_step(catalog, cache_dir):
+    problems = out_of_step(catalog, cache_dir)
+    if problems:
+        listed = '\n  '.join(f'{source["url"]} ({state})' for source, _, state in problems[:10])
+        raise Stop(f'capture/ does not hold the sources data/catalog records ({len(problems)}):\n  {listed}\n'
+                   'An earlier update may have stopped part-way, or this checkout is behind the branch that moved '
+                   'capture/. Bring the checkout up to date, discard uncommitted data changes from an interrupted '
+                   'update, or run update.py --repair to put back the recorded copies.')
+
+
+def repair(catalog, cache_dir):
+    """Put back the recorded copy of each out-of-step source from capture/replaced/.
+
+    The copy it replaces is kept there too, so nothing is lost; the next check
+    finds the site's newer version again.
+    """
+    restored, unrepairable = [], []
+    for source, name, state in out_of_step(catalog, cache_dir):
+        kept = cache_dir / 'replaced' / f'{name}.{source["sha256"][:12]}'
+        if not kept.exists() or sha(kept.read_bytes()) != source['sha256']:
+            unrepairable.append(f'{source["url"]} ({state}; no recorded copy in capture/replaced/)')
+            continue
+        target = cache_dir / name
+        meta, target_meta = kept.with_name(kept.name + '.meta.json'), target.with_name(target.name + '.meta.json')
+        if target.exists():
+            current = target.read_bytes()
+            aside = cache_dir / 'replaced' / f'{name}.{sha(current)[:12]}'
+            if not aside.exists():
+                write_atomic(aside, current)
+                if target_meta.exists():
+                    write_atomic(aside.with_name(aside.name + '.meta.json'), target_meta.read_bytes())
+        write_atomic(target, kept.read_bytes())
+        if meta.exists():
+            write_atomic(target_meta, meta.read_bytes())
+        restored.append(source['url'])
+    return restored, unrepairable
+
+
+def removals(control, new):
+    """What the new collection drops that the earlier one had, one line each."""
+    def ids(data, table):
+        return {r['id']: r for r in data.get(table, []) if isinstance(r, dict) and 'id' in r}
+    lines = []
+    sources_now = ids(new, 'sources')
+    for source_id, source in sorted(ids(control, 'sources').items()):
+        if source_id not in sources_now:
+            lines.append(f'source {source["url"]}')
+    events_now, events_then, fixtures_now = ids(new, 'events'), ids(control, 'events'), ids(new, 'fixtures')
+    gone = Counter(f.get('event') for fid, f in ids(control, 'fixtures').items() if fid not in fixtures_now)
+    for event_id, event in sorted(events_then.items()):
+        if event_id not in events_now:
+            lines.append(f'competition {event.get("name") or event_id} with {gone.pop(event_id, 0)} fixtures')
+    for event_id, count in sorted(gone.items(), key=lambda kv: str(kv[0])):
+        name = (events_now.get(event_id) or events_then.get(event_id) or {}).get('name') or event_id
+        lines.append(f'{count} fixture(s) of {name}')
+    for table in ('players', 'matches', 'snapshots', 'clubs'):
+        count = len(ids(control, table).keys() - ids(new, table).keys())
+        if count:
+            lines.append(f'{count} {table}')
+    return lines
 
 
 # ---------------------------------------------------------------- apply
@@ -405,14 +539,26 @@ def promote(overlay, cache_dir):
     return moved
 
 
+def recorded_unavailable(catalog):
+    """Linked sources the catalog lists as not fetched; collecting again must defer them too."""
+    return [d['url'] for d in catalog['coverage'].get('deferred', []) if d.get('reason') == 'source_unavailable']
+
+
 def apply(report, cache_dir, staging, as_of, run_tests=True):
+    """Merge the staged sources into the catalog; return (delta, unclassified, removed).
+
+    Nothing is moved into capture/ here: that is finish(), after the commit.
+    """
     overlay = staging / 'sources'
     catalog = load()
     preflight(catalog, report, cache_dir)
-    unavailable = [u['url'] for u in report['unavailable']]
+    before = recorded_unavailable(catalog)
+    unavailable = sorted({u['url'] for u in report['unavailable']} | set(before))
     log(f'Collecting twice (from {catalog["coverage"]["as_of"]} sources, and with the new ones), about two minutes...')
     with ProcessPoolExecutor(2) as pool:
-        jobs = [pool.submit(collect_into, str(cache_dir), None, catalog['coverage']['as_of'], str(staging / 'control.json'), []),
+        # The earlier collection reads capture/ alone, deferring what the catalog deferred.
+        jobs = [pool.submit(collect_into, str(cache_dir), str(staging / 'no-overlay'), catalog['coverage']['as_of'],
+                            str(staging / 'control.json'), before),
                 pool.submit(collect_into, str(cache_dir), str(overlay), as_of, str(staging / 'new.json'), unavailable)]
         for job in jobs:
             job.result()
@@ -420,7 +566,7 @@ def apply(report, cache_dir, staging, as_of, run_tests=True):
     cited = {r['fixture'] for name in ('match-sheet-reviews.json', 'match-sheet-unavailable.json')
              for r in json.loads((ROOT / 'data' / name).read_text()).values()}
     guard(control, new, report, cited)
-    delta = summary(control, new)
+    delta, removed = summary(control, new), removals(control, new)
     try:
         merged = merge(catalog, control, new)
         # Applying the catalog's own differences to the new collection must
@@ -437,33 +583,60 @@ def apply(report, cache_dir, staging, as_of, run_tests=True):
     regions, unclassified = manifest(merged, cache_reader(cache_dir, overlay))
 
     documents = {name: (ROOT / name).read_text(encoding='utf-8') for name in [*CLAIMS, 'data/competition-regions.json']}
-    save(merged, ROOT / 'data/catalog')
-    write_manifest(regions)
-    for name in CLAIMS:
-        (ROOT / name).write_text(sync(name, documents[name], merged), encoding='utf-8')
-    if run_tests:
-        log('Running the unit tests...')
-        result = subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests'], cwd=ROOT,
-                                capture_output=True, text=True)
-        if result.returncode:
-            # Put everything back, so the next run starts from the same state.
-            save(catalog, ROOT / 'data/catalog')
-            for name, text in documents.items():
-                (ROOT / name).write_text(text, encoding='utf-8')
-            raise Stop('The unit tests fail with the updated data, so nothing was applied. The merged catalog '
-                       f'is in {staging / "merged.json"} for inspection.\n' + result.stderr[-4000:])
-    moved = promote(overlay, cache_dir)
+    try:
+        save(merged, ROOT / 'data/catalog')
+        write_manifest(regions)
+        for name in CLAIMS:
+            (ROOT / name).write_text(sync(name, documents[name], merged), encoding='utf-8')
+        if run_tests:
+            log('Running the unit tests...')
+            result = subprocess.run([sys.executable, '-m', 'unittest', 'discover', '-s', 'tests'], cwd=ROOT,
+                                    capture_output=True, text=True)
+            if result.returncode:
+                raise Stop('The unit tests fail with the updated data, so nothing was applied. The merged catalog '
+                           f'is in {staging / "merged.json"} for inspection.\n' + result.stderr[-4000:])
+    except BaseException:
+        # Any failure, an interruption included, puts everything back: capture/ is untouched until finish().
+        save(catalog, ROOT / 'data/catalog')
+        for name, text in documents.items():
+            (ROOT / name).write_text(text, encoding='utf-8')
+        raise
+    (staging / APPLIED).write_text(json.dumps({'report': report, 'delta': delta, 'removed': removed},
+                                              ensure_ascii=False) + '\n', encoding='utf-8')
+    return delta, unclassified, removed
+
+
+def finish(staging, cache_dir):
+    """Move the staged sources into capture/; safe to repeat after an interruption."""
+    moved = promote(staging / 'sources', cache_dir) if (staging / 'sources').exists() else 0
     shutil.rmtree(staging)
-    return delta, moved, unclassified
+    return moved
+
+
+def resume(staging, cache_dir, commit_it):
+    """Finish an update that got past its tests but stopped before capture/ was complete.
+
+    Returns a description of what was done, or None when nothing was waiting.
+    """
+    if not (staging / APPLIED).exists():
+        return None
+    record = json.loads((staging / APPLIED).read_text(encoding='utf-8'))
+    if load() != load(staging / 'merged.json'):
+        # The catalog was put back since: the staged sources belong to nothing.
+        shutil.rmtree(staging)
+        return 'Discarded an interrupted update whose catalog changes are no longer in place.'
+    committed = commit_it and commit(record['report'], record['delta'], record.get('removed', []))
+    moved = finish(staging, cache_dir)
+    return (f'Finished an interrupted update: {"committed it and " if committed else ""}'
+            f'moved {moved} fetched sources into {cache_dir}.')
 
 
 def changed_paths():
-    paths = ['data/catalog', 'data/competition-regions.json', *CLAIMS]
-    status = subprocess.run(['git', 'status', '--porcelain', '--', *paths], cwd=ROOT, capture_output=True, text=True, check=True)
-    return paths if status.stdout.strip() else []
+    status = subprocess.run(['git', 'status', '--porcelain', '--', *UPDATE_PATHS], cwd=ROOT, capture_output=True, text=True, check=True)
+    return UPDATE_PATHS if status.stdout.strip() else []
 
 
-def commit(report, delta):
+def commit(report, delta, removed=()):
     staged = subprocess.run(['git', 'diff', '--cached', '--name-only'], cwd=ROOT, capture_output=True, text=True, check=True)
     if staged.stdout.strip():
         raise Stop('Other changes are already staged; commit or unstage them first.')
@@ -474,6 +647,8 @@ def commit(report, delta):
     for item in report['changes']:
         totals.update(item.get('fixtures', {}))
     body = [describe(report), '', 'Catalog: ' + json.dumps(delta, ensure_ascii=False)]
+    if removed:
+        body += ['', 'Removed:', *(f'  - {line}' for line in removed)]
     subject = f'Update data from the source site ({date.today().isoformat()})'
     subprocess.run(['git', 'add', '-A', '--', *paths], cwd=ROOT, check=True)
     subprocess.run(['git', 'commit', '-q', '-m', subject, '-m', '\n'.join(body)], cwd=ROOT, check=True)
@@ -491,6 +666,7 @@ def main():
     parser.add_argument('--as-of', default=date.today().isoformat())
     parser.add_argument('--cache', type=Path, default=ROOT / 'capture')
     parser.add_argument('--staging', type=Path, default=ROOT / '.update')
+    parser.add_argument('--repair', action='store_true', help='put back the recorded copies of out-of-step sources in capture/')
     args = parser.parse_args()
     cache_dir = args.cache.resolve()
     with open(cache_dir / '.update.lock', 'w') as lock:
@@ -499,6 +675,18 @@ def main():
         except BlockingIOError:
             sys.exit('Another update is using this cache; try again when it has finished.')
         try:
+            if args.repair:
+                restored, unrepairable = repair(load(), cache_dir)
+                log(f'Put back {len(restored)} recorded source(s) in {cache_dir}.')
+                for line in unrepairable:
+                    log(f'  Cannot repair: {line}')
+                return 1 if unrepairable else 0
+            if (args.staging / APPLIED).exists() and args.check:
+                raise Stop(f'An interrupted update is waiting in {args.staging}; run update.py without --check to finish it.')
+            finished = resume(args.staging, cache_dir, args.commit)
+            if finished:
+                log(finished)
+            require_in_step(load(), cache_dir)
             report = check(cache_dir, args.staging, 10 ** 6 if args.all_seasons else args.seasons, args.deep)
             log(describe(report))
             if args.check:
@@ -510,20 +698,24 @@ def main():
             if not applicable(report):
                 shutil.rmtree(args.staging)
                 return 0
-            delta, moved, unclassified = apply(report, cache_dir, args.staging, args.as_of, not args.no_tests)
+            delta, unclassified, removed = apply(report, cache_dir, args.staging, args.as_of, not args.no_tests)
         except Stop as error:
             log(f'\nStopped: {error}')
             return 1
-    log(f'\nApplied: {json.dumps(delta, ensure_ascii=False)}')
-    log(f'Moved {moved} fetched sources into {cache_dir}.')
-    added = {item['url'] for item in report['changes'] if item['new']}
-    for url in unclassified:
-        if url in added:
-            log(f'New competition without a regional heading on its season page: {url}')
-    if args.commit:
-        log('Committed.' if commit(report, delta) else 'Nothing to commit.')
-    else:
-        log('Review with git diff, then commit data/catalog, data/competition-regions.json, README.md and docs/SOURCES.md.')
+        log(f'\nApplied: {json.dumps(delta, ensure_ascii=False)}')
+        if removed:
+            log('Removed by this update (the weekly job will not publish it on its own):\n  ' + '\n  '.join(removed))
+        added = {item['url'] for item in report['changes'] if item['new']}
+        for url in unclassified:
+            if url in added:
+                log(f'New competition without a regional heading on its season page: {url}')
+        # Commit first, then move the sources: a run stopped in between is finished by resume().
+        if args.commit:
+            log('Committed.' if commit(report, delta, removed) else 'Nothing to commit.')
+        moved = finish(args.staging, cache_dir)
+        log(f'Moved {moved} fetched sources into {cache_dir}.')
+        if not args.commit:
+            log('Review with git diff, then commit data/catalog, data/competition-regions.json, README.md and docs/SOURCES.md.')
     return 0
 
 

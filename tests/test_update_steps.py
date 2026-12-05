@@ -263,9 +263,12 @@ class MainTests(unittest.TestCase):
         self.staging.mkdir()
         self.found = report()
         self.applied = []
+        self.order = []
         for patch in (mock.patch.object(update, 'check', side_effect=lambda *args: self.found),
                       mock.patch.object(update, 'apply', side_effect=self.apply),
-                      mock.patch.object(update, 'commit', return_value=True)):
+                      mock.patch.object(update, 'commit', side_effect=lambda *a: self.order.append('commit') or True),
+                      mock.patch.object(update, 'finish', side_effect=lambda *a: self.order.append('finish') or 2),
+                      mock.patch.object(update, 'require_in_step'), mock.patch.object(update, 'load')):
             patch.start()
             self.addCleanup(patch.stop)
 
@@ -275,7 +278,7 @@ class MainTests(unittest.TestCase):
             raise self.outcome
         return self.outcome
 
-    outcome = ({'fixtures': {'changed': 1}}, 2, [])
+    outcome = ({'fixtures': {'changed': 1}}, [], [])
 
     def main(self, *options):
         argv = ['update.py', '--cache', str(self.cache), '--staging', str(self.staging), *options]
@@ -305,7 +308,7 @@ class MainTests(unittest.TestCase):
 
     def test_applying_reports_what_moved_and_commits_when_asked(self):
         self.found = report(self.PAGE, self.NEW_PAGE)
-        self.outcome = ({'fixtures': {'changed': 1}}, 2, [self.NEW_PAGE['url'], LEAGUE])
+        self.outcome = ({'fixtures': {'changed': 1}}, [self.NEW_PAGE['url'], LEAGUE], [])
         code, out = self.main('--commit', '--no-tests')
         self.assertEqual(code, 0)
         self.assertEqual(self.applied, [False])
@@ -313,10 +316,18 @@ class MainTests(unittest.TestCase):
         self.assertIn(f'Moved 2 fetched sources into {self.cache.resolve()}.', out)
         self.assertIn(f'New competition without a regional heading on its season page: {self.NEW_PAGE["url"]}', out)
         self.assertEqual(out.count('New competition without'), 1)  # only pages the update added
-        self.assertTrue(out.rstrip().endswith('Committed.'))
-        update.commit.return_value = False
-        self.assertTrue(self.main('--commit')[1].rstrip().endswith('Nothing to commit.'))
+        self.assertIn('Committed.', out)
+        self.assertEqual(self.order, ['commit', 'finish'])  # capture/ moves only after the commit
+        update.commit.side_effect = lambda *a: False
+        self.assertIn('Nothing to commit.', self.main('--commit')[1])
         self.assertEqual(self.applied[-1], True)
+
+    def test_removals_are_listed(self):
+        self.found = report(self.PAGE)
+        self.outcome = ({'fixtures': {'removed': 3}}, [], ['3 fixture(s) of Α1'])
+        code, out = self.main('--commit')
+        self.assertEqual(code, 0)
+        self.assertIn('Removed by this update (the weekly job will not publish it on its own):\n  3 fixture(s) of Α1', out)
 
     def test_without_commit_it_says_what_to_review(self):
         self.found = report(self.PAGE)
@@ -324,6 +335,7 @@ class MainTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn('Review with git diff', out)
         update.commit.assert_not_called()
+        self.assertEqual(self.order, ['finish'])
 
     def test_a_stop_exits_one_and_says_why(self):
         self.found = report(self.PAGE)
