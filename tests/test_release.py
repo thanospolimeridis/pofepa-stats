@@ -1,4 +1,5 @@
 import datetime as dt
+import io
 import os
 from pathlib import Path
 import shutil
@@ -6,10 +7,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'scripts'))
 from build import read_version
+import release
 from release import ReleaseError, bump, cut, released, with_section
 
 DAY = dt.date(2026, 11, 21)
@@ -198,6 +201,65 @@ class PublishGuardTests(unittest.TestCase):
             self.assertEqual(self.push(root, 'develop', 'develop:main', 'v1.0.1').returncode, 0)
             self.assertEqual(self.push(root, 'v1.0.0^{commit}:main', '--force').returncode, 0, 'an earlier release can be put back')
             self.assertEqual(remote_main(), release)
+
+
+
+class ReleaseCommandTests(unittest.TestCase):
+    """What scripts/release.py prints and refuses, run against a throwaway repository."""
+
+    def command(self, root, *argv):
+        with mock.patch.object(release, 'ROOT', root), mock.patch.object(sys, 'argv', ['release.py', *argv]), \
+                mock.patch('sys.stdout', new_callable=io.StringIO) as out:
+            release.main()
+        return out.getvalue()
+
+    def test_without_arguments_it_shows_what_is_waiting(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = repository(tmp)
+            out = self.command(root)
+            self.assertIn('VERSION: 1.0.0', out)
+            self.assertIn('Last release: none yet', out)
+            self.assertIn('Cut the first one with: python3 scripts/release.py 1.0.0', out)
+            cut(root, '1.0.0', DAY)
+            self.assertIn('Nothing is waiting to be released.', self.command(root))
+            commit(root, 'page.txt', 'a', 'Add a page')
+            out = self.command(root)
+            self.assertIn('Last release: v1.0.0', out)
+            self.assertIn('1 commit(s) since v1.0.0:\n  - Add a page', out)
+
+    def test_a_cut_prints_the_publish_command_and_whether_the_guard_is_installed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = repository(tmp)
+            out = self.command(root, '1.0.0')
+            self.assertIn('Release 1.0.0 is committed and tagged v1.0.0 on develop. Nothing has been pushed.', out)
+            self.assertIn('PUBLISH=1 git push --atomic origin develop develop:main v1.0.0', out)
+            self.assertIn('does not have the current publish guard', out)
+            (root/'scripts'/'hooks').mkdir(parents=True)
+            shutil.copy(ROOT/'scripts'/'hooks'/'pre-push', root/'scripts'/'hooks'/'pre-push')
+            shutil.copy(ROOT/'scripts'/'hooks'/'pre-push', root/'.git'/'hooks'/'pre-push')
+            commit(root, 'page.txt', 'a', 'Add a page')
+            git(root, 'add', 'scripts')
+            git(root, 'commit', '--quiet', '-m', 'Track the guard')
+            out = self.command(root, 'patch', '--summary', 'One line')
+            self.assertIn('tagged v1.0.1', out)
+            self.assertNotIn('publish guard', out)
+            self.assertIn('- One line', (root/'CHANGELOG.md').read_text())
+
+    def test_refusals_name_the_reason(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = repository(tmp)
+            cases = [(('--summary', 'x'), '--summary describes a release'),
+                     (('sideways',), "Expected major, minor, patch or a version such as 1.4.2, not 'sideways'"),
+                     (('patch',), '1.0.0 is in VERSION but was never released')]
+            for argv, reason in cases:
+                with self.subTest(argv), self.assertRaisesRegex(SystemExit, 'Not released: ' + reason):
+                    self.command(root, *argv)
+            git(root, 'rm', '--quiet', 'VERSION')
+            git(root, 'commit', '--quiet', '-m', 'Drop VERSION')
+            with self.assertRaisesRegex(ReleaseError, 'no VERSION file to count from'):
+                cut(root, 'minor', DAY)
+            with self.assertRaisesRegex(ReleaseError, 'git branch --show-current failed'):
+                cut(Path(tmp), '1.0.0', DAY)  # not a repository
 
 
 if __name__ == '__main__':

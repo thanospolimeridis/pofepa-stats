@@ -2,13 +2,16 @@
 import json
 from pathlib import Path
 import sys
+import io
 import tempfile
 import unittest
+from unittest import mock
 
 import coverage
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
+import code_coverage  # noqa: E402
 from code_coverage import (CoverageError, javascript_coverage, line_spans, lines_run,  # noqa: E402
                            markdown_report, measure, percent, python_coverage, text_report)
 
@@ -169,6 +172,25 @@ class ReportTests(unittest.TestCase):
             PythonTests.record(self, recording, {script: [1]})
             self.assertEqual([(key, files) for key, _, _, _, files in measure(recording, root)],
                              [('python', {'scripts/tool.py': (1, 2)}), ('js', {'src/app.js': (2, 5)})])
+
+
+
+class CommandTests(unittest.TestCase):
+    def report(self, *argv):
+        with mock.patch.object(code_coverage, 'measure', return_value=ReportTests.MEASURED), \
+                mock.patch.object(sys, 'argv', ['code_coverage.py', *argv]), \
+                mock.patch('sys.stdout', new_callable=io.StringIO) as out:
+            code_coverage.main()
+        return out.getvalue()
+
+    def test_prints_the_plain_or_markdown_report(self):
+        self.assertEqual(self.report('rec'), text_report(ReportTests.MEASURED) + '\n')
+        self.assertEqual(self.report('rec', '--markdown'), markdown_report(ReportTests.MEASURED) + '\n')
+
+    def test_a_missing_recording_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(sys, 'argv', ['code_coverage.py', tmp]), \
+                self.assertRaisesRegex(SystemExit, 'No test coverage report: there is no Python recording'):
+            code_coverage.main()
 
 
 if __name__ == '__main__':
