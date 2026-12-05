@@ -255,6 +255,17 @@ def flat_cells(row):
     return cells, expanded
 
 
+def team_name(name):
+    """A team as a fixture row prints it, without a stray separator after the name.
+
+    League pages sometimes leave the home/away dash on a team ("ΠΑΝΘΗΡΕΣ -").
+    That dash belongs to the row, not the team, so it would otherwise make a
+    second club of the same name. A lone dash stays: it marks a bye.
+    """
+    stripped = re.sub(r'\s+[-–—]+$', '', name)
+    return stripped or name
+
+
 def parse_fixture_tables(html, source_id, source_url, event_id, skipped=None):
     """Team fixtures printed on a page. A parallel-column round whose columns do
     not align yields nothing; pass a list as `skipped` to receive one record for
@@ -385,6 +396,8 @@ def parse_fixture_tables(html, source_id, source_url, event_id, skipped=None):
                 "round": round_name, "schedule_note": result if not score else "",
                 "deadline": clean(cells[3].get_text(" ")) if len(cells) > 3 else "",
                 "source": source_id, "sheet_url": next((u for u in links if safe_url(u)), "")})
+    for fixture in fixtures:
+        fixture['home'], fixture['away'] = team_name(fixture['home']), team_name(fixture['away'])
     return fixtures
 
 

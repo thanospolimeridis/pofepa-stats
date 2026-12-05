@@ -103,6 +103,11 @@ class ChangeTests(unittest.TestCase):
             'added': 1, 'removed': 1, 'results': 2, 'sheet_links': 1, 'schedule_only': 1, 'teams_changed': 1,
             'scores_changed': 1})
 
+    def test_a_stray_dash_after_a_team_is_not_part_of_its_name(self):
+        html = league_page([('ΠΑΝΘΗΡΕΣ -', 'ΒΕΤΕΡΑΝΟΙ ΚΕΦΑΛΟΝΙΑΣ - ΙΘΑΚΗΣ', '3-1'), ('-', 'ΑΕΚ –', '')])
+        rows = [(f['home'], f['away']) for f in collect.parse_fixture_tables(html, 's', LEAGUE, 'e')]
+        self.assertEqual(rows, [('ΠΑΝΘΗΡΕΣ', 'ΒΕΤΕΡΑΝΟΙ ΚΕΦΑΛΟΝΙΑΣ - ΙΘΑΚΗΣ'), ('-', 'ΑΕΚ')])
+
     def test_guard_stops_when_a_fixture_id_names_other_teams(self):
         control = {t: [] for t in ('players', 'snapshots', 'matches', 'issues')}
         fixture = {'id': 'f1', 'home': 'A', 'away': 'B', 'score': None}
