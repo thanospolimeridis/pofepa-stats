@@ -1,64 +1,63 @@
-/* Dark visual language: the Greek TT Archive ink, teal and warm accents, set on a night background. */
+/* Aegean visual language: the national blue and white, with a sun-yellow highlight. */
 :root{
-  color-scheme:dark;
-  --bg:#0d1a1f;
-  --paper:#13242b;
-  --ink:#e3edef;
-  --muted:#9fb4bb;
-  --line:#26414b;
-  --brand:#08141a;
-  --teal:#45c9b8;
-  --mint:#8adfd2;
-  --light:#173a3a;
-  --gold:#f4ab61;
-  --red:#ff8a7e;
-  --raised:#1d3741;
-  --tile:#10252d;
-  --subtle:#bccbd0;
-  --soft:#1a2f37;
-  --shadow:0 5px 22px #0000004d;
+  --bg:#f3f6fa;
+  --paper:#fff;
+  --ink:#10233f;
+  --muted:#4f5f78;
+  --line:#d7e0eb;
+  --brand:#0b3a78;
+  --teal:#0d5eaf;
+  --mint:#ffd166;
+  --light:#e3eefa;
+  --gold:#f2a93b;
+  --red:#b3261e;
+  --raised:#1a4f95;
+  --tile:#0a336b;
+  --subtle:#394c69;
+  --soft:#eaf0f7;
+  --shadow:0 5px 22px #0b3a780d;
   /* Roles for every surface, text and state colour. */
-  --on-brand:#fff;
-  --on-brand-muted:#a9bdc4;
-  --nav-ink:#b9cace;
-  --brand-edge:#3d5b66;
-  --chip-ink:#d7e6e9;
-  --on-accent:#042420;
-  --accent-hover:#6ad8ca;
-  --accent-ink:#9ce8de;
+  --on-brand:white;
+  --on-brand-muted:#c3d3ea;
+  --nav-ink:#d1ddef;
+  --brand-edge:#4d77b0;
+  --chip-ink:#e6eefa;
+  --on-accent:white;
+  --accent-hover:#0a4e93;
+  --accent-ink:#0a4d92;
   --win:var(--teal);
   --loss:var(--red);
-  --won:#62c99a;
-  --lost:#f39389;
-  --lost-track:#4a2b2b;
-  --focus:var(--gold);
-  --row-line:#1f3740;
-  --row-hover:#18313a;
-  --rank-ink:#8fa8b0;
-  --input-line:#35535e;
-  --neutral-bg:#1f3140;
-  --neutral-ink:#bccbdb;
-  --notice-bg:#2c2414;
+  --won:#1e7a4c;
+  --lost:#b3403a;
+  --lost-track:#f0d5d3;
+  --focus:#d97706;
+  --row-line:#e5ebf3;
+  --row-hover:#f6f9fd;
+  --rank-ink:#5b6d8a;
+  --input-line:#c7d3e3;
+  --neutral-bg:#eceff6;
+  --neutral-ink:#48577a;
+  --notice-bg:#fff8eb;
   --notice-edge:#c99453;
-  --notice-ink:#f0d49f;
-  --code-bg:#1c333b;
-  --footer-bg:#0a161b;
-  --track:#26444e;
-  --segment:#172d35;
-  --avatar-bg:#21404a;
-  --tint:#123331;
-  --bracket-bg:#11262d;
-  --bracket-line:#5a8783;
-  --bracket-edge:#33535c;
-  --champion-edge:#2f857a;
-  --grid-line:#213a43;
-  --chart-line:#8adfd2;
-  --point-halo:#8adfd259;
-  --draw-hover:#8adfd240;
-  --month-bar:#4f8b97;
-  --month-label:#86a3ab;
-  --pop-shadow:rgba(0,0,0,.5);
-  --select-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239fb4bb' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  --notice-ink:#70521e;
+  --code-bg:#e7eef7;
+  --footer-bg:#e8eef6;
+  --track:#dbe4f0;
+  --segment:#e0e8f3;
+  --avatar-bg:#e2eaf5;
+  --tint:#eef4fc;
+  --bracket-bg:#f5f8fd;
+  --bracket-line:#8aa5cb;
+  --bracket-edge:#c2d2e7;
+  --champion-edge:#8db1e0;
+  --grid-line:#e2e8f1;
+  --chart-line:#0b3a78;
+  --point-halo:#0d5eaf40;
+  --draw-hover:#0d5eaf26;
+  --month-bar:#6b9ad6;
+  --month-label:#a9bfdd;
+  --pop-shadow:rgba(11,35,64,.16);
+  --select-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%234f5f78' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
   --font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
   --font-display:inherit;
   font-family:var(--font);
@@ -2206,8 +2205,4 @@ p.tile-note{
 }
 .athlete-ranking-chart .rank-line{
   stroke:var(--chart-line)
-}
-/* Dark cards on a dark page need an edge to read as cards. */
-.athlete-hero,.tile-dark{
-  border:1px solid var(--line)
 }
