@@ -15,7 +15,7 @@ const embedded = name => JSON.parse(fs.readFileSync(path.join(root,'dist',name),
 const hosted = embedded('index.html');
 const HOST = 'thanospolimeridis.github.io';
 const COUNT = 'https://pofepa-stats.goatcounter.com/count?p=/';
-const TOTAL = 'https://pofepa-stats.goatcounter.com/counter/%2F.json';
+const TOTAL = 'https://pofepa-stats.goatcounter.com/counter/%2F.json?start=2026-12-05';
 const NOTE = '<h2>Visit counting</h2>';
 const counted = count => ({ok:true,status:200,json:async () => ({count,count_unique:count})});
 const tag = text => ` · <span class="footer-visits">${text}</span>`;

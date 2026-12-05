@@ -119,7 +119,10 @@ window.pofepaReady = (async () => {
   async function loadVisitTotal(){
     try{
       if(!visitsShown()||!visitsHere()||typeof fetch!=='function')return;
-      const response=await fetch(`https://${VISITS_CODE}.goatcounter.com/counter/${encodeURIComponent('/')}.json`);
+      // Asked for the count since VISITS_SINCE, the day the footer names. The bare address
+      // kept answering 0 for hours after the first visits: GoatCounter went on serving the
+      // answer it cached before anyone had visited.
+      const response=await fetch(`https://${VISITS_CODE}.goatcounter.com/counter/${encodeURIComponent('/')}.json?start=${VISITS_SINCE}`);
       if(!response.ok)return;
       // The count arrives as text with thousands separators, such as "12 345".
       const digits=String((await response.json()).count).replace(/[\s.,'’]/g,'');
