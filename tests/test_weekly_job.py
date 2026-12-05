@@ -24,6 +24,8 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 import weekly_update  # noqa: E402
 from weekly_update import DATA_SUBJECT, Stop  # noqa: E402
 
+LIVE_PROBLEM = weekly_update.live_problem  # the tests below replace it in the job module
+
 UPDATE_OUTPUT = ('Checked 96 sources, downloading 3 (seasons 2026-2027, 2025-2026).\n'
                  '  2026-2027 · Α1 ΚΑΤΗΓΟΡΙΑ ΑΤΤΙΚΗΣ 2026-2027 (changed): 3 new results\n'
                  '  Document 2026-2027 · Δ-Ε-ΣΤ (changed; held for a new visual review)\n'
@@ -98,6 +100,7 @@ class Repositories(unittest.TestCase):
                       mock.patch.object(weekly_update, 'PLIST', self.dir / 'LaunchAgents' / 'job.plist'),
                       mock.patch.object(weekly_update, 'notify'),
                       mock.patch.object(weekly_update.time, 'sleep'),
+                      mock.patch.object(weekly_update, 'live_problem', return_value=None),
                       mock.patch('sys.stdout', new_callable=io.StringIO)):  # Run.log prints as well
             patch.start()
             self.addCleanup(patch.stop)
@@ -389,6 +392,125 @@ class RunTests(Repositories):
         self.assertNotEqual(self.origin_head('main'), git(self.clone, 'rev-parse', 'HEAD'))
 
 
+class RecoveryTests(RunTests):
+    """A run after one that failed part-way picks up where it stopped."""
+
+    def test_a_release_whose_push_failed_is_cut_again(self):
+        data_commit(self.clone)
+        git(self.clone, 'push', '--quiet', 'origin', 'develop')
+        (self.clone / 'VERSION').write_text('0.1.1\n')  # what release.py left before the push failed
+        git(self.clone, 'commit', '--quiet', '-am', 'Release 0.1.1')
+        git(self.clone, 'tag', '--annotate', 'v0.1.1', '-m', 'Release 0.1.1')
+        self.updates(commit_data=False, output='Nothing new to apply.\n')
+        self.releases()
+        self.publish_runs()
+        with mock.patch.object(weekly_update.urllib.request, 'urlopen', side_effect=site('0.1.1')):
+            message, status, job = self.run_job()
+        self.assertEqual(message, 'Published 0.1.1: data an earlier run could not publish.')
+        self.assertIn('Dropped Release 0.1.1, whose push did not complete', Path(job.log_path).read_text())
+        self.assertEqual(self.origin_head('main'), git(self.clone, 'rev-parse', 'HEAD'))
+        self.assertEqual(git(self.origin, 'rev-parse', 'v0.1.1^{commit}'), self.origin_head('main'))
+
+    def test_a_release_already_on_github_is_not_dropped(self):
+        data_commit(self.clone)
+        git(self.clone, 'push', '--quiet', 'origin', 'develop')
+        (self.clone / 'VERSION').write_text('0.1.1\n')
+        git(self.clone, 'commit', '--quiet', '-am', 'Release 0.1.1')
+        git(self.clone, 'tag', '--annotate', 'v0.1.1', '-m', 'Release 0.1.1')
+        git(self.clone, 'push', '--quiet', 'origin', 'v0.1.1')
+        with self.assertRaisesRegex(Stop, 'v0.1.1 is on GitHub'):
+            self.run_job()
+
+    def test_data_a_failed_publish_left_on_develop_is_published_by_a_quiet_run(self):
+        data_commit(self.clone)
+        git(self.clone, 'push', '--quiet', 'origin', 'develop')
+        self.updates(commit_data=False, output='Nothing new to apply.\n')
+        self.releases()
+        self.publish_runs()
+        with mock.patch.object(weekly_update.urllib.request, 'urlopen', side_effect=site('0.1.1')):
+            message, status, job = self.run_job()
+        self.assertEqual(message, 'Published 0.1.1: data an earlier run could not publish.')
+        self.assertNotIn('scripts/check_all.sh', [c[1] for c in job.commands])  # nothing new to check
+
+    def test_a_quiet_run_says_what_keeps_data_unpublished(self):
+        data_commit(self.clone, body=UPDATE_OUTPUT + '\nRemoved:\n  - source https://www.pofepa.gr/x.html\n')
+        git(self.clone, 'push', '--quiet', 'origin', 'develop')
+        self.updates(commit_data=False, output='Nothing new to apply.\n')
+        message, status, _ = self.run_job()
+        self.assertTrue(message.startswith('Nothing new on pofepa.gr. Data on develop is not yet published: the update removed records'))
+
+    def test_removed_records_are_pushed_but_not_published(self):
+        def answer(job, args):
+            data_commit(job.clone, body=UPDATE_OUTPUT + '\nRemoved:\n  - 3 fixture(s) of Α1\n')
+            return 0, UPDATE_OUTPUT
+        Job.answers['scripts/update.py'] = answer
+        self.checks()
+        message, status, _ = self.run_job()
+        self.assertIn('Pushed to develop, not published: the update removed records (3 fixture(s) of Α1)', message)
+        self.assertEqual(self.origin_head('main'), git(self.origin, 'rev-parse', 'v0.1.0'))
+
+    def test_data_changes_of_an_update_stopped_before_its_tests_are_discarded(self):
+        (self.clone / 'README.md').write_text('figures from a stopped update\n')
+        git(self.clone, 'add', 'README.md')
+        git(self.clone, 'commit', '--quiet', '-m', 'Add README')
+        git(self.clone, 'push', '--quiet', 'origin', 'develop')
+        (self.clone / 'README.md').write_text('half-written figures\n')
+        self.updates(commit_data=False, output='Nothing new to apply.\n')
+        message, _, job = self.run_job()
+        self.assertTrue(message.startswith('Nothing new on pofepa.gr.'))
+        self.assertEqual((self.clone / 'README.md').read_text(), 'figures from a stopped update\n')
+        self.assertIn('Discarded the data changes of an update that was stopped', Path(job.log_path).read_text())
+
+    def test_an_update_past_its_tests_is_left_for_update_py_to_finish(self):
+        (self.clone / 'README.md').write_text('committed\n')
+        git(self.clone, 'add', 'README.md')
+        git(self.clone, 'commit', '--quiet', '-m', 'Add README')
+        (self.clone / 'README.md').write_text('updated figures\n')
+        (self.clone / '.update').mkdir()
+        (self.clone / '.update' / 'applied.json').write_text('{}')
+        weekly_update.tidy(self.job())
+        self.assertEqual((self.clone / 'README.md').read_text(), 'updated figures\n')
+
+    def test_other_uncommitted_changes_stop_the_run(self):
+        (self.clone / 'VERSION').write_text('edited by hand\n')
+        with self.assertRaisesRegex(Stop, 'uncommitted changes besides data: VERSION'):
+            self.run_job()
+
+    def test_a_newer_version_of_the_job_restarts_the_run(self):
+        with mock.patch.object(weekly_update, 'SCRIPT_BYTES', b'an older version'):
+            with self.assertRaises(weekly_update.Restart):
+                weekly_update.ready(self.job())
+            with mock.patch.dict(os.environ, {weekly_update.RESTARTED: '1'}):
+                weekly_update.ready(self.job())  # already restarted once: go on
+
+    def test_the_restart_runs_the_new_script_in_place(self):
+        args = argparse.Namespace(main=self.main, dry_run=False, no_push=False, cache=None)
+        with mock.patch.object(weekly_update, 'ROOT', self.clone), mock.patch.object(weekly_update, 'Run', Job), \
+                mock.patch.object(weekly_update, 'run', side_effect=weekly_update.Restart), \
+                mock.patch.object(weekly_update.os, 'execve') as execve:
+            weekly_update.main_entry(args)
+        program, argv, env = execve.call_args[0]
+        self.assertEqual(argv[1], str(weekly_update.SCRIPT))
+        self.assertEqual(env[weekly_update.RESTARTED], '1')
+
+
+class LiveSiteTests(Repositories):
+    """live_problem(): does the site show the release that main holds?"""
+
+    def problem(self, **urlopen):
+        with mock.patch.object(weekly_update.urllib.request, 'urlopen', **urlopen):
+            return LIVE_PROBLEM(self.job())
+
+    def test_a_site_showing_the_release_on_main_is_fine(self):
+        self.assertIsNone(self.problem(side_effect=site('0.1.0')))
+
+    def test_a_site_behind_main_is_named(self):
+        self.assertEqual(self.problem(side_effect=site('0.0.9')), 'the live site shows 0.0.9, but main is at 0.1.0')
+
+    def test_an_unreadable_site_is_said_not_raised(self):
+        self.assertIn('could not read the live site', self.problem(side_effect=OSError('timed out')))
+
+
 class MainEntryTests(Repositories):
     """main_entry(): the lock, the record of the run, the notification and the log folder."""
 
@@ -449,7 +571,7 @@ class MainEntryTests(Repositories):
         self.assertEqual(code, 0)
         self.assertIn('Also: develop in', status['message'])
         self.assertIn('has diverged from origin', status['message'])
-        self.assertTrue(status['message'].endswith('1 reviewed document(s) held for a new review.'))
+        self.assertTrue(status['message'].endswith('Held for a person: 1 (2026-2027 · Δ-Ε-ΣΤ).'))
 
     def test_a_failing_sync_is_reported_not_raised(self):
         Job.answers['scripts/update.py'] = lambda job, args: (0, 'Nothing new to apply.\n')

@@ -41,6 +41,16 @@ class ReleaseDecisionTests(unittest.TestCase):
             self.assertFalse(publish)
             self.assertIn('minor', reason)
 
+    def test_removed_records_hold_the_release(self):
+        body = RESULTS + '\nCatalog: {}\n\nRemoved:\n  - source https://www.pofepa.gr/x.html\n  - 12 fixture(s) of Α1\n'
+        publish, reason = release_decision([data('2026-12-07', body)])
+        self.assertFalse(publish)
+        self.assertIn('removed records (source https://www.pofepa.gr/x.html; 12 fixture(s) of Α1)', reason)
+
+    def test_held_pages_count_with_held_documents(self):
+        output = RESULTS + '  2026-2027 · Β ΚΑΤΗΓΟΡΙΑ (changed; held because 1 fixture row(s) now name other teams; look at the page by hand): 1 changed teams\n'
+        self.assertEqual(held_documents(output), ['2026-2027 · Δ-Ε-ΣΤ', '2026-2027 · Β ΚΑΤΗΓΟΡΙΑ'])
+
     def test_a_new_monthly_workbook_is_an_ordinary_data_update(self):
         self.assertTrue(release_decision([data('2026-12-07', '  Workbook 2026-12 ranking (new)\n')])[0])
 

@@ -9,18 +9,22 @@ The job runs in its own clone of the repository on `develop` (by default next to
 checkout, named pofepa-stats-updater), and reads and extends this checkout's capture/.
 A run:
 
-1. fast-forwards the clone to origin/develop and stops if it holds anything but its own data commits;
+1. brings the clone to origin/develop: it discards data changes an update left when it was
+   stopped before its tests passed (update.py finishes one stopped later), drops a release
+   whose push failed so it is cut again, and stops if anything else is there; when the
+   fast-forward brings a new version of this script, the run starts again with it;
 2. runs `scripts/update.py --commit` against the shared capture/;
 3. runs every check (`scripts/check_all.sh`) and pushes `develop`;
-4. cuts a patch release and publishes it, but only when every commit since the last release
-   is a data update and none of them adds a competition or a season (those are minor releases,
-   left to a person), then waits for the Publish run and reads the version back from the site;
+4. cuts a patch release and publishes it whenever develop holds unreleased data updates and
+   nothing else, none of them adds a competition or a season (minor releases) and none removes
+   records; anything else is left to a person. It waits for the Publish run and reads the
+   version back from the site. A release that failed is tried again by the next run;
 5. fast-forwards this checkout's develop when it is on develop with no changes, so its
    capture/ and catalog stay together.
 
 Every run writes a log and last-run.json to ~/Library/Logs/pofepa-stats/ and posts a
-notification. A failed step leaves its commit unpushed in the clone; the next run checks
-and pushes it before anything new.
+notification, and says when the live site does not show the version on main. A failed step
+leaves its commit unpushed in the clone; the next run checks and pushes it before anything new.
 """
 import argparse
 from datetime import datetime
@@ -51,10 +55,18 @@ RELEASE_SUBJECT = re.compile(r'Release \d+\.\d+\.\d+$')
 NEW_COMPETITION = re.compile(r'^  (?!Workbook |Document |Ranking index )(.+?) \(new\)', re.M)
 PATH = '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin'
 KEEP_LOGS = 26
+UPDATE_PATHS = ('data/catalog/', 'data/competition-regions.json', 'README.md', 'docs/SOURCES.md')
+SCRIPT = Path(__file__).resolve()
+SCRIPT_BYTES = SCRIPT.read_bytes()  # what this process runs, to notice a newer version after the fast-forward
+RESTARTED = 'POFEPA_WEEKLY_RESTARTED'
 
 
 class Stop(Exception):
     """A run that ends early on purpose; the message is what the notification says."""
+
+
+class Restart(Exception):
+    """The fast-forward brought a newer version of this script: run that one instead."""
 
 
 # ---------------------------------------------------------------- decisions
@@ -78,12 +90,29 @@ def release_decision(commits):
     added = sorted({name for _, body in commits for name in NEW_COMPETITION.findall(body)})
     if added:
         return False, f'new competition or season ({"; ".join(added)}) calls for a minor release, which is yours to cut'
+    removed = [line for _, body in commits for line in removed_lines(body)]
+    if removed:
+        return False, (f'the update removed records ({"; ".join(removed[:3])}{"; …" if len(removed) > 3 else ""}), '
+                       'so the release is yours to cut once you have looked')
     return True, 'only data updates since the last release'
 
 
+def removed_lines(body):
+    """The "Removed:" list update.py writes into a data commit's message."""
+    lines, inside = [], False
+    for line in body.splitlines():
+        if line.strip() == 'Removed:':
+            inside = True
+        elif inside and line.startswith('  - '):
+            lines.append(line[4:])
+        elif inside and line.strip():
+            inside = False
+    return lines
+
+
 def held_documents(output):
-    """Labels of reviewed documents whose new copies wait for a new review."""
-    return re.findall(r'^  Document (.+) \(changed; held', output, re.M)
+    """Labels of what update.py held for a person: reviewed documents and pages whose rows moved."""
+    return re.findall(r'^  (?:Document )?(.+?) \(changed; held', output, re.M)
 
 
 def fixture_line(output):
@@ -136,23 +165,55 @@ def notify(title, text):
 
 # ---------------------------------------------------------------- the run
 
+def tidy(job):
+    """Deal with what an interrupted update left in the clone's working tree."""
+    paths = (job.quiet_git('diff', '--name-only', 'HEAD') or '').splitlines()  # staged or not, deletions too
+    if not paths:
+        return
+    if not all(path.startswith(UPDATE_PATHS) for path in paths):
+        raise Stop(f'the job clone {job.clone} has uncommitted changes besides data: {", ".join(paths[:5])}')
+    if (job.clone / '.update' / 'applied.json').exists():
+        job.log('An interrupted update got past its tests; update.py will finish it.')
+        return
+    # Stopped before its tests passed: capture/ was not touched, so the committed catalog still matches it.
+    job.git('checkout', 'HEAD', '--', *paths)
+    job.log('Discarded the data changes of an update that was stopped before its tests passed.')
+
+
+def unpublished_release(job):
+    """Drop a release commit whose push failed, so it is cut again; stop on anything else unexpected."""
+    top = job.git('log', '-1', '--format=%s', 'HEAD')
+    if not RELEASE_SUBJECT.match(top) or job.quiet_git('merge-base', '--is-ancestor', 'HEAD', f'origin/{BRANCH}') is not None:
+        return
+    tag = 'v' + top.split()[-1]
+    if job.quiet_git('rev-parse', '--verify', f'refs/tags/{tag}^{{commit}}') != job.git('rev-parse', 'HEAD'):
+        raise Stop(f'the job clone holds an unpushed "{top}" commit without its tag')
+    if job.run('git', 'ls-remote', '--exit-code', '--tags', 'origin', f'refs/tags/{tag}', check=False).returncode == 0:
+        raise Stop(f'{tag} is on GitHub but the job clone holds an unpushed "{top}" commit')
+    job.git('tag', '--delete', tag)
+    job.git('reset', '--quiet', '--hard', 'HEAD~1')
+    job.log(f'Dropped {top}, whose push did not complete; it will be cut again.')
+
+
 def ready(job):
     """Bring the clone to origin/develop plus any data commits a failed run left; return those."""
     clone = job.clone
     if job.quiet_git('branch', '--show-current') != BRANCH:
         raise Stop(f'the job clone {clone} is not on {BRANCH}')
-    if job.quiet_git('status', '--porcelain', '--untracked-files=no'):
-        raise Stop(f'the job clone {clone} has uncommitted changes')
+    tidy(job)
     for attempt in range(6):  # the network can lag a wake from sleep
         if job.run('git', 'fetch', '--quiet', '--tags', 'origin', check=False).returncode == 0:
             break
         if attempt == 5:
             raise Stop('could not reach GitHub')
         time.sleep(60)
+    unpublished_release(job)
     if job.quiet_git('merge-base', '--is-ancestor', 'HEAD', f'origin/{BRANCH}') is not None:
         job.git('merge', '--ff-only', '--quiet', f'origin/{BRANCH}')
     elif job.quiet_git('merge-base', '--is-ancestor', f'origin/{BRANCH}', 'HEAD') is None:
         raise Stop(f'the job clone and origin/{BRANCH} have diverged')
+    if SCRIPT.read_bytes() != SCRIPT_BYTES and os.environ.get(RESTARTED) != '1':
+        raise Restart()
     leftover = job.git('log', '--format=%s', f'origin/{BRANCH}..HEAD').splitlines()
     problem = leftover_problem(leftover)
     if problem:
@@ -209,6 +270,21 @@ def publish(job):
     return version, f'{version} was published, but the site does not show it yet'
 
 
+def live_problem(job):
+    """Why the live site does not show the release on main, or None."""
+    released = job.quiet_git('show', f'origin/main:VERSION')
+    if not released:
+        return None
+    try:
+        with urllib.request.urlopen(f'{SITE}/data/catalog.json.gz?v={released.strip()}', timeout=60) as response:
+            live = json.loads(gzip.decompress(response.read())).get('version')
+    except Exception as error:  # noqa: BLE001 - reported, never raised
+        return f'could not read the live site to compare its version ({error})'
+    if live != released.strip():
+        return f'the live site shows {live}, but main is at {released.strip()}'
+    return None
+
+
 def sync_main(job):
     """Fast-forward the main checkout's develop so its capture/ and catalog move together.
 
@@ -252,28 +328,34 @@ def run(job, status):
         news = 'something new to apply' if result.returncode == 3 else 'nothing new'
         return f'Dry run: {news}{"; " + fixtures if fixtures else ""}. Would {"publish" if publish_ok else "not publish"}: {reason}.'
     pending = job.git('log', '--format=%s', f'origin/{BRANCH}..HEAD').splitlines()
-    if not pending:
-        status['outcome'] = 'nothing new'
-        return 'Nothing new on pofepa.gr.'
-    job.run('bash', 'scripts/check_all.sh', timeout=3600)
-    if job.quiet_git('status', '--porcelain', '--untracked-files=no'):
-        raise Stop('the checks left tracked files changed in the job clone')
-    if job.no_push:
-        status['outcome'] = 'checked, not pushed'
-        return f'Applied and checked {len(pending)} commit(s); not pushed (--no-push).'
-    job.git('push', '--quiet', 'origin', BRANCH)
-    status['pushed'] = job.git('rev-parse', '--short', 'HEAD')
+    if pending:
+        job.run('bash', 'scripts/check_all.sh', timeout=3600)
+        if job.quiet_git('status', '--porcelain', '--untracked-files=no'):
+            raise Stop('the checks left tracked files changed in the job clone')
+        if job.no_push:
+            status['outcome'] = 'checked, not pushed'
+            return f'Applied and checked {len(pending)} commit(s); not pushed (--no-push).'
+        job.git('push', '--quiet', 'origin', BRANCH)
+        status['pushed'] = job.git('rev-parse', '--short', 'HEAD')
+    # Decided from develop itself, not from this run: data a failed release left unpublished
+    # is published by the next run, with or without anything new.
     tag, commits = since_release(job)
     publish_ok, reason = release_decision(commits)
-    summary = fixtures or 'new data'
-    if not publish_ok:
+    summary = (fixtures or 'new data') if pending else 'data an earlier run could not publish'
+    if publish_ok and not job.no_push:
+        version, problem = publish(job)
+        status.update(version=version, outcome='published' if not problem else 'publish problem')
+        if problem:
+            raise Stop(problem)
+        return f'Published {version}: {summary}.'
+    note = live_problem(job)
+    also = f' Also: {note}.' if note else ''
+    if pending:
         status['outcome'] = 'pushed to develop; release held'
-        return f'{summary}. Pushed to develop, not published: {reason}.'
-    version, problem = publish(job)
-    status.update(version=version, outcome='published' if not problem else 'publish problem')
-    if problem:
-        raise Stop(problem)
-    return f'Published {version}: {summary}.'
+        return f'{summary}. Pushed to develop, not published: {reason}.{also}'
+    status['outcome'] = 'nothing new'
+    waiting = any(s.startswith(DATA_SUBJECT) for s, _ in commits)
+    return 'Nothing new on pofepa.gr.' + (f' Data on develop is not yet published: {reason}.' if waiting else '') + also
 
 
 def main_entry(args):
@@ -291,6 +373,12 @@ def main_entry(args):
     code = 0
     try:
         message = run(job, status)
+    except Restart:
+        job.log('The fast-forward brought a new version of this job; starting it again.')
+        job.log_file.close()
+        lock_file.close()
+        os.execve(sys.executable, [sys.executable, str(SCRIPT), *sys.argv[1:]], {**os.environ, RESTARTED: '1'})
+        return 0  # not reached: execve replaces this process
     except Stop as error:
         message, code = f'Needs a look: {error}.', 1
         status['outcome'] = 'stopped'
@@ -307,7 +395,7 @@ def main_entry(args):
             message += f' Also: {problem}.'
     held = status.get('held') or []
     if held:
-        message += f' {len(held)} reviewed document(s) held for a new review.'
+        message += f' Held for a person: {len(held)} ({"; ".join(held[:3])}{"; …" if len(held) > 3 else ""}).'
     status.update(finished=datetime.now().isoformat(timespec='seconds'), message=message, exit=code)
     job.log('\n' + message)
     (LOGS / 'last-run.json').write_text(json.dumps(status, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
