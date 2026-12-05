@@ -5,6 +5,10 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.4.0 — 2026-12-05
+
+- Switch the site to a dark Night palette
+
 ## 0.3.0 — 2026-12-04
 
 - Run the data update every Monday and publish it when it holds only new results
