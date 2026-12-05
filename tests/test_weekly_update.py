@@ -53,7 +53,7 @@ class ReleaseDecisionTests(unittest.TestCase):
 
     def test_a_held_ranking_index_counts_too(self):
         output = RESULTS + ('  Ranking index (changed; held because it drops rl_10_2026.xlsx, which reviewed match sheet(s) '
-                            'YPG-MB2.jpg name players or results from; point those reviews at the new workbook by hand): '
+                            'YPG-MB2.jpg name players or results from; the reviews and the new workbook need a person): '
                             'new workbooks: rl_10_2026v2.xlsx; removed workbooks: rl_10_2026.xlsx\n')
         self.assertEqual(held_documents(output), ['2026-2027 · Δ-Ε-ΣΤ', 'Ranking index'])
 

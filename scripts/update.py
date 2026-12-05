@@ -49,7 +49,9 @@ Some changes wait for a person instead of stopping the rest:
   index change waiting until it can;
 - a ranking index that drops a workbook whose placeholder players or results
   reviewed match sheets name is held: a re-issued workbook gives those records
-  new ids, so the reviews must be pointed at the new ones by hand;
+  new ids, which the reviews cannot follow on their own (a review re-pointed
+  to them no longer matches the catalog's own sources, so it and the workbook
+  are applied together by hand);
 - records the update removes are listed in its report and commit, so the
   weekly job does not publish them unreviewed.
 
@@ -379,8 +381,8 @@ def describe(report):
             if item.get('held'):
                 sheets = ', '.join(url.rsplit('/', 1)[-1] for url in item['held_sheets'])
                 lines.append(f'  Ranking index (changed; held because it drops {", ".join(item["held_workbooks"])}, which '
-                             f'reviewed match sheet(s) {sheets} name players or results from; point those reviews at the '
-                             f'new workbook by hand): {"; ".join(extra)}')
+                             f'reviewed match sheet(s) {sheets} name players or results from; the reviews and the new '
+                             f'workbook need a person): {"; ".join(extra)}')
                 continue
             lines.append(f'  Ranking index ({state}): {"; ".join(extra) or "links rearranged"}')
         elif item['kind'] == 'season':
@@ -622,8 +624,14 @@ def apply(report, cache_dir, staging, as_of, run_tests=True):
         jobs = [pool.submit(collect_into, str(cache_dir), str(staging / 'no-overlay'), catalog['coverage']['as_of'],
                             str(staging / 'control.json'), before),
                 pool.submit(collect_into, str(cache_dir), str(overlay), as_of, str(staging / 'new.json'), unavailable)]
-        # The catalog's own sources must collect: a failure there is the code or capture/.
-        jobs[0].result()
+        # The catalog's own sources must collect: a failure there is the code,
+        # the reviews in data/ or capture/, not the site.
+        try:
+            jobs[0].result()
+        except Exception as error:
+            raise Stop(f'Collecting the catalog\'s own sources failed ({type(error).__name__}: {error}): the code, '
+                       f'data/match-sheet-*.json or capture/ no longer match the catalog; nothing was applied. '
+                       f'The logs are in {staging}.') from error
         try:
             jobs[1].result()
         except Exception as error:

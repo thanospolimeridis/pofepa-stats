@@ -226,8 +226,9 @@ class ApplyInterruptedTests(Recovery):
 
     def test_when_the_catalogs_own_sources_fail_to_collect(self):
         update.collect_into.side_effect = OSError('capture/ unreadable')
-        with self.assertRaises(OSError):
-            self.main('--commit')
+        code, out = self.main('--commit')
+        self.assertEqual(code, 1)
+        self.assertIn("Stopped: Collecting the catalog's own sources failed (OSError: capture/ unreadable)", out)
         self.untouched()
 
 
