@@ -10,3 +10,5 @@ data/catalog.tmp/
 data/catalog.old/
 .update/
 .update-discarded-*/
+.claude/*
+!.claude/skills/

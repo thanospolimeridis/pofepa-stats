@@ -1,0 +1,146 @@
+---
+name: data-update
+description: Runbook for pofepa-stats data — use whenever new results, the weekly update job, a held or stopped update, a release of data, a parser change that alters the catalog, or anything in data/catalog, capture/, data/match-sheet-*.json or data/document-reviews.json is involved. It says how to change the data without losing or rewriting what is already published.
+---
+
+# The data update runbook
+
+The data is the product. Every change to `data/catalog/` must be explainable record
+by record, nothing already published may disappear or change without a person
+seeing it by name, and `capture/` (the raw downloads, only on this Mac) must always
+hold the bytes the committed catalog records.
+
+## Rules that always hold
+
+- **Never edit `data/catalog/` by hand, and never overwrite it with a raw
+  `collect.py` run.** New data comes through `scripts/update.py`. A code or parser
+  change that alters data uses the delta method (below).
+- **Work in a branch worktree**, never in the main checkout: other sessions commit
+  from it. Land on `develop` by fast-forward. `main` is the live site: it moves only
+  through `scripts/release.py` and the `PUBLISH=1 git push --atomic …` it prints,
+  and only when the user asks for that release. Never bypass the pre-push guard
+  (`--no-verify`, `PUBLISH=1` without a release); build scratch repos with
+  `git clone --bare` and `git update-ref` instead of pushing to them.
+- **`capture/` and the catalog move together.** Sources go into `capture/` (via
+  `update.promote`/`finish`) only with the data commit that records them, and that
+  commit reaches `develop` at once. Check with:
+  ```
+  .venv/bin/python -c "import sys; sys.path.insert(0,'scripts'); from pathlib import Path; import update, dataset; print(update.out_of_step(dataset.load(), Path('capture')))"
+  ```
+  An empty list means in step. `update.py --repair` puts back the recorded copies
+  (from `capture/replaced/`) when it is not.
+- **Before any release of data, run the final check** and read every line:
+  `.venv/bin/python scripts/data_guard.py` (compares with the newest `v*` tag by
+  content). Exit 0: nothing published is lost or rewritten and no closed period
+  changed. Exit 1: list the lines to the user before releasing. Exit 2: it could not
+  tell; do not release.
+- Run checks with the project venv: `PATH="$PWD/.venv/bin:$PATH" bash scripts/check_all.sh`
+  (system python3 lacks xlrd). In a worktree, point at the main checkout's `.venv`
+  and pass `--cache <main checkout>/capture` to `update.py`.
+- Never re-pin `tests/data/archive-sample.json` (`data_guard.py --write-sample`) to
+  make a failing test pass. A pinned closed-season record changing is exactly what
+  it exists to stop; re-pin only after the user agrees that record legitimately
+  changed.
+
+## Commands
+
+| Need | Command |
+| --- | --- |
+| What changed on pofepa.gr (applies nothing; exit 3 = news) | `.venv/bin/python scripts/update.py --check` |
+| Apply and commit on the current branch | `.venv/bin/python scripts/update.py --commit [--cache …]` |
+| Final check against the last release | `.venv/bin/python scripts/data_guard.py [--against vX.Y.Z]` |
+| What a weekly run would do | `.venv/bin/python scripts/weekly_update.py --dry-run` |
+| Trial of a full run, nothing pushed | `weekly_update.py --main <checkout> --cache <copy of capture> --no-push` in a scratch clone |
+| Schedule on / off | `weekly_update.py --install` (fast-forwards the job clone first) / `--uninstall` |
+| Commits waiting for a release | `python3 scripts/release.py` |
+
+Weekly job: launchd `local.pofepa-stats.weekly-update`, Mondays 08:00, clone
+`../pofepa-stats-updater`, logs and `last-run.json` in `~/Library/Logs/pofepa-stats/`.
+launchd must start `.venv/bin/python` directly (macOS denies `~/Documents` to shells
+it starts). To test under launchd, bootstrap a one-off plist with `RunAtLoad` and
+`--dry-run`, read its log, then `launchctl bootout` and delete it.
+
+## Reading a weekly notification
+
+- **Published X.Y.Z** — confirm the site's footer and `data/catalog.json.gz` show it.
+- **Pushed to develop, not published: …** — the reason says why:
+  - *other unreleased changes / a new competition or season* — the user cuts the
+    release (`patch`, or `minor` for a new season or competition);
+  - *loses or rewrites published data, or changes a closed period* / *the final
+    check … found* — run `data_guard.py`, show the user each line, and compare it
+    with the source page or workbook. A federation correction (a re-issued workbook,
+    a fixed score) is released by the user once seen. Anything unexplained is a bug:
+    do not release; find the cause.
+  - *the final check … failed / could not run* — fix the check, never skip it.
+- **Held for a person: N (…)** — see the hold procedures below; these repeat every
+  week until dealt with, and the rest of the update still goes ahead.
+- **Needs a look: update.py stopped: …** — nothing was applied. Read the run's log:
+  - *capture/ does not hold the sources data/catalog records* → `update.py --repair`;
+  - *An interrupted update is waiting* → run `update.py` (it finishes or sets it
+    aside in `.update-discarded-<time>/`);
+  - *Merge conflict* / *changed although no workbook did* / *fixtures … changed score*
+    / *Collecting … failed* → investigate with the logs in `.update/`; do not force.
+- **The live site does not show the version on main** — check the "Publish GitHub
+  Pages" run.
+
+## Procedures
+
+### Re-issued ranking workbook held (verified 2026-12-05, `rl_10_2026v2.xlsx`)
+
+Placeholder athletes (`u-`) and workbook results (`m-`) take their ids from the
+workbook's source, so a reviewed match sheet pinned to them blocks the new file.
+
+1. Find the new ids: collect once offline with the new index and workbook overlaid,
+   without the blocking review (or read them from a scratch collection), and match
+   the pinned athlete and identity match by date, opponent, score and clubs. If the
+   athlete is now ranked, stop and ask the user: that is an identity decision.
+2. On a branch, re-point the review in `data/match-sheet-reviews.json` and any note
+   in `data/match-sheet-issues.json` naming the old id (the issue text is copied into
+   `coverage.json`).
+3. Stage the new `rankings.html` and workbook (fetched with `collect.Cache(overlay)`)
+   in a staging folder and call `update.apply(report, <copy of capture>, staging,
+   as_of)` with a report holding only the index and workbook changes, while the
+   control collection reads the old review and issue files (patch
+   `import_match_sheets.MANIFEST` and `ISSUES` when the output is `control.json`;
+   run the pool in-process so the patch applies).
+4. Compare old and new workbook records by content (date, names, score; ranking
+   rows by month, list, athlete) and describe the real corrections in the commit.
+5. Run `check_all.sh`, commit (catalog, README, docs/SOURCES.md and the two review
+   files), fast-forward `develop`, then `update.promote(staging/'sources', capture)`
+   and confirm `out_of_step` is empty. Push `develop`.
+
+### Competition page held because rows now name other teams (not yet exercised)
+
+Fixture ids are positional, so a row inserted or removed on the page shifts every
+later id. Compare the held copy in `capture/held/` with the cached page; if the
+change is a real insertion or deletion, apply the page by the delta method with
+`refresh_html_fixtures.py --offline` semantics, check that no reported team result
+is lost (`data_guard.py`), and keep reviewed or unavailable match sheets pointing at
+the right fixtures. Work it out in a scratch clone first and record the steps here.
+
+### Reviewed PDF or image held (not yet exercised)
+
+`data/document-reviews.json` pins each reviewed document to its SHA-256. A new
+version needs a fresh visual review: compare the held file in `capture/held/` with
+the reviewed one, update the entry (sha256, pages, corrections, additional fixtures,
+`fixture_digest`), move the new bytes into `capture/` with the data commit, run
+`refresh_documents.py --offline` and, for cup PDFs, `cup_draws.py`, and apply the
+difference by delta. Do the visual review with the user's agreement; work the steps
+out in a scratch clone first and record them here.
+
+### Code or parser change that alters data (delta method)
+
+Collect offline twice into a scratch folder, on the old code and on the new
+(`collect.py --offline --as-of <coverage.as_of> --cache capture --output <scratch>`),
+write down the expected difference first, apply only that difference to the
+committed catalog by record id (keep its order), then check that the refresh scripts
+(`refresh_html_fixtures.py`, `refresh_documents.py`, `import_match_sheets.py
+--discover`, all `--offline`) change nothing and run `data_guard.py`: everything it
+lists must be the intended change. Such a commit is not a data update, so the weekly
+job will not publish it; the user releases it.
+
+## Before saying you are done
+
+- `out_of_step` is empty, `check_all.sh` passes, `data_guard.py` says what you expect.
+- `develop` is pushed and holds the data commit; nothing was pushed to `main` unasked.
+- The user knows what is still held and whether a release is waiting.
