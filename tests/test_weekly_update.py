@@ -51,6 +51,12 @@ class ReleaseDecisionTests(unittest.TestCase):
         output = RESULTS + '  2026-2027 · Β ΚΑΤΗΓΟΡΙΑ (changed; held because 1 fixture row(s) now name other teams; look at the page by hand): 1 changed teams\n'
         self.assertEqual(held_documents(output), ['2026-2027 · Δ-Ε-ΣΤ', '2026-2027 · Β ΚΑΤΗΓΟΡΙΑ'])
 
+    def test_a_held_ranking_index_counts_too(self):
+        output = RESULTS + ('  Ranking index (changed; held because it drops rl_10_2026.xlsx, which reviewed match sheet(s) '
+                            'YPG-MB2.jpg name players or results from; point those reviews at the new workbook by hand): '
+                            'new workbooks: rl_10_2026v2.xlsx; removed workbooks: rl_10_2026.xlsx\n')
+        self.assertEqual(held_documents(output), ['2026-2027 · Δ-Ε-ΣΤ', 'Ranking index'])
+
     def test_a_new_monthly_workbook_is_an_ordinary_data_update(self):
         self.assertTrue(release_decision([data('2026-12-07', '  Workbook 2026-12 ranking (new)\n')])[0])
 

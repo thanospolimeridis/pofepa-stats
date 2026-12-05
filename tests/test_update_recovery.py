@@ -66,7 +66,13 @@ class Pool:
         return False
 
     def submit(self, fn, *args):
-        fn(*args)
+        """Run the job now; an ordinary error comes out of result(), as from a worker process."""
+        try:
+            fn(*args)
+        except Exception as error:
+            def result(error=error):
+                raise error
+            return mock.Mock(result=result)
         return mock.Mock(result=lambda: None)
 
 
@@ -204,6 +210,27 @@ class ApplyInterruptedTests(Recovery):
         self.untouched()
 
 
+    def test_when_only_the_new_sources_fail_to_collect(self):
+        real = self.collect_into
+
+        def collect_into(cache_dir, overlay, as_of, output, unavailable):
+            if Path(output).name == 'new.json':
+                raise KeyError('u-ded023a5b8bec5dd')  # a reviewed sheet names a record the new sources lack
+            return real(cache_dir, overlay, as_of, output, unavailable)
+        update.collect_into.side_effect = collect_into
+        code, out = self.main('--commit')
+        self.assertEqual(code, 1)
+        self.assertIn("Stopped: Collecting with the new sources failed (KeyError: 'u-ded023a5b8bec5dd'), although the "
+                      "catalog's own sources collect; nothing was applied. New or changed: 2026-2027 · Α1.", out)
+        self.untouched()
+
+    def test_when_the_catalogs_own_sources_fail_to_collect(self):
+        update.collect_into.side_effect = OSError('capture/ unreadable')
+        with self.assertRaises(OSError):
+            self.main('--commit')
+        self.untouched()
+
+
 class FinishInterruptedTests(Recovery):
     """Past its tests, an update is committed and then moved into capture/; the next run finishes either."""
 
@@ -253,6 +280,21 @@ class FinishInterruptedTests(Recovery):
         self.assertEqual((self.cache / CUP_NAME).read_bytes(), b'<html>cup v2</html>')
         self.applied()
 
+    def test_a_catalog_edited_since_gets_the_sources_but_not_the_update_commit(self):
+        with mock.patch.object(update, 'commit', side_effect=Stopped('killed')):
+            with self.assertRaises(Stopped):
+                self.main('--commit')
+        edited = dataset.load()
+        edited['coverage']['note'] = 'a hand edit'  # the same sources, another change
+        dataset.save(edited, self.root / 'data/catalog')
+        self.report = found()
+        code, out = self.main('--commit')
+        self.assertEqual(code, 0, out)
+        self.assertIn('so it was not committed', out)
+        self.assertEqual((self.cache / NAME).read_bytes(), NEW)
+        self.assertTrue(self.in_step())
+        self.assertNotIn('Update data from the source site', self.git('log', '-1', '--format=%s'))
+
     def test_a_check_only_run_does_not_touch_a_waiting_update(self):
         with mock.patch.object(update, 'commit', side_effect=Stopped('killed')):
             with self.assertRaises(Stopped):
@@ -278,7 +320,10 @@ class FinishInterruptedTests(Recovery):
         self.report = found()
         code, out = self.main('--commit')
         self.assertEqual(code, 1)
-        self.assertIn('Discarded an interrupted update', out)
+        self.assertIn('Set aside an interrupted update', out)
+        aside = list(self.root.glob('.update-discarded-*'))
+        self.assertEqual(len(aside), 1)
+        self.assertTrue((aside[0] / update.APPLIED).exists())  # kept for a person, not deleted
         self.assertIn('capture/ does not hold the sources data/catalog records', out)
         self.assertIn('--repair', out)
         code, out = self.main('--repair')

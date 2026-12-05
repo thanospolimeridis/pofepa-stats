@@ -29,7 +29,7 @@ def corroborate_singles(data):
 
 
 def refresh(data, cache):
-    from collect import BASE, RANKINGS, uid, clean, order_deferred
+    from collect import BASE, RANKINGS, SourceUnavailable, uid, clean, order_deferred
     reviews, new_fixtures, visited, inventory = [], [], set(), []
     events = {e['id']:e for e in data['events']}
     clubs = {c['id']:c for c in data['clubs']}
@@ -41,8 +41,12 @@ def refresh(data, cache):
         for label,source_url in links:
             if not source_url.lower().endswith(('.pdf','.jpg','.jpeg','.png')) or source_url in visited:
                 continue
+            # Deferred by the collection too: it keeps its deferred entry and adds nothing.
+            try:
+                sid,path = cache.get(source_url)
+            except SourceUnavailable:
+                continue
             visited.add(source_url)
-            sid,path = cache.get(source_url)
             eid=uid('e-',source_url)
             fixtures,info=extract_document(path,sid,eid,uid)
             events.setdefault(eid,{'id':eid,'name':label,'season':season,'kind':'fixtures','sources':[sid]})

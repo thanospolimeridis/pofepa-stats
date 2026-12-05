@@ -149,7 +149,7 @@ def fixture_changes(before, after):
     return {k: v for k, v in counts.items() if v}
 
 
-def check(cache_dir, staging, newest_seasons=2, deep=False):
+def check(cache_dir, staging, newest_seasons=2, deep=False, catalog=None):
     """Fetch what can change, keep only what did, and describe it."""
     if staging.exists():
         shutil.rmtree(staging)
@@ -263,6 +263,7 @@ def check(cache_dir, staging, newest_seasons=2, deep=False):
                    skipped_rounds=[len(previous['skipped']), len(after['skipped'])] if previous['skipped'] != after['skipped'] else None,
                    **held)
     withhold_index(report, overlay, base, books, menu)
+    withhold_for_reviews(report, overlay, old_books, books, catalog)
     (staging / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=1) + '\n')
     return report
 
@@ -280,13 +281,63 @@ def withhold_index(report, overlay, base, books, menu):
     index = next((c for c in report['changes'] if c['kind'] == 'index'), None)
     if not missing or index is None:
         return
+    unstage_index(report, overlay, books, index)
+    report['waiting'] = missing
+
+
+def unstage_index(report, overlay, books, index, keep_index=False):
+    """Take a ranking index change, and the new workbooks only it links, out of the update."""
     dependent = {b['url'] for b in books if b['filename'] in index['new_workbooks']}
-    for item in [index, *(c for c in report['changes'] if c['kind'] == 'workbook' and c['url'] in dependent)]:
+    items = [c for c in report['changes'] if c['kind'] == 'workbook' and c['url'] in dependent]
+    for item in items if keep_index else [index, *items]:
         report['changes'].remove(item)
         name = 'rankings.html' if item is index else item['url'].rsplit('/', 1)[-1]
         for path in (overlay / name, overlay / (name + '.meta.json')):
             path.unlink(missing_ok=True)
-    report['waiting'] = missing
+
+
+def pinned_by_reviews():
+    """Catalog ids the reviewed match sheets name (players and identity matches), with the sheets naming each."""
+    pins, path = {}, ROOT / 'data/match-sheet-reviews.json'
+    for url, review in (json.loads(path.read_text()) if path.exists() else {}).items():
+        for person in review.get('players', {}).values():
+            for key in ('id', 'identity_match'):
+                if person.get(key):
+                    pins.setdefault(person[key], set()).add(url)
+    return pins
+
+
+def withhold_for_reviews(report, overlay, old_books, books, catalog):
+    """Hold a ranking index change that drops a workbook reviewed match sheets still name records from.
+
+    Placeholder players (u-) and workbook results (m-) take their ids from the
+    workbook's source, so a re-issued workbook (rl_10_2026.xlsx replaced by
+    rl_10_2026v2.xlsx) gives them new ids and a review pinned to the old ones
+    can no longer be imported. Which new record a review means is a person's
+    call; until then the old index stays and the rest of the update goes ahead.
+    """
+    index = next((c for c in report['changes'] if c['kind'] == 'index'), None)
+    if index is None or not index['removed_workbooks']:
+        return
+    leaving = {b['url']: b['filename'] for b in old_books if b['filename'] in index['removed_workbooks']}
+    pins = pinned_by_reviews()
+    if not leaving or not pins:
+        return
+    catalog = catalog if catalog is not None else load()
+    source_of = {s['id']: s['url'] for s in catalog['sources']}
+    used, sheets = set(), set()
+    for match in catalog['matches']:
+        url = source_of.get(match['source'])
+        if url not in leaving:
+            continue
+        for record in (match['id'], *(p for p in (match['p1'], match['p2']) if p.startswith('u-'))):
+            if record in pins:
+                used.add(leaving[url])
+                sheets |= pins[record]
+    if not used:
+        return
+    unstage_index(report, overlay, books, index, keep_index=True)
+    index.update(held='rankings.html', held_workbooks=sorted(used), held_sheets=sorted(sheets))
 
 
 FIXTURE_LABELS = {'results': 'new results', 'scores_changed': 'changed scores', 'sheet_links': 'new match-sheet links',
@@ -320,6 +371,12 @@ def describe(report):
             lines.append(f'  {item["label"]} ({state}): {", ".join(parts) or "layout only"}')
         elif item['kind'] == 'index':
             extra = [f'{k.replace("_", " ")}: {", ".join(v)}' for k, v in item.items() if k.startswith(('new_', 'removed_')) and v]
+            if item.get('held'):
+                sheets = ', '.join(url.rsplit('/', 1)[-1] for url in item['held_sheets'])
+                lines.append(f'  Ranking index (changed; held because it drops {", ".join(item["held_workbooks"])}, which '
+                             f'reviewed match sheet(s) {sheets} name players or results from; point those reviews at the '
+                             f'new workbook by hand): {"; ".join(extra)}')
+                continue
             lines.append(f'  Ranking index ({state}): {"; ".join(extra) or "links rearranged"}')
         elif item['kind'] == 'season':
             extra = [f'{len(v)} {k.replace("_", " ")}' for k, v in item.items() if k.endswith('_links') and v]
@@ -560,8 +617,15 @@ def apply(report, cache_dir, staging, as_of, run_tests=True):
         jobs = [pool.submit(collect_into, str(cache_dir), str(staging / 'no-overlay'), catalog['coverage']['as_of'],
                             str(staging / 'control.json'), before),
                 pool.submit(collect_into, str(cache_dir), str(overlay), as_of, str(staging / 'new.json'), unavailable)]
-        for job in jobs:
-            job.result()
+        # The catalog's own sources must collect: a failure there is the code or capture/.
+        jobs[0].result()
+        try:
+            jobs[1].result()
+        except Exception as error:
+            changed = ', '.join(item['label'] for item in applicable(report))
+            raise Stop(f'Collecting with the new sources failed ({type(error).__name__}: {error}), although the '
+                       f'catalog\'s own sources collect; nothing was applied. New or changed: {changed}. The logs are '
+                       f'in {staging}.') from error
     control, new = load(staging / 'control.json'), load(staging / 'new.json')
     cited = {r['fixture'] for name in ('match-sheet-reviews.json', 'match-sheet-unavailable.json')
              for r in json.loads((ROOT / 'data' / name).read_text()).values()}
@@ -621,14 +685,22 @@ def resume(staging, cache_dir, commit_it):
     if not (staging / APPLIED).exists():
         return None
     record = json.loads((staging / APPLIED).read_text(encoding='utf-8'))
-    if load() != load(staging / 'merged.json'):
-        # The catalog was put back since: the staged sources belong to nothing.
-        shutil.rmtree(staging)
-        return 'Discarded an interrupted update whose catalog changes are no longer in place.'
-    committed = commit_it and commit(record['report'], record['delta'], record.get('removed', []))
+    catalog, merged = load(), load(staging / 'merged.json')
+    recorded = lambda data: {s['url']: s['sha256'] for s in data['sources']}
+    if recorded(catalog) != recorded(merged):
+        # The catalog was put back or changed since: the staged sources are not
+        # the ones it records. Kept aside for a person, not deleted.
+        aside = staging.with_name(f'{staging.name}-discarded-{datetime.now():%Y%m%dT%H%M%S}')
+        staging.rename(aside)
+        return (f'Set aside an interrupted update whose sources the catalog no longer records: {aside} '
+                f'(delete it once you have looked).')
+    # The same sources: moving them in puts capture/ in step with the catalog.
+    # Only the update's own catalog is committed under the update's message.
+    committed = commit_it and catalog == merged and commit(record['report'], record['delta'], record.get('removed', []))
     moved = finish(staging, cache_dir)
+    note = '' if catalog == merged or not commit_it else ' The catalog has other changes since, so it was not committed.'
     return (f'Finished an interrupted update: {"committed it and " if committed else ""}'
-            f'moved {moved} fetched sources into {cache_dir}.')
+            f'moved {moved} fetched sources into {cache_dir}.{note}')
 
 
 def changed_paths():
@@ -638,8 +710,11 @@ def changed_paths():
 
 def commit(report, delta, removed=()):
     staged = subprocess.run(['git', 'diff', '--cached', '--name-only'], cwd=ROOT, capture_output=True, text=True, check=True)
-    if staged.stdout.strip():
-        raise Stop('Other changes are already staged; commit or unstage them first.')
+    # The update's own files may already be staged by a run stopped before its commit.
+    other = [name for name in staged.stdout.splitlines()
+             if not any(name == path or name.startswith(path + '/') for path in UPDATE_PATHS)]
+    if other:
+        raise Stop(f'Other changes are already staged ({", ".join(other[:3])}); commit or unstage them first.')
     paths = changed_paths()
     if not paths:
         return False
@@ -686,8 +761,9 @@ def main():
             finished = resume(args.staging, cache_dir, args.commit)
             if finished:
                 log(finished)
-            require_in_step(load(), cache_dir)
-            report = check(cache_dir, args.staging, 10 ** 6 if args.all_seasons else args.seasons, args.deep)
+            catalog = load()
+            require_in_step(catalog, cache_dir)
+            report = check(cache_dir, args.staging, 10 ** 6 if args.all_seasons else args.seasons, args.deep, catalog)
             log(describe(report))
             if args.check:
                 return NEWS if applicable(report) else 0

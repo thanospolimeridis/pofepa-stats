@@ -153,7 +153,7 @@ class ReadyTests(Repositories):
     def test_refuses_a_clone_that_is_not_ready(self):
         cases = {
             'not on develop': lambda: git(self.clone, 'switch', '--quiet', '-c', 'elsewhere'),
-            'uncommitted changes': lambda: (self.clone / 'VERSION').write_text('changed\n'),
+            'has uncommitted changes': lambda: (self.clone / 'VERSION').write_text('changed\n'),
             'not data updates': lambda: commit(self.clone, 'Local experiment'),
         }
         for expected, spoil in cases.items():
@@ -635,7 +635,8 @@ class InstallTests(unittest.TestCase):
         if args[:2] == ['git', 'clone']:
             (Path(args[-1]) / 'scripts').mkdir(parents=True)
             (Path(args[-1]) / 'scripts/weekly_update.py').touch()
-        return subprocess.CompletedProcess(args, 0, 'git@example.invalid:pofepa-stats.git\n', '')
+        output = {'rev-parse': 'develop\n', 'status': ''}.get(args[1], 'git@example.invalid:pofepa-stats.git\n')
+        return subprocess.CompletedProcess(args, 0, output, '')
 
     def install(self, **options):
         args = argparse.Namespace(clone=options.get('clone'), hour=options.get('hour', 8), minute=options.get('minute', 0))
@@ -662,6 +663,7 @@ class InstallTests(unittest.TestCase):
         (clone / 'scripts/weekly_update.py').touch()
         self.install(clone=clone)
         self.assertFalse(any(c[:2] == ['git', 'clone'] for c in self.calls))
+        self.assertIn(['git', 'merge', '--ff-only', '--quiet', 'origin/develop'], self.calls)
 
     def test_install_refuses_without_the_venv_or_the_script(self):
         empty = self.dir / 'empty-clone'
@@ -688,6 +690,50 @@ class InstallTests(unittest.TestCase):
         args = self.calls[-1]
         self.assertEqual(args[0], 'osascript')
         self.assertEqual(args[-2:], ['x' * 230, 'Title'])
+
+
+class InstallCloneTests(Repositories):
+    """--install with an existing job clone, in real repositories; launchctl replaced."""
+
+    def setUp(self):
+        super().setUp()
+        (self.main / '.venv/bin').mkdir(parents=True)
+        (self.main / '.venv/bin/python').touch()
+        (self.clone / 'scripts').mkdir()
+        run = subprocess.run
+        for patch in (mock.patch.object(weekly_update, 'ROOT', self.main),
+                      mock.patch.object(weekly_update.subprocess, 'run',
+                                        side_effect=lambda args, **kw: subprocess.CompletedProcess(args, 0, '', '')
+                                        if args[0] == 'launchctl' else run(args, **kw))):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def install(self):
+        weekly_update.install(argparse.Namespace(clone=self.clone, hour=8, minute=0))
+
+    def test_an_existing_clone_is_brought_up_to_date(self):
+        head = self.push_from('New job code')
+        (self.clone / 'scripts/weekly_update.py').touch()
+        self.install()
+        self.assertEqual(git(self.clone, 'rev-parse', 'HEAD'), head)
+        self.assertTrue(weekly_update.PLIST.exists())
+
+    def test_a_clone_that_cannot_be_fast_forwarded_is_left_alone(self):
+        (self.clone / 'scripts/weekly_update.py').touch()
+        cases = {
+            'not develop': lambda: git(self.clone, 'checkout', '--quiet', '-b', 'trial'),
+            'has uncommitted changes': lambda: (self.clone / 'VERSION').write_text('9.9.9\n'),
+            'has commits origin/develop lacks': lambda: (commit(self.clone, 'Local only'), self.push_from('Elsewhere')),
+        }
+        for message, setup in cases.items():
+            with self.subTest(message):
+                before = git(self.clone, 'rev-parse', 'HEAD')
+                setup()
+                with self.assertRaisesRegex(SystemExit, {'not develop': 'is on trial'}.get(message, message)):
+                    self.install()
+                self.assertFalse(weekly_update.PLIST.exists())
+                git(self.clone, 'checkout', '--quiet', '--force', 'develop')
+                git(self.clone, 'reset', '--quiet', '--hard', before)
 
 
 class CommandLineTests(unittest.TestCase):

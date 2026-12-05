@@ -133,5 +133,33 @@ class CorroborationTests(unittest.TestCase):
         self.assertNotIn('document_evidence', data['matches'][0])
 
 
+class RefreshTests(unittest.TestCase):
+    def test_a_document_that_cannot_be_fetched_stays_deferred(self):
+        import collect
+        directory = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, directory)
+        season = collect.BASE + '2026-2027.html'
+        pages = {collect.RANKINGS: '<html><body><ul><li><a href="/results.html">Αποτελεσματα</a>'
+                                   '<a href="/2026-2027.html">2026-2027</a></li></ul></body></html>',
+                 season: f'<html><body><div id="wsite-content"><a href="{PDF_URL}">Κύπελλο</a></div></body></html>'}
+
+        class Unreachable:
+            sources = {}
+
+            def get(self, url, filename=None):
+                if url == PDF_URL:
+                    raise collect.SourceUnavailable(f'{url}: down')
+                path = directory / uid('', url)
+                path.write_text(pages[url])
+                return uid('s-', url), path
+        deferred = {'label': 'Κύπελλο', 'url': PDF_URL, 'reason': 'source_unavailable', 'detail': 'down'}
+        data = {'events': [], 'clubs': [], 'players': [], 'matches': [], 'snapshots': [], 'fixtures': [], 'sources': [],
+                'coverage': {'deferred': [deferred]}}
+        with mock.patch.object(refresh_documents, 'validate'):
+            refresh_documents.refresh(data, Unreachable())
+        self.assertEqual(data['coverage']['deferred'], [deferred])
+        self.assertEqual(data['coverage']['document_reviews'], [])
+
+
 if __name__ == '__main__':
     unittest.main()

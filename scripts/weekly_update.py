@@ -420,6 +420,28 @@ def plist(python, clone, main, hour, minute):
     }
 
 
+def bring_up_to_date(clone):
+    """Fast-forward an existing job clone to origin's develop, so the schedule starts with today's job.
+
+    Anything else (another branch, uncommitted changes, commits origin lacks)
+    is for a person: the clone is left as it is and nothing is scheduled.
+    """
+    def git(*args):
+        return subprocess.run(['git', *args], cwd=clone, capture_output=True, text=True)
+    branch = git('rev-parse', '--abbrev-ref', 'HEAD').stdout.strip()
+    if branch != BRANCH:
+        raise SystemExit(f'{clone} is on {branch or "no branch"}, not {BRANCH}; switch it back first.')
+    if git('status', '--porcelain', '--untracked-files=no').stdout.strip():
+        raise SystemExit(f'{clone} has uncommitted changes (perhaps an interrupted update); run the job once, '
+                         f'or look at them, before installing.')
+    fetched = git('fetch', '--quiet', 'origin')
+    if fetched.returncode:
+        raise SystemExit(f'Could not fetch origin in {clone}: {fetched.stderr.strip()}')
+    merged = git('merge', '--ff-only', '--quiet', f'origin/{BRANCH}')
+    if merged.returncode:
+        raise SystemExit(f'{clone} has commits origin/{BRANCH} lacks, so it cannot be fast-forwarded; look at them first.')
+
+
 def install(args):
     main = ROOT
     clone = (args.clone or main.parent / CLONE_NAME).resolve()
@@ -429,6 +451,8 @@ def install(args):
     if not clone.exists():
         url = subprocess.run(['git', 'remote', 'get-url', 'origin'], cwd=main, capture_output=True, text=True, check=True).stdout.strip()
         subprocess.run(['git', 'clone', '--quiet', '--branch', BRANCH, url, str(clone)], check=True)
+    else:
+        bring_up_to_date(clone)
     if not (clone / 'scripts/weekly_update.py').exists():
         raise SystemExit(f'{clone} has no scripts/weekly_update.py; push it to {BRANCH} and pull the clone first.')
     LOGS.mkdir(parents=True, exist_ok=True)

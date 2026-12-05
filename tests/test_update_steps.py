@@ -248,6 +248,15 @@ class CommitTests(unittest.TestCase):
             update.commit(self.report, {})
 
 
+    def test_its_own_files_already_staged_by_a_stopped_run_are_committed(self):
+        (self.dir / 'data/catalog/coverage.json').write_text('v2\n')
+        (self.dir / 'README.md').write_text('v2\n')
+        self.git('add', 'data/catalog', 'README.md')  # and then the run was stopped before `git commit`
+        self.assertTrue(update.commit(self.report, {}))
+        self.assertEqual(sorted(self.git('show', '--name-only', '--format=', 'HEAD').split()),
+                         ['README.md', 'data/catalog/coverage.json'])
+        self.assertEqual(self.git('status', '--porcelain'), '')
+
 class MainTests(unittest.TestCase):
     """main(): the exit codes and what each outcome says, with check() and apply() replaced."""
 

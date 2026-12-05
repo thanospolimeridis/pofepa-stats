@@ -9,3 +9,4 @@ __pycache__/
 data/catalog.tmp/
 data/catalog.old/
 .update/
+.update-discarded-*/

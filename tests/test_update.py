@@ -274,6 +274,33 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(report['waiting'], ['2027-2028'])
         self.assertFalse(any(c['kind'] == 'index' for c in report['changes']))
 
+    def test_an_index_change_dropping_a_workbook_reviews_depend_on_is_held(self):
+        reissued = BASE + 'uploads/5/7/2/5/5725823/rl_be_10-2026v2.xlsx'
+        sheet = 'http://files.ping-pong.gr/FA26-27/YPG-MB2.jpg'
+        self.site[INDEX] = index_page([(reissued, 'ΟΚΤ/2026')])
+        self.site[reissued] = b'workbook bytes, issued again'
+        self.site[LEAGUE] = league_page([('ΑΚΤΩΡ', 'PLAYS7', '5-2'), ('ΠΡΟΟΔΟΣ', 'ΑΤΝ', '2/12')])
+        sid = collect.uid('s-', BOOK)
+        # The placeholder player's id comes from the workbook's source id.
+        catalog = {'sources': [{'id': sid, 'url': BOOK}],
+                   'matches': [{'id': 'm-1', 'source': sid, 'p1': 'p-1', 'p2': 'u-1'}]}
+        (self.dir / 'data/match-sheet-reviews.json').write_text(json.dumps(
+            {sheet: {'players': {'X2': {'id': 'u-1', 'label': 'Ζ.', 'identity_match': 'm-1'}}}}))
+        report = update.check(self.cache, self.staging, 2, False, catalog)
+        index = next(c for c in report['changes'] if c['kind'] == 'index')
+        self.assertEqual((index['held_workbooks'], index['held_sheets']), (['rl_be_10-2026.xlsx'], [sheet]))
+        self.assertEqual([c['url'] for c in update.applicable(report)], [LEAGUE])  # the rest goes ahead
+        self.assertNotIn('rl_be_10-2026v2.xlsx', self.staged())
+        line = next(l for l in update.describe(report).splitlines() if 'Ranking index' in l)
+        self.assertIn('(changed; held because it drops rl_be_10-2026.xlsx, which reviewed match sheet(s) YPG-MB2.jpg', line)
+        update.hold(report, self.staging, self.cache)
+        self.assertEqual((self.cache / 'held/rankings.html').read_text(), self.site[INDEX])
+        self.assertNotIn('rankings.html', self.staged())
+        # With no review naming its records, a re-issued workbook is an ordinary change.
+        (self.dir / 'data/match-sheet-reviews.json').write_text('{}')
+        report = update.check(self.cache, self.staging, 2, False, catalog)
+        self.assertEqual({c['kind'] for c in update.applicable(report)}, {'index', 'workbook', 'page'})
+
     def test_promote_keeps_the_replaced_bytes(self):
         self.site[LEAGUE] = league_page([('ΑΚΤΩΡ', 'PLAYS7', '5-2'), ('ΠΡΟΟΔΟΣ', 'ΑΤΝ', '2/12')])
         self.check()
