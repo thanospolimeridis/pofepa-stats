@@ -154,6 +154,18 @@ PUBLISH=1 git push --force origin 'vX.Y.Z^{commit}:main'
 
 `develop` keeps the later work, and the next release moves `main` forward again.
 
+## Visit counter
+
+GitHub Pages reports no visitor numbers (the repository's Traffic graph covers the repository page, not the site), so the published page reports each opening to [GoatCounter](https://www.goatcounter.com), whose dashboard then shows visits per day, referring sites, countries and browsers. The site is counted on its own, as the GoatCounter site `pofepa-stats`, apart from Greek TT Archive.
+
+`VISITS_CODE` in `src/app.js` holds the GoatCounter site code: the subdomain of the dashboard, `CODE` in `https://CODE.goatcounter.com`. With an empty code the counter is off and nothing is sent. With a code, the Coverage & sources page gains a "Visit counting" section on what is sent and what GoatCounter keeps.
+
+The page loads no outside script. Once per page load it requests `https://CODE.goatcounter.com/count?p=/` as an image. The path is always `/`: the route is never sent, so the counter cannot tell which athlete, team or competition was opened, and moving through the site sends nothing more. If the visitor came from another site, that page's address is passed on without its query or fragment. No request is made from the offline edition, from any host other than `VISITS_HOST` (local previews, forks), or from a browser that sends Do Not Track or Global Privacy Control.
+
+`VISITS_SINCE` holds the day counting began. While it is set, the same pages that report a visit also read the number counted so far from `https://CODE.goatcounter.com/counter/%2F.json`, and the footer shows it as "12.345 επισκέψεις από 5 Δεκ 2026". GoatCounter serves that number only while "Allow adding visitor counts on your website" is on in its settings, and only once a first visit has been counted; the number can be up to four hours old. When it cannot be read (the setting is off, an ad blocker, no network) the footer shows no count. An empty `VISITS_SINCE` switches the footer count off, and the section on the Coverage & sources page then leaves out the sentence about it.
+
+That section describes GoatCounter as its privacy policy does, and says that figures are kept as totals. That holds while the account's setting to collect individual page views stays off, as it is when an account is created. Ad blockers commonly block the request, so the figures are a lower bound. `tests/visits.js` checks every rule above.
+
 ## Test coverage
 
 `COVERAGE=.qa/coverage scripts/check_all.sh` runs the same checks while recording which code they execute into that folder, then prints the share per file (`scripts/code_coverage.py`). Both workflows run the checks this way and show the tables in the run summary. Python is measured by coverage.py, in executable statements of `scripts/`; a script that no check imports counts in full as not run. JavaScript comes from V8's block coverage of `src/*.js`, counted the way c8 counts lines: every line of a file counts, and a line is missed when it lies wholly inside a block that never ran. The two figures are not added up.

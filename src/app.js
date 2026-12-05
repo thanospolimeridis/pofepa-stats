@@ -82,6 +82,65 @@ window.pofepaReady = (async () => {
   // linked to what each release changed. A copy built without the file names none.
   const CHANGELOG_URL='https://github.com/thanospolimeridis/pofepa-stats/blob/main/CHANGELOG.md';
   const versionTag=()=>db.version?' · '+external(CHANGELOG_URL,'v'+db.version,'source-link version-link'):'';
+  // Visit counting through GoatCounter (README, "Visit counter"). The hosted page tells
+  // https://VISITS_CODE.goatcounter.com once per load that the site was opened: always as the
+  // path "/", never the route, so the counter cannot tell which athlete or team was viewed.
+  // An empty VISITS_CODE switches counting off. Nothing is sent from the offline edition, from
+  // a copy served anywhere but VISITS_HOST, or from a browser that asks not to be tracked.
+  const VISITS_CODE='pofepa-stats';
+  const VISITS_HOST='thanospolimeridis.github.io';
+  const VISITS_PRIVACY_URL='https://www.goatcounter.com/help/privacy';
+  // The day counting began, shown beside the count in the footer. Empty leaves the count out.
+  const VISITS_SINCE='2026-12-05';
+  const visitsOn=()=>/^[a-z0-9][a-z0-9-]*$/i.test(VISITS_CODE)&&!!payload.bootstrap;
+  const visitsShown=()=>visitsOn()&&/^\d{4}-\d\d-\d\d$/.test(VISITS_SINCE);
+  // Whether this copy, in this browser, may contact GoatCounter at all.
+  function visitsHere(){
+    if(!visitsOn()||location.hostname!==VISITS_HOST)return false;
+    const browser=typeof navigator==='object'&&navigator||{};
+    return browser.doNotTrack!=='1'&&browser.globalPrivacyControl!==true;
+  }
+  function countVisit(){
+    try{
+      if(!visitsHere()||typeof Image!=='function')return;
+      // The referring page is named without its query or fragment, and only if it is another site.
+      let from='';
+      try{const page=new URL(document.referrer);if(/^https?:$/.test(page.protocol)&&page.hostname!==location.hostname)from=page.origin+page.pathname;}catch{/* No referring page. */}
+      new Image().src=`https://${VISITS_CODE}.goatcounter.com/count?p=/${from?'&r='+encodeURIComponent(from):''}&rnd=${Math.random().toString(36).slice(2,8)}`;
+    }catch{/* Counting must never keep the archive from opening. */}
+  }
+  let visitTotal=0;
+  function visitsTag(){
+    if(!visitTotal)return '';
+    // Kept on one line, so a narrow footer wraps before the count and not inside its date.
+    return ` · <span class="footer-visits">${num(visitTotal)} ${visitTotal===1?L('επίσκεψη','visit'):L('επισκέψεις','visits')} ${
+      L('από','since')} ${datefmt(VISITS_SINCE)}</span>`;
+  }
+  async function loadVisitTotal(){
+    try{
+      if(!visitsShown()||!visitsHere()||typeof fetch!=='function')return;
+      const response=await fetch(`https://${VISITS_CODE}.goatcounter.com/counter/${encodeURIComponent('/')}.json`);
+      if(!response.ok)return;
+      // The count arrives as text with thousands separators, such as "12 345".
+      const digits=String((await response.json()).count).replace(/[\s.,'’]/g,'');
+      if(!/^[1-9]\d{0,14}$/.test(digits))return;
+      visitTotal=Number(digits);
+      // Written into the footer in place: a number that arrives late must not redraw the page
+      // under the visitor. A page still loading has no footer yet; every later render draws the
+      // number with it.
+      const slot=document.getElementById('visit-total');
+      if(slot)slot.innerHTML=visitsTag();
+    }catch{/* Without the number the footer shows no count. */}
+  }
+  // What the About page says about the counter. The offline edition sends nothing and omits it.
+  function visitsNote(){
+    if(!visitsOn())return '';
+    return `<h2>${L('Μέτρηση επισκέψεων','Visit counting')}</h2><p>${
+      L('Για να φαίνεται πόσο χρησιμοποιείται το αρχείο, η σελίδα ειδοποιεί την υπηρεσία στατιστικών επισκεψιμότητας GoatCounter μία φορά σε κάθε άνοιγμά της. Το αίτημα δηλώνει μόνο ότι ο ιστότοπος ανοίχτηκε και, αν ήρθατε από σύνδεσμο σε άλλον ιστότοπο, τη διεύθυνση εκείνης της σελίδας· δεν δηλώνει ποιον αθλητή, ποια ομάδα ή ποια διοργάνωση βλέπετε. Η GoatCounter δεν χρησιμοποιεί cookies και δεν αποθηκεύει τίποτα στον browser σας. Μαζί με το αίτημα λαμβάνει τη διεύθυνση IP σας και στοιχεία του browser σας, και από αυτά καταγράφει μια τοποθεσία (όπως τη χώρα), τον browser, το λειτουργικό σύστημα και τη γλώσσα. Σύμφωνα με την πολιτική απορρήτου της, η διεύθυνση IP δεν γράφεται ποτέ σε δίσκο: κρατείται στη μνήμη έως οκτώ ώρες, ώστε η ίδια επίσκεψη να μη μετριέται δύο φορές. Τα στοιχεία τηρούνται ως σύνολα, σε διακομιστές στη Φινλανδία και τη Γερμανία.',"To show how much the archive is used, the page notifies GoatCounter, a visitor-statistics service, once each time it is opened. The request says only that the site was opened and, if you followed a link from another site, the address of that page; it does not say which athlete, team or competition you look at. GoatCounter sets no cookies and stores nothing in your browser. With the request it receives your IP address and your browser's details, and from them it records a location (such as the country), the browser, the operating system and the language. Its privacy policy says that the IP address is never written to disk: it is held in memory for up to eight hours so that the same visit is not counted twice. The figures are kept as totals, on servers in Finland and Germany.")}${
+      visitsShown()?' '+L('Η σελίδα διαβάζει επίσης από την GoatCounter τον αριθμό των επισκέψεων που έχουν μετρηθεί, για να τον δείχνει στο κάτω μέρος της· με το αίτημα αυτό η GoatCounter λαμβάνει ξανά τη διεύθυνση IP σας και στοιχεία του browser σας.',"The page also reads from GoatCounter the number of visits counted so far, to show it at the foot of the page; with that request GoatCounter again receives your IP address and your browser's details."):''} ${
+      L('Νομική βάση είναι το έννομο συμφέρον να είναι γνωστό πόσο χρησιμοποιείται το αρχείο (άρθρο 6 παρ. 1 στοιχ. στ΄ ΓΚΠΔ). Δεν στέλνεται τίποτα αν ο browser σας ζητά να μην παρακολουθείται (Do Not Track ή Global Privacy Control).','The legal basis is the legitimate interest in knowing how much the archive is used (GDPR Article 6(1)(f)). Nothing is sent if your browser asks not to be tracked (Do Not Track or Global Privacy Control).')} ${
+      external(VISITS_PRIVACY_URL,L('Πολιτική απορρήτου της GoatCounter','GoatCounter privacy policy'))}</p>`;
+  }
   const empty=text=>`<div class="empty">${E(text||L('Δεν βρέθηκαν εγγραφές για αυτά τα φίλτρα.','No records match these filters.'))}</div>`;
   const table=(heads,body)=>`<div class="table-wrap"><table><thead><tr>${
     heads.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
@@ -737,7 +796,7 @@ window.pofepaReady = (async () => {
         L('Σύνδεση αθλητών','Player identity')}</h2><p>${
         L('Οι κατατάξεις συνδέονται με τον επίσημο αριθμό ΔΑΙ. Τα μηνιαία φύλλα αποτελεσμάτων Excel δεν έχουν ΔΑΙ: χρησιμοποιούμε ακριβές όνομα και ομάδα στους πίνακες του ίδιου μήνα. Αν η ομάδα είναι κενή, συνδέουμε μόνο μοναδικό όνομα σε αυτούς τους πίνακες και σημειώνουμε την προσωρινή συσχέτιση. Αμφίσημα ονόματα παραμένουν χωριστά. Μοναδικό ακριβές όνομα μπορεί να συνδεθεί προσωρινά όταν διαφέρει η ομάδα. Παλαιότερες λίστες χωρίς ΔΑΙ συνδέονται με ακριβές όνομα και ομάδα ή μοναδικό ακριβές όνομα. Επαναλαμβανόμενα ιστορικά ονόματα παραμένουν χωριστά. Σύνδεση μοναδικού ονόματος με διαφορετική ομάδα σημειώνεται ως προσωρινή.','Rankings link by official DAI registration number where supplied. Monthly Excel results sheets omit DAI: we match exact name and team across the same month’s ranking lists. Unique exact names can be provisionally linked when the team is blank or differs. Ambiguous names remain separate. Before registration numbers appeared, historical rows are linked by an exact name and team, or a unique exact name across registered profiles. Repeated historical names remain separate. Exact-name matches with a different team are marked provisional. No fuzzy name matching is used.')}</p><h2>${
         L('Περιορισμοί κάλυψης','Coverage limitations')}</h2><p>${
-        L('Τα ατομικά αποτελέσματα περιλαμβάνουν τις μηνιαίες λίστες και τα ελεγμένα φύλλα αγώνων. Τα ομαδικά προγράμματα ενημερώνονται ξεχωριστά και μπορεί να έχουν πιο πρόσφατα σκορ. Οι ημερομηνίες ορισμού δεν θεωρούνται ημερομηνίες διεξαγωγής. Οι αμφίσημες γραμμές, οι μη διαθέσιμες περίοδοι και τα μη αναγνώσιμα τμήματα καταγράφονται αναλυτικά παρακάτω. Δεν συμπληρώνουμε κενά με υποθετικούς αγώνες.','Singles coverage includes imported monthly workbooks and reviewed match sheets. Team schedules are collected separately and may have more recent scores. Scheduled deadlines are not treated as actual play dates. Ambiguous rows, missing periods and unparsed document sections are listed below. Gaps are not filled with inferred results.')}</p><p>${
+        L('Τα ατομικά αποτελέσματα περιλαμβάνουν τις μηνιαίες λίστες και τα ελεγμένα φύλλα αγώνων. Τα ομαδικά προγράμματα ενημερώνονται ξεχωριστά και μπορεί να έχουν πιο πρόσφατα σκορ. Οι ημερομηνίες ορισμού δεν θεωρούνται ημερομηνίες διεξαγωγής. Οι αμφίσημες γραμμές, οι μη διαθέσιμες περίοδοι και τα μη αναγνώσιμα τμήματα καταγράφονται αναλυτικά παρακάτω. Δεν συμπληρώνουμε κενά με υποθετικούς αγώνες.','Singles coverage includes imported monthly workbooks and reviewed match sheets. Team schedules are collected separately and may have more recent scores. Scheduled deadlines are not treated as actual play dates. Ambiguous rows, missing periods and unparsed document sections are listed below. Gaps are not filled with inferred results.')}</p>${visitsNote()}<p>${
         external('https://www.pofepa.gr/',L('Ιστότοπος ΠΟΦΕΠΑ','POFΕPA website'))} · ${
         external(db.ranking_index,L('Επίσημο αρχείο κατατάξεων','Official ranking archive'))}</p><button class="button secondary" data-export="data">${
         L('Λήψη δεδομένων (JSON, gzip)','Download dataset (JSON, gzip)')}</button> <button class="button secondary" data-export="matches">${
@@ -780,7 +839,7 @@ window.pofepaReady = (async () => {
   }
   function footer(){
     return `<footer class="footer"><div class="wrap footer-inner"><div><b>POFEPA STATS</b>${
-      versionTag()}<br>${
+      versionTag()}<span id="visit-total">${visitsTag()}</span><br>${
       L('Ανεξάρτητο αρχείο · όχι επίσημη υπηρεσία ΠΟΦΕΠΑ.','Independent archive · not an official POFΕPA service.')}</div><div>${
       link('about',L('Κάλυψη & πηγές','Coverage & sources'))}${external('https://www.pofepa.gr/','pofepa.gr')}${
       external('https://thanospolimeridis.github.io/greek-tt-stats/','Greek TT Archive')}</div></div></footer>`;
@@ -1031,6 +1090,8 @@ window.pofepaReady = (async () => {
       }
     },120);
   });
+  // Neither is awaited: the archive opens without waiting for GoatCounter.
+  countVisit();loadVisitTotal();
   await render();
 })().catch(error=>{
   document.getElementById('app').innerHTML='<main class="wrap main"><h1>Unable to load archive / Αδυναμία φόρτωσης</h1><p>Please reload the page / Ανανεώστε τη σελίδα.</p></main>';
