@@ -5,6 +5,11 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.6.0 — 2026-12-05
+
+- Test the weekly job, the update's steps and the maintenance scripts
+- Count visits with GoatCounter and show the count in the footer
+
 ## 0.5.0 — 2026-12-05
 
 - Switch the site to the Aegean palette
