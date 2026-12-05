@@ -473,8 +473,8 @@ window.pofepaReady = (async () => {
         y(v)+4}" text-anchor="end">${num(v,1)}</text>`).join('')}${
       xticks.map(t=>`<path d="M${x(t)} 22V282" class="rank-grid"/><text x="${x(t)}" y="312" text-anchor="${
         x(t)>right-30?'end':'middle'}">${E(month(new Date(t).toISOString().slice(0,7)))}</text>`).join('')}<polyline points="${
-      points.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#2b4052" stroke-width="2"/>${
-      points.map(([cx,cy],i)=>`<circle cx="${cx}" cy="${cy}" r="3.5" fill="#2b4052" data-rank-point="${
+      points.map(p=>p.join(',')).join(' ')}" class="rank-line" fill="none" stroke-width="2"/>${
+      points.map(([cx,cy],i)=>`<circle cx="${cx}" cy="${cy}" r="3.5" data-rank-point="${
         E(label(shown[i]))}"><title>${E(label(shown[i]))}</title></circle>`).join('')}</svg></div><p class="ranking-readout" id="ranking-readout" aria-live="polite">${
       E(label(shown.at(-1)))}</p><p class="chart-note">${shown.length} / ${rows.length} ${
       L('δημοσιευμένα σημεία · Αγγίξτε ένα σημείο ή χρησιμοποιήστε τα βέλη στο γράφημα για λεπτομέρειες.','published points · Tap a point, or use the arrow keys on the chart, for details.')}</p>`;
@@ -770,7 +770,7 @@ window.pofepaReady = (async () => {
       L('Επιστροφή στην αρχική','Back to overview')}</a>`;
   }
   function header(){const active={player:'players',team:'events',event:'events'}[current.name]||current.name;
-    return `<header class="topbar"><div class="top-inner"><a class="brand" href="#home"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m19 18 8 9" stroke="#f4ab61" stroke-width="5"/><ellipse cx="13" cy="12" rx="10" ry="9" fill="#8adfd2"/><circle cx="27" cy="5" r="3" fill="white"/></svg></span><span><b>POFEPA <span>STATS</span></b><small>${
+    return `<header class="topbar"><div class="top-inner"><a class="brand" href="#home"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m19 18 8 9" style="stroke:var(--gold)" stroke-width="5"/><ellipse cx="13" cy="12" rx="10" ry="9" style="fill:var(--mint)"/><circle cx="27" cy="5" r="3" style="fill:var(--on-brand)"/></svg></span><span><b>POFEPA <span>STATS</span></b><small>${
       L('ΑΓΩΝΕΣ & ΑΘΛΗΤΕΣ','MATCHES & PLAYERS')}</small></span></a><nav class="nav" aria-label="${
       L('Κύρια πλοήγηση','Main navigation')}">${
       navItems.map(([r,el,en])=>`<a href="#${r}" class="${active===r?'active':''}" ${

@@ -1,22 +1,67 @@
-/* Visual language follows Greek TT Archive: ink, teal and warm result accents. */
+/* Dark visual language: the Greek TT Archive ink, teal and warm accents, set on a night background. */
 :root{
-  --bg:#f4f7f7;
-  --paper:#fff;
-  --ink:#172e38;
-  --muted:#576e77;
-  --line:#dce5e7;
-  --brand:#102c38;
-  --teal:#00776e;
+  color-scheme:dark;
+  --bg:#0d1a1f;
+  --paper:#13242b;
+  --ink:#e3edef;
+  --muted:#9fb4bb;
+  --line:#26414b;
+  --brand:#08141a;
+  --teal:#45c9b8;
   --mint:#8adfd2;
-  --light:#e6f4f1;
+  --light:#173a3a;
   --gold:#f4ab61;
-  --red:#b93830;
-  --raised:#27444f;
-  --tile:#163543;
-  --subtle:#3f5861;
-  --soft:#eef3f4;
-  --shadow:0 5px 22px #173a4808;
-  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --red:#ff8a7e;
+  --raised:#1d3741;
+  --tile:#10252d;
+  --subtle:#bccbd0;
+  --soft:#1a2f37;
+  --shadow:0 5px 22px #0000004d;
+  /* Roles for every surface, text and state colour. */
+  --on-brand:#fff;
+  --on-brand-muted:#a9bdc4;
+  --nav-ink:#b9cace;
+  --brand-edge:#3d5b66;
+  --chip-ink:#d7e6e9;
+  --on-accent:#042420;
+  --accent-hover:#6ad8ca;
+  --accent-ink:#9ce8de;
+  --win:var(--teal);
+  --loss:var(--red);
+  --won:#62c99a;
+  --lost:#f39389;
+  --lost-track:#4a2b2b;
+  --focus:var(--gold);
+  --row-line:#1f3740;
+  --row-hover:#18313a;
+  --rank-ink:#8fa8b0;
+  --input-line:#35535e;
+  --neutral-bg:#1f3140;
+  --neutral-ink:#bccbdb;
+  --notice-bg:#2c2414;
+  --notice-edge:#c99453;
+  --notice-ink:#f0d49f;
+  --code-bg:#1c333b;
+  --footer-bg:#0a161b;
+  --track:#26444e;
+  --segment:#172d35;
+  --avatar-bg:#21404a;
+  --tint:#123331;
+  --bracket-bg:#11262d;
+  --bracket-line:#5a8783;
+  --bracket-edge:#33535c;
+  --champion-edge:#2f857a;
+  --grid-line:#213a43;
+  --chart-line:#8adfd2;
+  --point-halo:#8adfd259;
+  --draw-hover:#8adfd240;
+  --month-bar:#4f8b97;
+  --month-label:#86a3ab;
+  --pop-shadow:rgba(0,0,0,.5);
+  --select-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239fb4bb' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  --font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --font-display:inherit;
+  font-family:var(--font);
   color:var(--ink);
   font-synthesis:none
 }
@@ -50,13 +95,14 @@ button:disabled{
   opacity:.4
 }
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{
-  outline:3px solid var(--gold);
+  outline:3px solid var(--focus);
   outline-offset:3px
 }
 h1,h2,h3,p{
   margin:0 0 16px
 }
 h1,h2,h3{
+  font-family:var(--font-display);
   line-height:1.2;
   letter-spacing:-.025em
 }
@@ -84,7 +130,7 @@ small{
   top:-100px;
   left:20px;
   z-index:99;
-  background:white;
+  background:var(--paper);
   padding:12px
 }
 .skip:focus{
@@ -106,7 +152,7 @@ small{
 }
 .topbar{
   background:var(--brand);
-  color:white;
+  color:var(--on-brand);
   border-bottom:1px solid var(--raised)
 }
 .top-inner{
@@ -117,7 +163,7 @@ small{
   gap:28px
 }
 .brand{
-  color:white;
+  color:var(--on-brand);
   display:flex;
   align-items:center;
   gap:12px;
@@ -136,7 +182,7 @@ small{
 .brand small{
   display:block;
   font-size:12px;
-  color:#bfd0d6;
+  color:var(--on-brand-muted);
   letter-spacing:.06em
 }
 .brandmark{
@@ -167,15 +213,15 @@ small{
   border-radius:22px;
   font-size:14px;
   font-weight:650;
-  color:#c6d5d9;
+  color:var(--nav-ink);
   white-space:nowrap
 }
 .nav a.active{
-  color:white;
+  color:var(--on-brand);
   background:var(--raised)
 }
 .nav a:hover{
-  color:white;
+  color:var(--on-brand);
   text-decoration:none
 }
 .nav a:focus-visible{
@@ -183,8 +229,8 @@ small{
 }
 .lang{
   background:transparent;
-  color:white;
-  border:1px solid #54717b;
+  color:var(--on-brand);
+  border:1px solid var(--brand-edge);
   border-radius:10px;
   min-width:44px;
   min-height:44px;
@@ -197,7 +243,7 @@ small{
 .home-search{
   display:flex;
   gap:8px;
-  background:white;
+  background:var(--paper);
   border:1px solid var(--line);
   border-radius:14px;
   padding:5px;
@@ -218,7 +264,7 @@ small{
 }
 .button,button.primary{
   background:var(--teal);
-  color:white;
+  color:var(--on-accent);
   min-height:44px;
   padding:10px 18px;
   border:1px solid var(--teal);
@@ -232,10 +278,10 @@ small{
 }
 .button:hover{
   text-decoration:none;
-  background:#00665e
+  background:var(--accent-hover)
 }
 .button.secondary{
-  background:white;
+  background:var(--paper);
   color:var(--ink);
   border-color:var(--line)
 }
@@ -247,12 +293,12 @@ small{
   min-height:65vh
 }
 .notice{
-  border-left:3px solid #c99453;
-  background:#fff8eb;
+  border-left:3px solid var(--notice-edge);
+  background:var(--notice-bg);
   padding:13px 17px;
   margin-bottom:27px;
   font-size:14px;
-  color:#70521e
+  color:var(--notice-ink)
 }
 .notice a{
   font-weight:700
@@ -272,7 +318,7 @@ small{
   font-weight:700
 }
 .panel{
-  background:white;
+  background:var(--paper);
   border:1px solid var(--line);
   border-radius:14px;
   overflow:hidden;
@@ -326,14 +372,14 @@ th{
 }
 th,td{
   padding:14px 17px;
-  border-bottom:1px solid #e8eeef;
+  border-bottom:1px solid var(--row-line);
   vertical-align:middle
 }
 tr:last-child td{
   border-bottom:0
 }
 tbody tr:hover{
-  background:#f8fbfb
+  background:var(--row-hover)
 }
 td a{
   font-weight:650
@@ -352,7 +398,7 @@ td .meta{
 }
 .rank-num{
   font-weight:750;
-  color:#617982
+  color:var(--rank-ink)
 }
 .rank-top{
   color:var(--teal)
@@ -381,7 +427,7 @@ td .meta{
   color:var(--ink)
 }
 .winner{
-  color:var(--teal)
+  color:var(--win)
 }
 .match-players{
   min-width:260px
@@ -398,7 +444,7 @@ td .meta{
   overflow-wrap:anywhere
 }
 .match-players a.winner{
-  color:var(--teal);
+  color:var(--win);
   font-weight:750
 }
 .match-players a:hover{
@@ -418,23 +464,23 @@ td .meta{
   font-variant-numeric:tabular-nums
 }
 .winner>.set-score{
-  background:var(--teal);
-  color:white;
+  background:var(--win);
+  color:var(--on-accent);
   font-weight:800
 }
 .badge{
   font-size:12px;
   padding:4px 8px;
   background:var(--light);
-  color:#08675f;
+  color:var(--accent-ink);
   border-radius:6px;
   display:inline-block;
   font-weight:650;
   white-space:nowrap
 }
 .badge.neutral{
-  background:#edf1f5;
-  color:#4e6578
+  background:var(--neutral-bg);
+  color:var(--neutral-ink)
 }
 .page-head{
   display:flex;
@@ -482,10 +528,10 @@ td .meta{
   color:var(--muted)
 }
 input,select{
-  border:1px solid #cddcdf;
+  border:1px solid var(--input-line);
   border-radius:10px;
   padding:10px 12px;
-  background:white;
+  background:var(--paper);
   color:var(--ink);
   min-height:44px;
   max-width:100%
@@ -493,7 +539,7 @@ input,select{
 select{
   appearance:none;
   padding-right:36px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23576e77' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-image:var(--select-arrow);
   background-repeat:no-repeat;
   background-position:right 12px center
 }
@@ -516,7 +562,7 @@ select{
   gap:8px
 }
 .pager button{
-  background:white;
+  background:var(--paper);
   border:1px solid var(--line);
   border-radius:10px;
   min-height:44px;
@@ -536,7 +582,7 @@ select{
 }
 .metric{
   padding:20px;
-  background:white;
+  background:var(--paper);
   border:1px solid var(--line);
   border-radius:12px
 }
@@ -554,13 +600,13 @@ select{
   margin-top:8px
 }
 .metric.win strong{
-  color:var(--teal)
+  color:var(--win)
 }
 .metric.loss strong{
-  color:var(--red)
+  color:var(--loss)
 }
 .profile-head{
-  background:white;
+  background:var(--paper);
   border:1px solid var(--line);
   border-radius:16px;
   padding:27px;
@@ -669,14 +715,14 @@ select{
 }
 .prose code{
   font-size:14px;
-  background:#eaf0f1;
+  background:var(--code-bg);
   padding:3px 6px;
   border-radius:4px
 }
 .footer{
   border-top:1px solid var(--line);
   padding:26px 0 34px;
-  background:#edf2f3
+  background:var(--footer-bg)
 }
 .footer-inner{
   display:flex;
@@ -709,7 +755,7 @@ summary{
   height:7px;
   border-radius:5px;
   overflow:hidden;
-  background:#e1e9ea;
+  background:var(--track);
   margin-top:9px
 }
 .bar i{
@@ -730,11 +776,11 @@ summary{
   padding:0 16px;
   border-radius:22px;
   border:1px solid var(--line);
-  background:white;
+  background:var(--paper);
   font-size:14px
 }
 .chips a.active{
-  color:white;
+  color:var(--on-brand);
   background:var(--brand);
   border-color:var(--brand)
 }
@@ -930,7 +976,7 @@ main:focus,main h1:focus{
   margin:-4px 0 24px
 }
 .profile-jumps button{
-  background:white;
+  background:var(--paper);
   color:var(--teal);
   border:1px solid var(--line);
   border-radius:7px;
@@ -1004,7 +1050,7 @@ main:focus,main h1:focus{
 }
 .correction-entry{
   padding:14px;
-  background:#f0f7f6;
+  background:var(--tint);
   border:1px solid var(--line);
   border-radius:7px;
   margin:10px 0
@@ -1171,7 +1217,7 @@ main:focus,main h1:focus{
   scrollbar-gutter:stable
 }
 .draw-viewport:focus-visible{
-  outline:3px solid var(--gold);
+  outline:3px solid var(--focus);
   outline-offset:-3px
 }
 .draw-canvas{
@@ -1193,7 +1239,7 @@ main:focus,main h1:focus{
 }
 .draw-link:hover{
   outline:2px solid var(--teal);
-  background:#8adfd240
+  background:var(--draw-hover)
 }
 .cup-results>summary{
   margin:0
@@ -1203,14 +1249,14 @@ main:focus,main h1:focus{
 }
 .knockout-board{
   position:relative;
-  background:linear-gradient(90deg,#f6faf9,white);
+  background:linear-gradient(90deg,var(--bracket-bg),var(--paper));
   min-height:190px
 }
 .knockout-lines{
   position:absolute;
   inset:0;
   fill:none;
-  stroke:#87a9a5;
+  stroke:var(--bracket-line);
   stroke-width:2
 }
 .knockout-round{
@@ -1222,9 +1268,9 @@ main:focus,main h1:focus{
 .knockout-match{
   position:absolute;
   width:244px;
-  border:1px solid #bacdce;
+  border:1px solid var(--bracket-edge);
   border-radius:7px;
-  background:white;
+  background:var(--paper);
   box-shadow:var(--shadow)
 }
 .knockout-team{
@@ -1255,7 +1301,7 @@ main:focus,main h1:focus{
   font-weight:700
 }
 .knockout-team.winner a{
-  color:var(--teal)
+  color:var(--win)
 }
 .knockout-team strong{
   font-size:16px
@@ -1274,7 +1320,7 @@ main:focus,main h1:focus{
   width:244px;
   padding:18px;
   background:var(--light);
-  border:1px solid #8ac8be;
+  border:1px solid var(--champion-edge);
   border-radius:8px
 }
 .cup-champion h3{
@@ -1311,10 +1357,10 @@ main:focus,main h1:focus{
 
 /* Athlete presentation follows Greek TT Archive's profile and roster layout. */
 .won{
-  color:#38785e
+  color:var(--won)
 }
 .lost{
-  color:#b24d44
+  color:var(--lost)
 }
 .athlete-search .toolbar{
   margin:0
@@ -1327,7 +1373,7 @@ main:focus,main h1:focus{
   padding:12px 18px
 }
 .athlete-list-head{
-  background:#eef3f4;
+  background:var(--soft);
   font-size:14px;
   color:var(--muted);
   font-weight:650
@@ -1337,12 +1383,12 @@ main:focus,main h1:focus{
 }
 .athlete-row{
   color:var(--ink);
-  border-top:1px solid #e8eeef;
+  border-top:1px solid var(--row-line);
   font-size:14px;
   min-height:74px
 }
 .athlete-row:hover{
-  background:#f8fbfb;
+  background:var(--row-hover);
   text-decoration:none
 }
 .athlete-row:focus-visible{
@@ -1359,7 +1405,7 @@ main:focus,main h1:focus{
   height:36px;
   display:grid;
   place-items:center;
-  background:#e7eef0;
+  background:var(--avatar-bg);
   font-weight:750
 }
 .athlete-name{
@@ -1400,17 +1446,17 @@ main:focus,main h1:focus{
   height:4px;
   overflow:hidden;
   border-radius:4px;
-  background:#ead4d1
+  background:var(--lost-track)
 }
 .record-bar i{
   display:block;
   height:100%;
-  background:#38785e
+  background:var(--won)
 }
 .athlete-hero{
   background:var(--brand);
   border:0;
-  color:white;
+  color:var(--on-brand);
   padding:28px;
   border-radius:16px
 }
@@ -1428,7 +1474,7 @@ main:focus,main h1:focus{
 }
 .athlete-hero h1{
   font-size:clamp(24px,3vw,36px);
-  color:white;
+  color:var(--on-brand);
   font-weight:800
 }
 .athlete-chips{
@@ -1442,15 +1488,15 @@ main:focus,main h1:focus{
   padding:5px 10px;
   border-radius:8px;
   background:var(--raised);
-  color:#e0ecee
+  color:var(--chip-ink)
 }
 .athlete-chips a{
   color:inherit
 }
 .athlete-hero .button.secondary{
   background:transparent;
-  border-color:#54717b;
-  color:white;
+  border-color:var(--brand-edge);
+  color:var(--on-brand);
   align-self:flex-start
 }
 .athlete-hero .button.secondary:hover{
@@ -1464,7 +1510,7 @@ main:focus,main h1:focus{
   max-width:440px;
   margin:-8px 0 20px;
   padding:4px;
-  background:#e3ebed;
+  background:var(--segment);
   border-radius:12px
 }
 .athlete-profile .profile-jumps button{
@@ -1477,7 +1523,7 @@ main:focus,main h1:focus{
   color:var(--subtle)
 }
 .athlete-profile .profile-jumps button:hover{
-  background:white;
+  background:var(--paper);
   color:var(--ink)
 }
 .athlete-profile .section-title h2{
@@ -1512,7 +1558,7 @@ main:focus,main h1:focus{
   padding:0 13px;
   border:0;
   border-left:1px solid var(--line);
-  background:white;
+  background:var(--paper);
   color:var(--muted);
   min-width:48px;
   min-height:44px;
@@ -1538,7 +1584,7 @@ main:focus,main h1:focus{
   max-height:none
 }
 .athlete-ranking-chart .rank-grid{
-  stroke:#e4e9eb;
+  stroke:var(--grid-line);
   stroke-width:1;
   fill:none
 }
@@ -1547,6 +1593,7 @@ main:focus,main h1:focus{
   fill:var(--muted)
 }
 .athlete-ranking-chart circle{
+  fill:var(--chart-line);
   cursor:crosshair;
   stroke:transparent;
   stroke-width:8;
@@ -1554,7 +1601,7 @@ main:focus,main h1:focus{
 }
 .athlete-ranking-chart circle:hover,.athlete-ranking-chart circle:focus{
   fill:var(--teal);
-  stroke:#8adfd280;
+  stroke:var(--point-halo);
   outline:none;
   r:5
 }
@@ -1604,7 +1651,7 @@ main:focus,main h1:focus{
   align-items:baseline;
   justify-content:space-between;
   gap:18px;
-  border-top:1px solid #e8eeef;
+  border-top:1px solid var(--row-line);
   padding:11px 0;
   font-size:14px
 }
@@ -1652,10 +1699,10 @@ main:focus,main h1:focus{
   display:block;
   height:100%;
   border-radius:4px;
-  background:#38785e
+  background:var(--won)
 }
 .score-bar.lost i{
-  background:#b24d44
+  background:var(--lost)
 }
 .athlete-insight-grid .chart-note{
   margin:12px 0 0;
@@ -1846,7 +1893,7 @@ main:focus,main h1:focus{
   background:var(--paper);
   border:1px solid var(--line);
   border-radius:8px;
-  box-shadow:0 12px 30px rgba(16,44,56,.16);
+  box-shadow:0 12px 30px var(--pop-shadow);
   max-height:min(360px,55vh);
   overflow:auto
 }
@@ -1960,10 +2007,10 @@ main:focus,main h1:focus{
   font-variant-numeric:tabular-nums
 }
 .move.up{
-  color:var(--teal)
+  color:var(--win)
 }
 .move.down{
-  color:var(--red)
+  color:var(--loss)
 }
 .move.same{
   color:var(--muted)
@@ -1973,12 +2020,12 @@ main:focus,main h1:focus{
   padding:2px 8px;
   border-radius:999px;
   background:var(--light);
-  color:#08675f
+  color:var(--accent-ink)
 }
 .panel-foot{
   display:block;
   padding:14px 20px;
-  border-top:1px solid #e8eeef;
+  border-top:1px solid var(--row-line);
   font-size:14px;
   font-weight:700
 }
@@ -2003,7 +2050,7 @@ main:focus,main h1:focus{
   align-items:center;
   gap:10px;
   padding:8px 0;
-  border-top:1px solid #eef3f4;
+  border-top:1px solid var(--soft);
   font-size:14px
 }
 .tile-list .grow{
@@ -2030,7 +2077,7 @@ main:focus,main h1:focus{
   padding:2px 8px;
   border-radius:6px;
   background:var(--light);
-  color:#08675f;
+  color:var(--accent-ink);
   font-weight:800;
   white-space:nowrap;
   font-variant-numeric:tabular-nums
@@ -2038,10 +2085,10 @@ main:focus,main h1:focus{
 .tile-dark{
   background:var(--brand);
   border-color:var(--brand);
-  color:white
+  color:var(--on-brand)
 }
 .tile-dark p{
-  color:#bfd0d6
+  color:var(--on-brand-muted)
 }
 .month-bars{
   display:flex;
@@ -2058,7 +2105,7 @@ main:focus,main h1:focus{
 .month-bars i{
   display:block;
   min-height:2px;
-  background:#5c96a2;
+  background:var(--month-bar);
   border-radius:3px 3px 0 0
 }
 .month-bars .partial i{
@@ -2066,7 +2113,7 @@ main:focus,main h1:focus{
 }
 .month-bars small{
   font-size:11px;
-  color:#a9c0c6;
+  color:var(--month-label);
   text-align:center
 }
 p.tile-note{
@@ -2146,7 +2193,7 @@ p.tile-note{
     border-top:1px solid var(--raised);
     font-size:13px;
     line-height:1.6;
-    color:#bfd0d6
+    color:var(--on-brand-muted)
   }
   .shell-main{
     display:flex;
@@ -2156,4 +2203,11 @@ p.tile-note{
   .shell-main .main{
     flex:1
   }
+}
+.athlete-ranking-chart .rank-line{
+  stroke:var(--chart-line)
+}
+/* Dark cards on a dark page need an edge to read as cards. */
+.athlete-hero,.tile-dark{
+  border:1px solid var(--line)
 }
