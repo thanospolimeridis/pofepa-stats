@@ -41,11 +41,17 @@ class ReleaseDecisionTests(unittest.TestCase):
             self.assertFalse(publish)
             self.assertIn('minor', reason)
 
-    def test_removed_records_hold_the_release(self):
-        body = RESULTS + '\nCatalog: {}\n\nRemoved:\n  - source https://www.pofepa.gr/x.html\n  - 12 fixture(s) of Α1\n'
+    def test_lost_or_rewritten_data_holds_the_release(self):
+        body = (RESULTS + '\nCatalog: {}\n\nNeeds a person before release:\n'
+                '  - lost or rewritten: 2 result(s) gone or changed: x\n  - closed period: ranking 2019-10 changed\n')
         publish, reason = release_decision([data('2026-12-07', body)])
         self.assertFalse(publish)
-        self.assertIn('removed records (source https://www.pofepa.gr/x.html; 12 fixture(s) of Α1)', reason)
+        self.assertIn('loses or rewrites published data, or changes a closed period (lost or rewritten: 2 result(s) '
+                      'gone or changed: x; closed period: ranking 2019-10 changed)', reason)
+
+    def test_the_earlier_removed_heading_still_holds_the_release(self):
+        body = RESULTS + '\nCatalog: {}\n\nRemoved:\n  - 12 fixture(s) of Α1\n'
+        self.assertFalse(release_decision([data('2026-12-07', body)])[0])
 
     def test_held_pages_count_with_held_documents(self):
         output = RESULTS + '  2026-2027 · Β ΚΑΤΗΓΟΡΙΑ (changed; held because 1 fixture row(s) now name other teams; look at the page by hand): 1 changed teams\n'

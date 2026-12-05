@@ -336,7 +336,8 @@ class MainTests(unittest.TestCase):
         self.outcome = ({'fixtures': {'removed': 3}}, [], ['3 fixture(s) of Α1'])
         code, out = self.main('--commit')
         self.assertEqual(code, 0)
-        self.assertIn('Removed by this update (the weekly job will not publish it on its own):\n  3 fixture(s) of Α1', out)
+        self.assertIn('Published data this update loses or rewrites, or closed periods it changes (the weekly job will '
+                      'not publish it on its own):\n  3 fixture(s) of Α1', out)
 
     def test_without_commit_it_says_what_to_review(self):
         self.found = report(self.PAGE)

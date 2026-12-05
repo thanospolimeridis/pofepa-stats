@@ -390,18 +390,14 @@ class ConsistencyTests(unittest.TestCase):
 
 
 class RemovalTests(unittest.TestCase):
-    def test_lists_sources_competitions_fixtures_and_counts(self):
-        before = catalog(fixtures=3)
-        before['events'].append({'id': 'e-2', 'name': 'Β1'})
-        before['fixtures'].append({'id': 'f-9', 'event': 'e-2', 'home': 'X', 'away': 'Y', 'score': None, 'sheet_url': None})
-        before['players'] = [{'id': 'p-1'}, {'id': 'p-2'}]
-        after = copy.deepcopy(before)
-        after['sources'] = after['sources'][:1]
-        after['events'] = after['events'][:1]
-        after['fixtures'] = after['fixtures'][:2]
-        after['players'] = after['players'][:1]
-        self.assertEqual(update.removals(before, after), [
-            f'source {CUP}', 'competition Β1 with 1 fixtures', '1 fixture(s) of Α1', '1 players'])
+    """update.removals() is scripts/data_guard.py's verdict (tests/test_data_guard.py has the details)."""
+
+    def test_a_lost_team_result_is_listed_and_a_new_one_is_not(self):
+        before = catalog(score=[5, 3])
+        self.assertEqual(update.removals(before, catalog(score=None)), [
+            'lost or rewritten: 1 team result(s) gone or changed: e-1: H0 – A0 5-3 (now gone)',
+            'fewer team results: 1 -> 0'])
+        self.assertEqual(update.removals(catalog(score=None), before), [])
         self.assertEqual(update.removals(before, before), [])
 
 

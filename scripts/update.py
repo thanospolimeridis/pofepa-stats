@@ -52,8 +52,9 @@ Some changes wait for a person instead of stopping the rest:
   new ids, which the reviews cannot follow on their own (a review re-pointed
   to them no longer matches the catalog's own sources, so it and the workbook
   are applied together by hand);
-- records the update removes are listed in its report and commit, so the
-  weekly job does not publish them unreviewed.
+- published data the update loses or rewrites, and any change to a closed
+  period (scripts/data_guard.py compares by content, not by id), is listed in
+  its log and commit, so the weekly job does not publish it unreviewed.
 
 Each held item is reported on every run until it is dealt with. Individual
 match sheets are not transcribed: new sheet links become pending reviews.
@@ -78,6 +79,7 @@ from urllib.request import Request, urlopen
 from bs4 import BeautifulSoup
 
 from catalog_delta import Conflict, merge, summary, unordered
+import data_guard
 from collect import (BASE, FETCH_ERRORS, RANKINGS, Cache, OverlayCache, SourceUnavailable, clean, parse_fixture_tables,
                      safe_url, sha, uid, write_atomic)
 from competition_regions import manifest, regional_links, write_manifest
@@ -90,6 +92,8 @@ from workbooks import inventory
 ROOT = Path(__file__).resolve().parents[1]
 NEWS = 3
 APPLIED = 'applied.json'  # in the staging folder: the update got past its tests
+# The commit section the weekly job reads to hold a release (scripts/weekly_update.py).
+REMOVED_HEADING = 'Needs a person before release:'
 UPDATE_PATHS = ['data/catalog', 'data/competition-regions.json', *CLAIMS]
 DOCUMENT_TYPES = ('.pdf', '.jpg', '.jpeg', '.png')
 RESULT_TYPES = ('.html', *DOCUMENT_TYPES)
@@ -481,27 +485,8 @@ def repair(catalog, cache_dir):
 
 
 def removals(control, new):
-    """What the new collection drops that the earlier one had, one line each."""
-    def ids(data, table):
-        return {r['id']: r for r in data.get(table, []) if isinstance(r, dict) and 'id' in r}
-    lines = []
-    sources_now = ids(new, 'sources')
-    for source_id, source in sorted(ids(control, 'sources').items()):
-        if source_id not in sources_now:
-            lines.append(f'source {source["url"]}')
-    events_now, events_then, fixtures_now = ids(new, 'events'), ids(control, 'events'), ids(new, 'fixtures')
-    gone = Counter(f.get('event') for fid, f in ids(control, 'fixtures').items() if fid not in fixtures_now)
-    for event_id, event in sorted(events_then.items()):
-        if event_id not in events_now:
-            lines.append(f'competition {event.get("name") or event_id} with {gone.pop(event_id, 0)} fixtures')
-    for event_id, count in sorted(gone.items(), key=lambda kv: str(kv[0])):
-        name = (events_now.get(event_id) or events_then.get(event_id) or {}).get('name') or event_id
-        lines.append(f'{count} fixture(s) of {name}')
-    for table in ('players', 'matches', 'snapshots', 'clubs'):
-        count = len(ids(control, table).keys() - ids(new, table).keys())
-        if count:
-            lines.append(f'{count} {table}')
-    return lines
+    """What the new collection loses, rewrites or changes in closed periods, by content (scripts/data_guard.py)."""
+    return data_guard.problems(control, new)
 
 
 # ---------------------------------------------------------------- apply
@@ -736,7 +721,7 @@ def commit(report, delta, removed=()):
         totals.update(item.get('fixtures', {}))
     body = [describe(report), '', 'Catalog: ' + json.dumps(delta, ensure_ascii=False)]
     if removed:
-        body += ['', 'Removed:', *(f'  - {line}' for line in removed)]
+        body += ['', REMOVED_HEADING, *(f'  - {line}' for line in removed)]
     subject = f'Update data from the source site ({date.today().isoformat()})'
     subprocess.run(['git', 'add', '-A', '--', *paths], cwd=ROOT, check=True)
     subprocess.run(['git', 'commit', '-q', '-m', subject, '-m', '\n'.join(body)], cwd=ROOT, check=True)
@@ -793,7 +778,8 @@ def main():
             return 1
         log(f'\nApplied: {json.dumps(delta, ensure_ascii=False)}')
         if removed:
-            log('Removed by this update (the weekly job will not publish it on its own):\n  ' + '\n  '.join(removed))
+            log('Published data this update loses or rewrites, or closed periods it changes '
+                '(the weekly job will not publish it on its own):\n  ' + '\n  '.join(removed))
         added = {item['url'] for item in report['changes'] if item['new']}
         for url in unclassified:
             if url in added:

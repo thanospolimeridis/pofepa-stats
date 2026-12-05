@@ -114,7 +114,8 @@ class Repositories(unittest.TestCase):
         git(self.dir, 'clone', '--quiet', '--bare', str(seed), str(self.origin))
         self.clone = self.clone_of('updater')
         self.main = self.clone_of('checkout')
-        Job.answers = {}
+        # The final check passes unless a test says otherwise.
+        Job.answers = {'scripts/data_guard.py': lambda job, args: (0, 'Nothing published in v0.1.0 is lost or rewritten.\n')}
 
     def clone_of(self, name):
         path = self.dir / name
@@ -307,8 +308,9 @@ class RunTests(Repositories):
         before = self.origin_head()
         self.updates()
         self.checks()
-        message, status, _ = self.run_job(no_push=True)
-        self.assertIn('not pushed (--no-push)', message)
+        message, status, job = self.run_job(no_push=True)
+        self.assertIn('not pushed (--no-push). Would publish: only data updates since the last release.', message)
+        self.assertIn('scripts/data_guard.py', [c[1] for c in job.commands])  # a trial reaches the final check too
         self.assertEqual(status['outcome'], 'checked, not pushed')
         self.assertEqual(self.origin_head(), before)
 
@@ -437,7 +439,7 @@ class RecoveryTests(RunTests):
         git(self.clone, 'push', '--quiet', 'origin', 'develop')
         self.updates(commit_data=False, output='Nothing new to apply.\n')
         message, status, _ = self.run_job()
-        self.assertTrue(message.startswith('Nothing new on pofepa.gr. Data on develop is not yet published: the update removed records'))
+        self.assertTrue(message.startswith('Nothing new on pofepa.gr. Data on develop is not yet published: the update loses or rewrites'))
 
     def test_removed_records_are_pushed_but_not_published(self):
         def answer(job, args):
@@ -446,7 +448,38 @@ class RecoveryTests(RunTests):
         Job.answers['scripts/update.py'] = answer
         self.checks()
         message, status, _ = self.run_job()
-        self.assertIn('Pushed to develop, not published: the update removed records (3 fixture(s) of Α1)', message)
+        self.assertIn('Pushed to develop, not published: the update loses or rewrites published data, or changes a '
+                      'closed period (3 fixture(s) of Α1)', message)
+        self.assertEqual(self.origin_head('main'), git(self.origin, 'rev-parse', 'v0.1.0'))
+
+    def test_the_final_check_has_the_last_word_before_publishing(self):
+        refusals = {
+            'found published data lost or rewritten, or a closed period changed (lost or rewritten: 2 result(s) gone':
+                lambda job, args: (1, 'Compared with v0.1.0, ...\n  - lost or rewritten: 2 result(s) gone or changed: x\n'),
+            'failed (no catalog)': lambda job, args: (2, ''),
+        }
+        for reason, answer in refusals.items():
+            with self.subTest(reason):
+                Job.answers['scripts/data_guard.py'] = answer
+                self.updates()
+                self.checks()
+                message, status, job = self.run_job()
+                self.assertIn(f'Pushed to develop, not published: the final check against v0.1.0 ', message)
+                self.assertIn(reason if 'failed' not in reason else 'failed', message)
+                self.assertEqual(self.origin_head(), git(self.clone, 'rev-parse', 'HEAD'))  # develop is pushed
+                self.assertEqual(self.origin_head('main'), git(self.origin, 'rev-parse', 'v0.1.0'))  # main is not
+                self.assertEqual(git(self.clone, 'tag', '--list', 'v0.1.1'), '')  # and no release was cut
+                guard = next(c for c in job.commands if c[1] == 'scripts/data_guard.py')
+                self.assertEqual(guard[2:], ['--against', 'v0.1.0'])
+
+    def test_a_final_check_that_cannot_run_publishes_nothing(self):
+        def broken(job, args):
+            raise OSError('no python')
+        Job.answers['scripts/data_guard.py'] = broken
+        self.updates()
+        self.checks()
+        message, _, _ = self.run_job()
+        self.assertIn('not published: the final check against v0.1.0 could not run (no python)', message)
         self.assertEqual(self.origin_head('main'), git(self.origin, 'rev-parse', 'v0.1.0'))
 
     def test_data_changes_of_an_update_stopped_before_its_tests_are_discarded(self):

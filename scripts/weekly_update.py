@@ -16,9 +16,12 @@ A run:
 2. runs `scripts/update.py --commit` against the shared capture/;
 3. runs every check (`scripts/check_all.sh`) and pushes `develop`;
 4. cuts a patch release and publishes it whenever develop holds unreleased data updates and
-   nothing else, none of them adds a competition or a season (minor releases) and none removes
-   records; anything else is left to a person. It waits for the Publish run and reads the
-   version back from the site. A release that failed is tried again by the next run;
+   nothing else, none of them adds a competition or a season (minor releases), none loses or
+   rewrites published data or changes a closed period, and the final check
+   (`scripts/data_guard.py` against the last release, compared by content) passes; anything
+   else, a final check that fails to run included, is left to a person. It waits for the
+   Publish run and reads the version back from the site. A release that failed is tried
+   again by the next run;
 5. fast-forwards this checkout's develop when it is on develop with no changes, so its
    capture/ and catalog stay together.
 
@@ -92,16 +95,17 @@ def release_decision(commits):
         return False, f'new competition or season ({"; ".join(added)}) calls for a minor release, which is yours to cut'
     removed = [line for _, body in commits for line in removed_lines(body)]
     if removed:
-        return False, (f'the update removed records ({"; ".join(removed[:3])}{"; …" if len(removed) > 3 else ""}), '
+        return False, (f'the update loses or rewrites published data, or changes a closed period '
+                       f'({"; ".join(removed[:3])}{"; …" if len(removed) > 3 else ""}), '
                        'so the release is yours to cut once you have looked')
     return True, 'only data updates since the last release'
 
 
 def removed_lines(body):
-    """The "Removed:" list update.py writes into a data commit's message."""
+    """The list update.py writes into a data commit's message for a person to look at before release."""
     lines, inside = [], False
     for line in body.splitlines():
-        if line.strip() == 'Removed:':
+        if line.strip() in ('Needs a person before release:', 'Removed:'):
             inside = True
         elif inside and line.startswith('  - '):
             lines.append(line[4:])
@@ -223,6 +227,37 @@ def ready(job):
     return leftover
 
 
+def final_check(job, tag):
+    """Why the catalog must not be published without a person, or None: scripts/data_guard.py against the release.
+
+    The last word before anything reaches main, whatever the commit messages
+    say. Anything but a clean pass, an error included, publishes nothing.
+    """
+    try:
+        result = job.run(sys.executable, 'scripts/data_guard.py', '--against', tag, check=False, timeout=900)
+    except Exception as error:  # noqa: BLE001 - fail closed
+        return f'the final check against {tag} could not run ({error})'
+    if result.returncode == 0:
+        return None
+    found = [line[4:] for line in result.stdout.splitlines() if line.startswith('  - ')]
+    if result.returncode == 1 and found:
+        return (f'the final check against {tag} found published data lost or rewritten, or a closed period changed '
+                f'({"; ".join(found[:2])}{"; …" if len(found) > 2 else ""}), so the release is yours to cut once you have looked')
+    detail = (result.stderr or result.stdout).strip().splitlines()
+    return f'the final check against {tag} failed ({detail[-1] if detail else "exit " + str(result.returncode)})'
+
+
+def decide(job, extra=()):
+    """(publish, reason, commits) for develop as it stands: the commits since the release, then the final check."""
+    tag, commits = since_release(job)
+    publish_ok, reason = release_decision(commits + list(extra))
+    if publish_ok:
+        problem = final_check(job, tag)
+        if problem:
+            return False, problem, commits
+    return publish_ok, reason, commits
+
+
 def since_release(job):
     tags = job.git('tag', '--list', 'v*', '--sort=-v:refname').splitlines()
     if not tags:
@@ -322,8 +357,8 @@ def run(job, status):
         lines = [line for line in output.splitlines() if line.strip()]
         raise Stop(f'update.py stopped: {lines[-1] if lines else "exit " + str(result.returncode)}')
     if job.dry_run:
-        tag, commits = since_release(job)
-        publish_ok, reason = release_decision(commits + ([(DATA_SUBJECT + 'dry run)', output)] if result.returncode == 3 else []))
+        # The final check sees develop as it is: a dry run applies nothing.
+        publish_ok, reason, _ = decide(job, [(DATA_SUBJECT + 'dry run)', output)] if result.returncode == 3 else [])
         job.run('git', 'push', '--dry-run', 'origin', BRANCH)
         news = 'something new to apply' if result.returncode == 3 else 'nothing new'
         return f'Dry run: {news}{"; " + fixtures if fixtures else ""}. Would {"publish" if publish_ok else "not publish"}: {reason}.'
@@ -333,14 +368,15 @@ def run(job, status):
         if job.quiet_git('status', '--porcelain', '--untracked-files=no'):
             raise Stop('the checks left tracked files changed in the job clone')
         if job.no_push:
+            publish_ok, reason, _ = decide(job)
             status['outcome'] = 'checked, not pushed'
-            return f'Applied and checked {len(pending)} commit(s); not pushed (--no-push).'
+            return (f'Applied and checked {len(pending)} commit(s); not pushed (--no-push). '
+                    f'Would {"publish" if publish_ok else "not publish"}: {reason}.')
         job.git('push', '--quiet', 'origin', BRANCH)
         status['pushed'] = job.git('rev-parse', '--short', 'HEAD')
     # Decided from develop itself, not from this run: data a failed release left unpublished
     # is published by the next run, with or without anything new.
-    tag, commits = since_release(job)
-    publish_ok, reason = release_decision(commits)
+    publish_ok, reason, commits = decide(job)
     summary = (fixtures or 'new data') if pending else 'data an earlier run could not publish'
     if publish_ok and not job.no_push:
         version, problem = publish(job)
