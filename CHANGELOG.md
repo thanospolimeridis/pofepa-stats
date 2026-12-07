@@ -5,6 +5,10 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.6.4 — 2026-12-07
+
+- Update data from the source site (2026-12-07)
+
 ## 0.6.3 — 2026-12-05
 
 - Read the footer visit count since the day counting began
