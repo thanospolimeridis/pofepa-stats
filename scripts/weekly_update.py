@@ -402,11 +402,10 @@ def run(job, status):
 def keep_awake():
     """Keep the Mac from idle sleep (and from any sleep on mains power) until this process ends.
 
-    caffeinate watches this pid; the restart after a fast-forward keeps the pid, so the
-    first assertion covers it. Without caffeinate the run goes ahead as before.
+    caffeinate watches this pid. The restart after a fast-forward keeps the pid and takes
+    the assertion again: the version it replaced may not have taken one, and a second
+    caffeinate ends with the same process. Without caffeinate the run goes ahead as before.
     """
-    if os.environ.get(RESTARTED) == '1':
-        return None
     try:
         return subprocess.Popen([CAFFEINATE, '-i', '-s', '-w', str(os.getpid())], stdin=subprocess.DEVNULL,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

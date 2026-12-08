@@ -538,13 +538,13 @@ class RecoveryTests(RunTests):
             weekly_update.main_entry(args)
         self.assertEqual(popen.call_args[0][0], [weekly_update.CAFFEINATE, '-i', '-s', '-w', str(os.getpid())])
 
-    def test_the_restarted_run_keeps_the_first_assertion_and_a_missing_caffeinate_is_no_problem(self):
+    def test_a_restarted_run_takes_the_assertion_too_and_a_missing_caffeinate_is_no_problem(self):
+        # The version a fast-forward replaced may predate keep_awake.
         with mock.patch.object(weekly_update.subprocess, 'Popen') as popen, \
                 mock.patch.dict(os.environ, {weekly_update.RESTARTED: '1'}):
-            self.assertIsNone(weekly_update.keep_awake())
-        popen.assert_not_called()
-        with mock.patch.object(weekly_update.subprocess, 'Popen', side_effect=FileNotFoundError), \
-                mock.patch.dict(os.environ, {weekly_update.RESTARTED: ''}):
+            weekly_update.keep_awake()
+        popen.assert_called_once()
+        with mock.patch.object(weekly_update.subprocess, 'Popen', side_effect=FileNotFoundError):
             self.assertIsNone(weekly_update.keep_awake())
 
 class LiveSiteTests(Repositories):
