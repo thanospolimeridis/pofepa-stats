@@ -520,12 +520,32 @@ class RecoveryTests(RunTests):
         args = argparse.Namespace(main=self.main, dry_run=False, no_push=False, cache=None)
         with mock.patch.object(weekly_update, 'ROOT', self.clone), mock.patch.object(weekly_update, 'Run', Job), \
                 mock.patch.object(weekly_update, 'run', side_effect=weekly_update.Restart), \
-                mock.patch.object(weekly_update.os, 'execve') as execve:
+                mock.patch.object(weekly_update.os, 'execve') as execve, \
+                mock.patch.object(weekly_update, 'keep_awake'):
             weekly_update.main_entry(args)
         program, argv, env = execve.call_args[0]
         self.assertEqual(argv[1], str(weekly_update.SCRIPT))
         self.assertEqual(env[weekly_update.RESTARTED], '1')
 
+
+    def test_the_run_keeps_the_mac_awake_while_it_lasts(self):
+        args = argparse.Namespace(main=self.main, dry_run=False, no_push=False, cache=None)
+        with mock.patch.object(weekly_update, 'ROOT', self.clone), mock.patch.object(weekly_update, 'Run', Job), \
+                mock.patch.object(weekly_update, 'run', return_value='Nothing new on pofepa.gr.'), \
+                mock.patch.object(weekly_update, 'sync_main', return_value=None), \
+                mock.patch.object(weekly_update, 'notify'), \
+                mock.patch.object(weekly_update.subprocess, 'Popen') as popen:
+            weekly_update.main_entry(args)
+        self.assertEqual(popen.call_args[0][0], [weekly_update.CAFFEINATE, '-i', '-s', '-w', str(os.getpid())])
+
+    def test_the_restarted_run_keeps_the_first_assertion_and_a_missing_caffeinate_is_no_problem(self):
+        with mock.patch.object(weekly_update.subprocess, 'Popen') as popen, \
+                mock.patch.dict(os.environ, {weekly_update.RESTARTED: '1'}):
+            self.assertIsNone(weekly_update.keep_awake())
+        popen.assert_not_called()
+        with mock.patch.object(weekly_update.subprocess, 'Popen', side_effect=FileNotFoundError), \
+                mock.patch.dict(os.environ, {weekly_update.RESTARTED: ''}):
+            self.assertIsNone(weekly_update.keep_awake())
 
 class LiveSiteTests(Repositories):
     """live_problem(): does the site show the release that main holds?"""

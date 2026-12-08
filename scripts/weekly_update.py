@@ -25,6 +25,10 @@ A run:
 5. fast-forwards this checkout's develop when it is on develop with no changes, so its
    capture/ and catalog stay together.
 
+While it runs, the job keeps the Mac from idle sleep (`caffeinate`), so a run that has
+started is not stretched over sleep; it cannot wake a sleeping Mac, and launchd starts a
+missed run when the Mac next wakes.
+
 Every run writes a log and last-run.json to ~/Library/Logs/pofepa-stats/ and posts a
 notification, and says when the live site does not show the version on main. A failed step
 leaves its commit unpushed in the clone; the next run checks and pushes it before anything new.
@@ -62,6 +66,7 @@ UPDATE_PATHS = ('data/catalog/', 'data/competition-regions.json', 'README.md', '
 SCRIPT = Path(__file__).resolve()
 SCRIPT_BYTES = SCRIPT.read_bytes()  # what this process runs, to notice a newer version after the fast-forward
 RESTARTED = 'POFEPA_WEEKLY_RESTARTED'
+CAFFEINATE = '/usr/bin/caffeinate'
 
 
 class Stop(Exception):
@@ -394,6 +399,21 @@ def run(job, status):
     return 'Nothing new on pofepa.gr.' + (f' Data on develop is not yet published: {reason}.' if waiting else '') + also
 
 
+def keep_awake():
+    """Keep the Mac from idle sleep (and from any sleep on mains power) until this process ends.
+
+    caffeinate watches this pid; the restart after a fast-forward keeps the pid, so the
+    first assertion covers it. Without caffeinate the run goes ahead as before.
+    """
+    if os.environ.get(RESTARTED) == '1':
+        return None
+    try:
+        return subprocess.Popen([CAFFEINATE, '-i', '-s', '-w', str(os.getpid())], stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        return None
+
+
 def main_entry(args):
     clone = ROOT
     main = (args.main or ROOT).resolve()
@@ -405,6 +425,7 @@ def main_entry(args):
     except BlockingIOError:
         job.log('Another weekly update is running.')
         return 0
+    keep_awake()
     status = {'started': datetime.now().isoformat(timespec='seconds'), 'dry_run': job.dry_run, 'log': str(job.log_path)}
     code = 0
     try:
