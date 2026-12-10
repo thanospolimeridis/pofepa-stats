@@ -593,17 +593,23 @@ window.pofepaReady = (async () => {
     const history=playerHistories.get(id)||db.snapshots.flatMap(s=>(s.rows||[]).filter(r=>r[0]===id).map(row=>({...s,row})));
     return [...new Map(history.filter(h=>h.list==='ΓΕΝΙΚΟΣ').map(h=>[JSON.stringify([h.period,h.row[2]]),h])).values()].sort((a,b)=>a.period.localeCompare(b.period));
   }
-  function historyChart(history){
-    const rows=history.filter(h=>Number.isFinite(h.row[2]));
+  // One athlete's general-ranking points, or with `series` ([{rows,name}], the head
+  // to head) several athletes on shared axes. Each line then has its own marker
+  // and dash, not only its own colour, and a legend names it. The points stay in
+  // one date-ordered list whose labels name the athlete, so the arrow keys step
+  // through time across both lines.
+  function historyChart(history,{series,title}={}){
+    const lines=(series||[{rows:history}]).map((s,i)=>({...s,i,rows:s.rows.filter(h=>Number.isFinite(h.row[2]))})),pair=lines.length>1;
+    const rows=pair?lines.flatMap(s=>s.rows.map(h=>({...h,line:s.i}))).sort((a,b)=>a.period.localeCompare(b.period)||a.line-b.line):lines[0].rows;
     const range=['all','1y','6m','3m'].includes(param('range'))?param('range'):'all';
     const controls=`<div class="ranking-ranges" role="group" aria-label="${L('Διάστημα γραφήματος','Chart range')}">${
       [['all',L('Όλα','All')],['1y',L('1Ε','1Y')],['6m',L('6Μ','6M')],['3m',L('3Μ','3M')]].map(([value,label])=>`<button type="button" id="chart-range-${
         value}" data-chart-range="${value}" aria-pressed="${range===value}" class="${range===value?'active':''}">${
         label}</button>`).join('')}</div>`;
     const heading=`<div class="ranking-chart-head"><h2 id="athlete-rankings" tabindex="-1">${
-      L('Βαθμοί κατάταξης στο χρόνο','Ranking points over time')}</h2>${controls}</div>`;
+      title||L('Βαθμοί κατάταξης στο χρόνο','Ranking points over time')}</h2>${controls}</div>`;
     if(!rows.length)return heading+empty(L('Δεν υπάρχει ιστορικό βαθμών.','No ranking points history.'));
-    const time=h=>Date.parse(h.period+'-01T00:00:00Z'),last=time(rows.at(-1)),cutoff=new Date(last);
+    const time=h=>Date.parse(h.period+'-01T00:00:00Z'),last=Math.max(...rows.map(time)),cutoff=new Date(last);
     if(range!=='all')cutoff.setUTCMonth(cutoff.getUTCMonth()-({ '1y':12,'6m':6,'3m':3 }[range]));
     const shown=rows.filter(h=>range==='all'||time(h)>=cutoff.getTime());
     let t0=range==='all'?time(shown[0]):cutoff.getTime(),t1=last;
@@ -619,18 +625,30 @@ window.pofepaReady = (async () => {
     const xticks=[];
     const start=new Date(t0),end=new Date(t1),total=(end.getUTCFullYear()-start.getUTCFullYear())*12+end.getUTCMonth()-start.getUTCMonth(),monthStep=[1,2,3,6,12,24,36].find(n=>total/n<=Math.max(1,Math.min(6,Math.floor((right-left)/100))))||48;
     for(let i=0;i<=total;i+=monthStep){const t=Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+i,1);if(t>=t0&&t<=t1)xticks.push(t);}
-    const label=h=>month(h.period)+': '+num(h.row[2],3)+' '+L('βαθμοί','points');
-    return heading+`<div class="ranking-chart-scroll"><svg class="chart athlete-ranking-chart" viewBox="0 0 ${
+    const label=h=>(pair?lines[h.line].name+' · ':'')+month(h.period)+': '+num(h.row[2],3)+' '+L('βαθμοί','points');
+    // Line 0 keeps the athlete chart's circles; line 1 has diamonds and a dashed line.
+    const marker=(cx,cy,i,extra='')=>i?`<rect x="${cx-4.5}" y="${cy-4.5}" width="9" height="9" transform="rotate(45 ${cx} ${cy})" class="rank-mark-1"${extra}/>`:
+      `<circle cx="${cx}" cy="${cy}" r="3.5"${extra?' class="rank-mark-0"':''}${extra}/>`;
+    const polylines=pair?lines.map(s=>{const own=points.filter((p,i)=>shown[i].line===s.i);
+      return own.length?`<polyline points="${own.map(p=>p.join(',')).join(' ')}" class="rank-line rank-line-${s.i}" fill="none" stroke-width="2"/>`:'';}).join(''):`<polyline points="${
+      points.map(p=>p.join(',')).join(' ')}" class="rank-line" fill="none" stroke-width="2"/>`;
+    const marks=points.map(([cx,cy],i)=>pair?marker(cx,cy,shown[i].line,` data-rank-point="${E(label(shown[i]))}"`).replace(/\/>$/,`><title>${E(label(shown[i]))}</title></${shown[i].line?'rect':'circle'}>`):`<circle cx="${cx}" cy="${cy}" r="3.5" data-rank-point="${
+        E(label(shown[i]))}"><title>${E(label(shown[i]))}</title></circle>`).join('');
+    const legend=pair?`<ul class="rank-legend">${lines.map(s=>{const own=shown.filter(h=>h.line===s.i).length;
+      return `<li><svg width="38" height="14" viewBox="0 0 38 14" aria-hidden="true" class="rank-key"><path d="M2 7H36" class="rank-line rank-line-${
+        s.i}" fill="none" stroke-width="2"/>${marker(19,7,s.i)}</svg><span>${E(s.name)}${s.note?` <small>· ${E(s.note)}</small>`:own?'':` <small>· ${
+        s.rows.length?L('κανένα σημείο σε αυτό το διάστημα','no points in this range'):L('χωρίς δημοσιευμένους βαθμούς','no published points')}</small>`}</span></li>`;}).join('')}</ul>`:'';
+    const readout=pair?lines.map(s=>shown.filter(h=>h.line===s.i).at(-1)).filter(Boolean).map(label).join(' · '):label(shown.at(-1));
+    return heading+legend+`<div class="ranking-chart-scroll"><svg class="chart athlete-ranking-chart" viewBox="0 0 ${
       width} 330" tabindex="0" role="group" aria-label="${
-      L('Ιστορικό βαθμών κατάταξης · τα βέλη μετακινούν ανάμεσα στα σημεία','Ranking points history · arrow keys move between points')}" aria-describedby="ranking-readout">${
+      pair?L('Βαθμοί γενικής κατάταξης των δύο αθλητών · τα βέλη μετακινούν ανάμεσα στα σημεία με σειρά ημερομηνίας','General-ranking points of both players · arrow keys move between points in date order'):
+        L('Ιστορικό βαθμών κατάταξης · τα βέλη μετακινούν ανάμεσα στα σημεία','Ranking points history · arrow keys move between points')}" aria-describedby="ranking-readout">${
       ticks.map(v=>`<path d="M${left} ${y(v)}H${right}" class="rank-grid"/><text x="${left-12}" y="${
         y(v)+4}" text-anchor="end">${num(v,1)}</text>`).join('')}${
       xticks.map(t=>`<path d="M${x(t)} 22V282" class="rank-grid"/><text x="${x(t)}" y="312" text-anchor="${
-        x(t)>right-30?'end':'middle'}">${E(month(new Date(t).toISOString().slice(0,7)))}</text>`).join('')}<polyline points="${
-      points.map(p=>p.join(',')).join(' ')}" class="rank-line" fill="none" stroke-width="2"/>${
-      points.map(([cx,cy],i)=>`<circle cx="${cx}" cy="${cy}" r="3.5" data-rank-point="${
-        E(label(shown[i]))}"><title>${E(label(shown[i]))}</title></circle>`).join('')}</svg></div><p class="ranking-readout" id="ranking-readout" aria-live="polite">${
-      E(label(shown.at(-1)))}</p><p class="chart-note">${shown.length} / ${rows.length} ${
+        x(t)>right-30?'end':'middle'}">${E(month(new Date(t).toISOString().slice(0,7)))}</text>`).join('')}${polylines}${
+      marks}</svg></div><p class="ranking-readout" id="ranking-readout" aria-live="polite">${
+      E(readout)}</p><p class="chart-note">${shown.length} / ${rows.length} ${
       L('δημοσιευμένα σημεία · Αγγίξτε ένα σημείο ή χρησιμοποιήστε τα βέλη στο γράφημα για λεπτομέρειες.','published points · Tap a point, or use the arrow keys on the chart, for details.')}</p>`;
   }
   function athleteInsights(summary){
@@ -924,15 +942,85 @@ window.pofepaReady = (async () => {
     if(players.has(chosen?.value))return players.get(chosen.value);const exact=db.players.find(p=>playerOption(p)===text);if(exact)return exact;
     const registered=db.players.filter(p=>p.registration&&p.registration===text);if(registered.length===1)return registered[0];
     const {total,results}=suggestPlayers(text,1);return total===1?results[0]:null;}
-  function compare(){const a=players.get(param('p1')),b=players.get(param('p2')),rows=h2h(db.matches,a?.id,b?.id),same=a&&b&&a.id===b.id;
-    return pageHead(L('Σύγκριση αθλητών','Head to head'),L('Επίλεξε δύο αθλητές. Η διεύθυνση κρατά τη σύγκριση για να τη μοιραστείς.','Choose two players. The URL preserves your comparison for sharing.'))+`<form id="compare-form" class="panel panel-pad"><div class="compare">${
+  // Head to head: the record first, then each athlete's archive figures side by
+  // side, the meetings, both general-ranking histories on one chart and the
+  // opponents both have played. prepareView loads both athletes' archives; when
+  // one fails, its side keeps only the bootstrap totals and a notice offers a retry.
+  const h2hReady=id=>!db.lazy||playerHistories.has(id);
+  const h2hName=(p,other)=>p.name+(other&&other.name===p.name?' ('+(p.registration?L('ΔΑΙ','ID')+' '+p.registration:p.id)+')':'');
+  function h2hChart(a,b){
+    return historyChart(null,{title:L('Βαθμοί γενικής κατάταξης στο χρόνο','General-ranking points over time'),series:[[a,b],[b,a]].map(([p,o])=>({
+      name:h2hName(p,o),rows:h2hReady(p.id)?combinedRankingHistory(p.id):[],note:h2hReady(p.id)?'':L('το αρχείο δεν φορτώθηκε','archive not loaded')}))});
+  }
+  function h2hSide(p){const ready=h2hReady(p.id),rows=ready?matchesByPlayer.get(p.id)||[]:[];
+    const history=ready?combinedRankingHistory(p.id):[];
+    return {ready,s:ready?stats(rows,p.id):statsByPlayer.get(p.id)||stats([],p.id),latest:latestRows.get(p.id),
+      high:PofepaAthleteStats.careerHigh(history.map(h=>({period:h.period,points:h.row[2],region:h.region}))),
+      first:rows.reduce((first,m)=>!first||m.date<first?m.date:first,null)};
+  }
+  function h2hStats(a,b){const sides=[h2hSide(a),h2hSide(b)],missing=L('δεν φορτώθηκε','not loaded');
+    const record=(w,l)=>`<b>${num(w)}–${num(l)}</b>${w+l?` <small>${percent(w/(w+l))}</small>`:''}`;
+    const figures=[
+      [L('Αγώνες στο αρχείο','Archived matches'),({s})=>`<b>${num(s.played)}</b>`],
+      [L('Νίκες–ήττες','Wins–losses'),({s})=>record(s.wins,s.losses)],
+      [L('Σετ υπέρ–κατά','Games won–lost'),({s})=>`<b>${num(s.gamesWon)}–${num(s.gamesLost)}</b>`],
+      [L('Αγώνες στο τελευταίο σετ','Deciding-game matches'),({s})=>record(s.decidingWins,s.deciding-s.decidingWins)],
+      [L(`Βαθμοί · γενικός πίνακας ${month(latestPeriod)}`,`Points · ${month(latestPeriod)} general ranking`),({latest})=>latest&&latest[2]!==null?`<b>${num(latest[2],3)}</b>`:`<small>${L('εκτός πίνακα','not listed')}</small>`],
+      [L('Θέση στον ίδιο πίνακα','Position in that list'),({latest})=>latest&&latest[1]!==null?`<b>#${num(latest[1])}</b>`:'—'],
+      [L('Υψηλότεροι δημοσιευμένοι βαθμοί','Highest published points'),({ready,high})=>!ready?`<small>${missing}</small>`:high?`<b>${num(high.points,3)}</b> <small>${month(high.period)}</small>`:'—'],
+      [L('Πρώτος αγώνας στο αρχείο','First archived match'),({ready,first})=>!ready?`<small>${missing}</small>`:first?datefmt(first):'—'],
+    ];
+    return `<section aria-labelledby="h2h-stats"><div class="section-title"><h2 id="h2h-stats" tabindex="-1">${
+      L('Τα στοιχεία των δύο','Side by side')}</h2></div><div class="panel h2h-stats">${
+      table([L('Στοιχείο','Figure'),pLink(a.id),pLink(b.id)],figures.map(([label,cell])=>`<tr><th scope="row">${label}</th>${
+        sides.map(side=>`<td class="number">${cell(side)}</td>`).join('')}</tr>`).join(''))}</div><p class="chart-note">${
+      L(`Αγώνες, νίκες, σετ και πρώτος αγώνας μετρώνται από τους αγώνες του αρχείου και δεν είναι επίσημα στοιχεία. Οι βαθμοί και η θέση είναι όπως δημοσιεύθηκαν στον πανελλαδικό γενικό πίνακα του ${month(latestPeriod)}· οι υψηλότεροι βαθμοί είναι η μεγαλύτερη τιμή στους γενικούς πίνακες του γραφήματος.`,
+        `Matches, wins, games and the first match are counted from the archived matches; they are not official figures. Points and position are as published in the ${month(latestPeriod)} national general ranking; the highest points are the largest value in the general lists on the chart.`)}</p></section>`;
+  }
+  function h2hOpponents(a,b){
+    const head=`<div class="section-title"><h2 id="h2h-opponents" tabindex="-1">${L('Κοινοί αντίπαλοι','Common opponents')}</h2></div>`;
+    if(!h2hReady(a.id)||!h2hReady(b.id))return `<section class="h2h-common" aria-labelledby="h2h-opponents">${head}${
+      empty(L('Χρειάζονται τα αρχεία και των δύο αθλητών.','This needs both players’ archives.'))}</section>`;
+    const common=Pofepa.commonOpponents(matchesByPlayer.get(a.id),matchesByPlayer.get(b.id),a.id,b.id,{name:id=>players.get(id)?.name||id});
+    const record=r=>`<b${r.wins>r.losses?' class="won"':r.wins<r.losses?' class="lost"':''}>${num(r.wins)}–${num(r.losses)}</b>`;
+    const n=common.placeholderNames;
+    // On a phone only the surname shows; the rest of the name stays for screen readers.
+    const column=(p,o)=>{const [first,...rest]=h2hName(p,o).split(' ');
+      return `<span>${E(first)}</span>${rest.length?`<span class="h2h-given"> ${E(rest.join(' '))}</span>`:''} <small>${L('Ν–Η','W–L')}</small>`;};
+    return `<section class="h2h-common" aria-labelledby="h2h-opponents">${head}${common.rows.length?paged(common.rows,rows=>table([L('Αντίπαλος','Opponent'),
+      column(a,b),column(b,a),L('Αγ.','Total')],rows.map(r=>`<tr><td>${
+        pLink(r.id)}</td><td class="number">${record(r.a)}</td><td class="number">${record(r.b)}</td><td class="number">${num(r.played)}</td></tr>`).join('')),
+      'epage',15,L('κοινοί αντίπαλοι','common opponents')):empty(L('Δεν βρέθηκαν κοινοί αντίπαλοι στο αρχείο.','No common opponents in the archive.'))}<p class="chart-note">${
+      L('Ταξινόμηση κατά συνολικούς αγώνες με τον αντίπαλο. Μετρώνται από το αρχείο, όχι επίσημα στοιχεία. Αντίπαλοι με προσωρινή ταυτότητα (χωρίς ταυτοποιημένο προφίλ) δεν περιλαμβάνονται, γιατί το αρχείο κρατά καθεμία χωριστά από συνονόματους.',
+        'Sorted by total matches against the opponent. Counted from the archive; not official figures. Opponents with a provisional identity (no resolved profile) are left out, because the archive keeps each one apart from players with the same name.')}${
+      n?' '+L(`Τέτοια ονόματα συνάντησαν και οι δύο: ${num(n)}.`,`Both players met ${num(n)} such ${n===1?'name':'names'}.`):''}</p></section>`;
+  }
+  function compare(){const a=players.get(param('p1')),b=players.get(param('p2')),same=a&&b&&a.id===b.id;
+    const form=pageHead(L('Σύγκριση αθλητών','Head to head'),L('Επίλεξε δύο αθλητές. Η διεύθυνση κρατά τη σύγκριση για να τη μοιραστείς.','Choose two players. The URL preserves your comparison for sharing.'))+`<form id="compare-form" class="panel panel-pad"><div class="compare">${
       playerPicker('a','p1',L('Πρώτος αθλητής','First player'),a)}<span class="versus">vs</span>${
       playerPicker('b','p2',L('Δεύτερος αθλητής','Second player'),b)}</div><button class="primary" style="margin-top:20px">${
-      L('Σύγκριση','Compare')}</button><p id="compare-error" role="alert" style="margin-top:14px"></p></form>`+
-      (same?empty(L('Επίλεξε δύο διαφορετικούς αθλητές.','Choose two different players.')):a&&b?`<div class="panel compare-score"><div><h2>${
-        pLink(a.id)}</h2><small>${E(a.category)}</small></div><strong>${stats(rows,a.id).wins} : ${
-        stats(rows,b.id).wins}</strong><div><h2>${pLink(b.id)}</h2><small>${E(b.category)}</small></div></div>${
-        rows.length?paged(rows,matchTable):empty(L('Δεν υπάρχουν μεταξύ τους αγώνες στο εισαγμένο αρχείο. Αυτό δεν σημαίνει ότι δεν έχουν αγωνιστεί ποτέ.','No meetings in the imported archive. This does not mean they have never played.'))}`:'');
+      L('Σύγκριση','Compare')}</button><p id="compare-error" role="alert" style="margin-top:14px"></p></form>`;
+    if(same)return form+empty(L('Επίλεξε δύο διαφορετικούς αθλητές.','Choose two different players.'));
+    if(!a||!b)return form;
+    // Meetings come from whichever archive arrived; both hold every meeting.
+    const source=[a,b].find(p=>h2hReady(p.id)),failed=[a,b].filter(p=>!h2hReady(p.id));
+    const rows=source?h2h(matchesByPlayer.get(source.id)||[],a.id,b.id).sort((x,y)=>y.date.localeCompare(x.date)||x.id.localeCompare(y.id)):[];
+    return form+(failed.length?`<div class="notice h2h-failed" role="alert">${
+      E(L(`Δεν ήταν δυνατή η λήψη του αρχείου: ${failed.map(p=>p.name).join(', ')}. Φαίνονται μόνο τα συνολικά στοιχεία από την αρχική λήψη· το ιστορικό, ο πρώτος αγώνας και οι κοινοί αντίπαλοι λείπουν.`,
+        `The archive could not be downloaded for ${failed.map(p=>p.name).join(', ')}. Only the totals from the initial download are shown; the ranking history, first match and common opponents are missing.`))} <button type="button" id="retry">${
+      L('Επανάληψη','Retry')}</button></div>`:'')+`<div class="panel compare-score"><div><h2>${
+        pLink(a.id)}</h2><small>${E(a.category)}</small></div><div class="compare-tally"><strong>${stats(rows,a.id).wins} : ${
+        stats(rows,b.id).wins}</strong><small>${rows.length?L(`${num(rows.length)} ${rows.length===1?'συνάντηση':'συναντήσεις'} στο αρχείο · τελευταία ${datefmt(rows[0].date)}`,
+          `${num(rows.length)} ${rows.length===1?'meeting':'meetings'} in the archive · last ${datefmt(rows[0].date)}`):L('Καμία συνάντηση στο αρχείο','No meetings in the archive')}</small></div><div><h2>${
+        pLink(b.id)}</h2><small>${E(b.category)}</small></div></div><nav class="profile-jumps" aria-label="${
+        L('Ενότητες σύγκρισης','Comparison sections')}">${[['h2h-stats',L('Στοιχεία','Figures')],['h2h-meetings',L('Συναντήσεις','Meetings')],['athlete-rankings',L('Βαθμοί','Points')],
+          ['h2h-opponents',L('Κοινοί αντίπαλοι','Common opponents')]].map(([id,label])=>`<button type="button" data-jump="${id}">${label}</button>`).join('')}</nav>`+
+      h2hStats(a,b)+`<section aria-labelledby="h2h-meetings"><div class="section-title"><h2 id="h2h-meetings" tabindex="-1">${
+        L('Μεταξύ τους αγώνες','Meetings')}</h2></div>${
+        rows.length?paged(rows,rs=>matchTable(rs,a.id),'page',20,L('συναντήσεις','meetings')):empty(source?L('Δεν υπάρχουν μεταξύ τους αγώνες στο εισαγμένο αρχείο. Αυτό δεν σημαίνει ότι δεν έχουν αγωνιστεί ποτέ.','No meetings in the imported archive. This does not mean they have never played.'):
+          L('Οι συναντήσεις χρειάζονται το αρχείο ενός από τους δύο.','Meetings need one of the two archives.'))}</section>`+
+      `<section class="panel panel-pad athlete-chart-panel rank-pair" aria-labelledby="athlete-rankings">${h2hChart(a,b)}</section>`+
+      h2hOpponents(a,b);
   }
   function aboutBase(){const c=db.coverage;
     return pageHead(L('Κάλυψη & πηγές','Coverage & sources'),L('Ανεξάρτητο έργο, με την ίδια στατική αρχιτεκτονική του Greek TT Archive. Δεν αποτελεί επίσημη υπηρεσία του ΠΟΦΕΠΑ.','An independent project using the static architecture of Greek TT Archive. Not an official POFΕPA service.'))+
@@ -1227,7 +1315,11 @@ window.pofepaReady = (async () => {
       if(Object.keys(follows.clubs).length&&!db.fixtures&&db.archives?.fixtures)db.fixtures=await fetchData(db.archives.fixtures).catch(()=>undefined);
       return db.recent_matches;
     }
-    if(r.name==='h2h'){const id=r.params.get('p1');await loadPlayer(id);return matchesByPlayer.get(id)||[];}
+    // Both athletes' archives; one that fails still leaves the other's figures (compare shows a notice).
+    if(r.name==='h2h'){const ids=[...new Set(['p1','p2'].map(k=>r.params.get(k)).filter(id=>players.has(id)))];
+      const results=await Promise.allSettled(ids.map(loadPlayer)),loaded=ids.find((id,i)=>results[i].status==='fulfilled');
+      if(ids.length&&!loaded)throw results[0].reason;
+      return loaded?matchesByPlayer.get(loaded)||[]:[];}
     if(r.name==='matches'&&r.params.get('view')!=='teams')return loadMatchIndex();
     if(r.name==='event'&&events.get(r.id)?.kind==='singles')return fetchData(events.get(r.id).archive);
     if(r.name==='rankings'){
@@ -1357,6 +1449,7 @@ window.pofepaReady = (async () => {
       updateFilter(key,button.dataset.page).then(()=>{
         if(athlete)jumpToSection(key==='epage'?'athlete-events':'athlete-matches');
         else if(rounds)jumpToSection('fixture-round-0');
+        else if(current.name==='h2h')jumpToSection(key==='epage'?'h2h-opponents':'h2h-meetings');
         else if(current.name==='about'&&aboutJumps[key])jumpToSection(aboutJumps[key]);
       });
     }
@@ -1431,6 +1524,8 @@ window.pofepaReady = (async () => {
         const panel=document.querySelector('.athlete-chart-panel');
         if(panel)panel.innerHTML=historyChart(combinedRankingHistory(current.id));
       }
+      const pair=current.name==='h2h'&&document.querySelector('.rank-pair'),a=players.get(param('p1')),b=players.get(param('p2'));
+      if(pair&&a&&b&&a!==b)pair.innerHTML=h2hChart(a,b);
     },120);
   });
   // Neither is awaited: the archive opens without waiting for GoatCounter.

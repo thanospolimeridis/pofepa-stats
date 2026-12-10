@@ -39,6 +39,8 @@ routes.push('event/e-517d2fa8e574a147','event/e-517d2fa8e574a147?page=1','event/
 // League standings: a later play-off phase, unaligned rounds, byes with merged spellings, two regional groups, a current season.
 const leagues={kmaka:'e-121617516af9d9e1',unaligned:'e-95cea143e91b63b7',e1:'e-e7e45c368cca3702',dmak:'e-c24cb11252728208',current:'e-0a4444a448b58221'};
 routes.push(...Object.values(leagues).map(id=>'event/'+id));
+// Head to head: one athlete only, an unknown second id, and a pair from two archive files.
+routes.push('h2h?p1=p-859','h2h?p1=p-859&p2=missing','h2h?p1=p-10&p2=p-114');
 const otherSeasonEvent=db.events.find(e=>e.kind==='singles'&&e.season==='2024-2025');
 routes.push('home?list=BET%2050-59','home?list=%CE%93%CE%A5%CE%9D%CE%91%CE%99%CE%9A%CE%A9%CE%9D','home?list=nonsense');
 routes.push('matches?season=2025-2026','matches?q=papadopoulos&season=2025-2026','matches?season=2025-2026&event='+otherSeasonEvent.id,'matches?view=teams&season=2025-2026','nonexistent','event/missing');
@@ -162,6 +164,10 @@ for(const language of ['el','en']) for(const route of routes){
     const chosen=[...app.innerHTML.matchAll(/<input type="hidden" name="(p[12])" value="([^"]*)">/g)].map(m=>m[1]+'='+m[2]);
     const params=new URLSearchParams(route.split('?')[1]||'');
     assert.deepEqual(chosen,['p1','p2'].map(k=>k+'='+(db.players.some(p=>p.id===params.get(k))?params.get(k):'')),'Pickers carry the chosen player ids');
+    const picked=[...new Set(['p1','p2'].map(k=>db.players.find(p=>p.id===params.get(k))).filter(Boolean))],wanted=[...new Set(picked.map(p=>p.archive))].sort();
+    assert.deepEqual(requests.filter(p=>p.startsWith('data/players-')).sort(),wanted,route+' downloads the archive of each chosen athlete, and no other');
+    const pair=picked.length===2;
+    assert.equal(app.innerHTML.includes('id="h2h-opponents"'),pair,route+' shows the comparison only for two different athletes');
   }
   if(route.startsWith('matches')){
     const singles=!route.includes('view=teams');

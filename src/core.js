@@ -61,6 +61,38 @@
     return {played:rows.length, wins, losses:rows.length-wins, winRate:rows.length ? wins/rows.length : null, gamesWon, gamesLost, deciding, decidingWins};
   }
   const h2h = (matches,a,b) => a && b && a!==b ? matches.filter(m => (m.p1===a && m.p2===b)||(m.p1===b && m.p2===a)) : [];
+  /* Head to head: opponents both athletes have played, by profile id, with each
+   * athlete's record against them. Matches between the two are not counted.
+   * Placeholder ids (u-) are scoped to one source and competition and the archive
+   * keeps them apart from namesakes, so they are left out; `placeholderNames`
+   * counts the names (as written, case and accents folded) that both athletes
+   * met under such ids. Sorted by total matches, then by `name(id)`, then id. */
+  function commonOpponents(rowsA, rowsB, a, b, {name = id => id} = {}) {
+    const tally = (rows, pid) => {
+      const opponents = new Map(), placeholders = new Set();
+      for (const m of rows || []) {
+        if (m.p1 !== pid && m.p2 !== pid) continue;
+        const side = m.p1 === pid ? 0 : 1, other = side ? m.p1 : m.p2;
+        if (!other || other === a || other === b) continue;
+        if (other.startsWith('u-')) { placeholders.add(fold(m.names?.[1 - side]).replace(/\s+/g, ' ').trim()); continue; }
+        const r = opponents.get(other) || {played: 0, wins: 0, losses: 0};
+        const won = m.score[side] > m.score[1 - side];
+        r.played++; r.wins += Number(won); r.losses += Number(!won);
+        opponents.set(other, r);
+      }
+      placeholders.delete('');
+      return {opponents, placeholders};
+    };
+    if (!a || !b || a === b) return {rows: [], placeholderNames: 0};
+    const left = tally(rowsA, a), right = tally(rowsB, b);
+    const rows = [...left.opponents].filter(([id]) => right.opponents.has(id)).map(([id, ra]) => {
+      const rb = right.opponents.get(id);
+      return {id, a: ra, b: rb, played: ra.played + rb.played};
+    });
+    const label = id => String(name(id) ?? id);
+    rows.sort((x, y) => y.played - x.played || label(x.id).localeCompare(label(y.id), 'el') || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+    return {rows, placeholderNames: [...left.placeholders].filter(n => right.placeholders.has(n)).length};
+  }
   function fixtureRounds(fixtures) {
     const groups = new Map();
     for (const fixture of fixtures) {
@@ -342,4 +374,6 @@
   const api={fold,romanize,search,pairSearch,playerSuggestions,expandMatchList,stats,h2h,fixtureRounds,cupBracket,leagueStandings,escape,FOLLOW_LIMIT,followMatchKey,followFixtureKey,readFollows,writeFollows,unseenRows};
   if(typeof module!=='undefined' && module.exports) module.exports=api;
   else root.Pofepa=api;
+  // Exported by reference, so added here, apart from the lines other features edit.
+  Object.assign(api,{commonOpponents});
 })(globalThis);

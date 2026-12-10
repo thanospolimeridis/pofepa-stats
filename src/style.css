@@ -705,6 +705,139 @@ select{
 .compare-score small{
   color:var(--muted)
 }
+/* Head to head: the meetings tally, side-by-side figures, and both athletes on one
+   ranking chart. The second line is dashed with diamond markers, so colour is never
+   the only difference; its orange keeps 3:1 contrast on the panel. */
+.compare-tally{
+  display:grid;
+  gap:6px
+}
+.compare-tally small{
+  font-size:14px
+}
+.h2h-stats{
+  margin-bottom:8px
+}
+.h2h-stats th[scope=row]{
+  font-weight:600;
+  color:var(--subtle)
+}
+.h2h-stats td small,.h2h-stats th small,.h2h-common th small{
+  color:var(--muted);
+  font-weight:500
+}
+/* Athlete names head the columns: let them and the labels wrap so both columns fit a phone. */
+.h2h-stats th,.h2h-stats td{
+  white-space:normal;
+  overflow-wrap:anywhere
+}
+.h2h-common th{
+  white-space:normal;
+  position:relative
+}
+.h2h-stats b,.h2h-common td b,.h2h-common th small{
+  white-space:nowrap
+}
+
+.h2h-stats table{
+  table-layout:fixed;
+  width:100%
+}
+.h2h-stats th[scope=col]:first-child{
+  width:34%
+}
+.h2h-failed{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap
+}
+.rank-pair{
+  --pair-b:#c2410c
+}
+.rank-pair .rank-line.rank-line-1{
+  stroke:var(--pair-b);
+  stroke-dasharray:7 4
+}
+.rank-pair .rank-mark-1{
+  fill:var(--pair-b);
+  cursor:crosshair;
+  stroke:transparent;
+  stroke-width:8;
+  paint-order:stroke
+}
+.rank-pair .rank-mark-1:hover,.rank-pair .rank-mark-1.active{
+  stroke:var(--gold);
+  stroke-width:4
+}
+.rank-legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 22px;
+  list-style:none;
+  margin:0 0 10px;
+  padding:0;
+  font-size:14px;
+  font-weight:650
+}
+.rank-legend li{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0
+}
+.rank-legend small{
+  color:var(--muted);
+  font-weight:500
+}
+.rank-key{
+  flex:none
+}
+.rank-key .rank-line-0{
+  stroke:var(--chart-line)
+}
+.rank-key circle{
+  fill:var(--chart-line)
+}
+@media (max-width:600px){
+  .compare-tally small{
+    font-size:13px
+  }
+  .h2h-stats th,.h2h-stats td{
+    padding-left:8px;
+    padding-right:8px
+  }
+  .h2h-common th,.h2h-common td{
+    padding-left:6px;
+    padding-right:6px
+  }
+  .h2h-common th{
+    font-size:11px
+  }
+  /* Fixed columns, so a word breaks only when it cannot fit its column. */
+  .h2h-common table{
+    table-layout:fixed;
+    width:100%
+  }
+  .h2h-common th,.h2h-common td{
+    overflow-wrap:break-word
+  }
+  .h2h-common th:first-child{
+    width:35%
+  }
+  .h2h-common th:last-child{
+    width:12%
+  }
+  .h2h-given{
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip:rect(0 0 0 0);
+    white-space:nowrap
+  }
+}
 .prose{
   max-width:900px;
   line-height:1.7
