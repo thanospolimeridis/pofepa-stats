@@ -283,8 +283,63 @@
     return {kind:counts.results ? 'table' : 'empty', groups:tables.map(order), counts, points, laterPhase,
       merged:rows.filter(r => r.spellings > 1).length};
   }
+  /* Following: athletes and teams a visitor follows, kept only in this browser
+   * (localStorage). Results are recognised by content, never by record id:
+   * workbook match ids are renewed when a workbook is re-issued and fixture ids
+   * follow their row on the page. A match is its date, opponent (registered id,
+   * else the name as written) and score from the athlete's side, as
+   * scripts/data_guard.py compares results; a fixture is its competition, teams
+   * and score. Each key is stored as a short hash.
+   */
+  const FOLLOW_LIMIT = 50;
+  const shortHash = text => { let h = 0x811c9dc5;
+    for (const ch of String(text)) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(36); };
+  function followMatchKey(match, pid) {
+    const side = match.p1 === pid ? 0 : 1, other = 1 - side;
+    const id = String([match.p1, match.p2][other] || ''), name = (match.names || [])[other] || '';
+    const opponent = id.startsWith('u-') || !id ? 'name:' + fold(name).replace(/\s+/g, ' ').trim() : id;
+    return shortHash([match.date, opponent, match.score?.[side], match.score?.[other]].join('|'));
+  }
+  const followFixtureKey = f => shortHash([f.event, f.home, f.away, (f.score || []).join('-')].join('|'));
+  // Stored text to {players, clubs}: id -> {seen: [keys] | null, played, points}.
+  // Anything unreadable is an empty list; ids follow profile redirects, and ids
+  // the archive no longer has are dropped by the caller (it knows the catalog).
+  function readFollows(text, redirects = {}) {
+    const state = {players: {}, clubs: {}};
+    let raw;
+    try { raw = JSON.parse(text); } catch { return state; }
+    if (!raw || typeof raw !== 'object' || raw.v !== 1) return state;
+    const entry = value => ({
+      seen: Array.isArray(value?.s) ? value.s.filter(k => typeof k === 'string') : null,
+      played: Number.isFinite(value?.n) ? value.n : null,
+      points: Number.isFinite(value?.pt) ? value.pt : null,
+    });
+    for (const [kind, short] of [['players', 'p'], ['clubs', 'c']]) {
+      const items = raw[short] && typeof raw[short] === 'object' && !Array.isArray(raw[short]) ? raw[short] : {};
+      for (const [id, value] of Object.entries(items).slice(0, FOLLOW_LIMIT)) {
+        const key = kind === 'players' ? redirects[id] || id : id;
+        if (typeof key === 'string' && key && !state[kind][key]) state[kind][key] = entry(value);
+      }
+    }
+    return state;
+  }
+  function writeFollows(state) {
+    const pack = items => Object.fromEntries(Object.entries(items).map(([id, e]) => [id, {
+      ...(e.seen ? {s: e.seen} : {}), ...(e.played != null ? {n: e.played} : {}), ...(e.points != null ? {pt: e.points} : {})}]));
+    return JSON.stringify({v: 1, p: pack(state.players), c: pack(state.clubs)});
+  }
+  // Rows beyond what `seen` holds, key by key: an athlete can play the same
+  // opponent twice in a day with the same score, so keys are counted, not just
+  // looked up. Rows keep their order; with no baseline yet nothing is new.
+  function unseenRows(rows, keyOf, seen) {
+    if (!seen) return [];
+    const left = new Map();
+    for (const k of seen) left.set(k, (left.get(k) || 0) + 1);
+    return rows.filter(r => { const k = keyOf(r), n = left.get(k) || 0; if (n) { left.set(k, n - 1); return false; } return true; });
+  }
   const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const api={fold,romanize,search,pairSearch,playerSuggestions,expandMatchList,stats,h2h,fixtureRounds,cupBracket,leagueStandings,escape};
+  const api={fold,romanize,search,pairSearch,playerSuggestions,expandMatchList,stats,h2h,fixtureRounds,cupBracket,leagueStandings,escape,FOLLOW_LIMIT,followMatchKey,followFixtureKey,readFollows,writeFollows,unseenRows};
   if(typeof module!=='undefined' && module.exports) module.exports=api;
   else root.Pofepa=api;
 })(globalThis);

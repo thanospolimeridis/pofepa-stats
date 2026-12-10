@@ -31,7 +31,7 @@ const about=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync('dist/dat
 const manifest=JSON.parse(fs.readFileSync('dist/index.html','utf8').match(/<script type="application\/json" id="site-data">(.*?)<\/script>/s)[1]);
 db.version='test';db.ranking_index='https://www.pofepa.gr/';
 const event=db.events.find(e=>e.kind==='singles'), fixtureEvent=db.events.find(e=>e.kind==='fixtures');
-const routes=['home','rankings','rankings?region=north&class=BET&age=40-49','rankings?region=south&class=ANE&age=70%2B','rankings?class=WOMEN','rankings?class=GENERAL','rankings?region=nonsense','players','players?q=polymeridis','players?q=nevermatch123','player/p-859','player/p-859?region=north','player/missing','matches','matches?view=teams&status=reported','matches?view=teams&status=scheduled','events','event/'+event.id,'event/'+fixtureEvent.id,'teams','team/'+db.clubs[0].id,'h2h','h2h?p1=p-859&p2=p-7','h2h?p1=p-859&p2=p-859','about','bad-route','latest'];
+const routes=['home','rankings','rankings?region=north&class=BET&age=40-49','rankings?region=south&class=ANE&age=70%2B','rankings?class=WOMEN','rankings?class=GENERAL','rankings?region=nonsense','players','players?q=polymeridis','players?q=nevermatch123','player/p-859','player/p-859?region=north','player/missing','matches','matches?view=teams&status=reported','matches?view=teams&status=scheduled','events','event/'+event.id,'event/'+fixtureEvent.id,'teams','team/'+db.clubs[0].id,'h2h','h2h?p1=p-859&p2=p-7','h2h?p1=p-859&p2=p-859','about','bad-route','latest','following'];
 routes.push('players?category=BET%2040-49','players?category=ANE%2050-59','player/p-859?range=3m','player/p-859?season=2025-2026','player/p-859?season=missing','player/p-1912','player/p-2926','player/p-313','player/p-1692');
 routes.push('events?region=crete&season=2025-2026','events?region=central-macedonia&season=2026-2027','events?season=all&kind=all','events?kind=singles');
 routes.push('event/e-872537db429e91ee','event/e-076a3ed10707b3f2','event/e-c3a3dcdc39edcc8e','event/e-df9707fab1c9c47f','event/e-5d1c3230f89cd9aa','event/e-d7de6d7827232949','events?competition=cup');
@@ -249,5 +249,64 @@ console.log('Passed stale deployment recovery check.');
   assert.equal((lead.match(/<td class="rank-num/g)||[]).length,10,'The latest ranking still shows');
   assert(!lead.includes('class="move ')&&!app.innerHTML.includes('id="home-gainers"'),'Without the month before there is no change column or gainers tile');
   console.log('Passed home without the previous month.');}
+
+// Following: kept in localStorage, compared by content, advanced only for what loaded.
+{const athlete=db.players.find(p=>p.id==='p-859'),club=athlete.club;
+  const moved=Object.entries(db.player_redirects||{}).find(([,to])=>db.players.some(p=>p.id===to&&to!=='p-859'));
+  const memory=stored=>{let value=stored;return {getItem:key=>key==='pofepa-follow'?value:'en',setItem:(key,text)=>{if(key==='pofepa-follow')value=text;},get state(){return value&&JSON.parse(value);}};};
+  const run=async(hash,stored,{failArchive,setItem,storage=memory(stored)}={})=>{
+    const app={innerHTML:'',addEventListener:(name,fn)=>{handlers[name]=fn;}},handlers={},errors=[],requests=[];
+    if(setItem)storage.setItem=setItem;
+    const context={Pofepa:C,PofepaEvidence:Evidence,PofepaAthleteStats:AthleteStats,document:{getElementById:id=>id==='site-data'?{textContent:JSON.stringify(manifest)}:app,documentElement:{},querySelector:()=>({addEventListener(){}})},location:{hash},window:{addEventListener(){},scrollTo(){}},localStorage:storage,URLSearchParams,Intl,console:{error:error=>errors.push(error)},setTimeout,clearTimeout,Blob,Response,DecompressionStream,Uint8Array,atob,
+      fetch:async path=>{const file=path.split('?')[0];requests.push(file);return file===failArchive?new Response('',{status:503}):new Response(fs.readFileSync('dist/'+file));}};
+    vm.runInNewContext(fs.readFileSync('src/app.js','utf8'),context,require('./lib/source.js')('app.js',{timeout:10000}));
+    await context.window.pofepaReady;
+    assert.equal(errors.length,0,hash+' renders without errors');
+    return {html:app.innerHTML,requests,get saved(){return storage.state;},handlers,storage};
+  };
+  const stored=JSON.stringify({v:1,p:{'p-859':{s:[],n:0,pt:0},...(moved?{[moved[0]]:{s:[]}}:{}),'p-gone':{s:[]}},c:{[club]:{s:[]}}});
+  const record=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync('dist/'+athlete.archive)))['p-859'];
+  const page=await run('#following',stored);
+  assert.equal((page.html.match(/class="panel follow-card"/g)||[]).length,moved?3:2,'One card per followed athlete or team that still exists');
+  const firstCard=page.html.match(/<section class="panel follow-card">[\s\S]*?<\/section>/)[0];
+  assert.equal((firstCard.match(/<tr><td>/g)||[]).length,Math.min(8,record.matches.length),'A baseline of nothing seen shows the newest results as new');
+  assert(firstCard.includes(record.matches.length+' new results'));
+  assert.equal(page.requests.filter(p=>p==='data/fixtures.json.gz').length,1,'Followed teams load the fixtures once');
+  assert.deepEqual(page.saved.p['p-859'].s.length,record.matches.length,'Seen results advance to everything loaded');
+  assert.equal(page.saved.p['p-859'].n,athlete.stats.played);
+  assert(!('p-gone' in page.saved.p),'Profiles the archive no longer has are dropped');
+  if(moved)assert(moved[1] in page.saved.p&&!(moved[0] in page.saved.p),'A redirected profile is followed under its new id');
+  const again=await run('#following',JSON.stringify(page.saved));
+  assert(again.html.includes('Nothing new since your previous visit'),'A second visit with nothing added shows nothing new');
+  const failed=await run('#following',stored,{failArchive:athlete.archive});
+  assert(failed.html.includes('could not be loaded'),'A failed archive says so');
+  assert.deepEqual(failed.saved.p['p-859'].s,[],'A failed archive does not mark anything seen');
+  const home=await run('#home',stored);
+  assert(home.html.includes('id="home-following"')&&home.html.includes('href="#following"'),'Home shows what is followed');
+  assert(!home.requests.includes('data/fixtures.json.gz')&&!home.requests.includes(athlete.archive),'Home needs no extra download');
+  // Pressing Follow saves; a browser that refuses storage leaves the button unpressed.
+  const button=(id='p-7')=>{const status={textContent:''};return {status,attrs:{},innerHTML:'',dataset:{follow:'players',id},setAttribute(k,v){this.attrs[k]=v;},parentElement:{querySelector:()=>status},closest(){return this;}};};
+  const profile=await run('#player/p-7','');
+  assert(profile.html.includes('data-follow="players" data-id="p-7" aria-pressed="false"'),'Athlete pages offer Follow');
+  const pressed=button();profile.handlers.click({target:pressed});
+  assert.equal(pressed.attrs['aria-pressed'],'true');
+  const blocked=await run('#player/p-7','',{setItem:()=>{throw new Error('quota');}});
+  const refused=button();blocked.handlers.click({target:refused});
+  assert.equal(refused.attrs['aria-pressed'],'false','A refused write does not claim to follow');
+  assert(refused.status.textContent.includes('does not allow saving'));
+  const team=await run('#team/'+club,'');
+  assert(team.html.includes(`data-follow="clubs" data-id="${club}"`),'Team pages offer Follow');
+  // Tabs share one list: each save re-reads it and applies only its own change.
+  {const shared=memory('');const older=await run('#home','',{storage:shared});
+    const tabA=await run('#player/p-7','',{storage:shared}),tabB=await run('#player/p-859','',{storage:shared});
+    tabA.handlers.click({target:button('p-7')});tabB.handlers.click({target:button('p-859')});older.handlers.click({target:button('p-1')});
+    assert.deepEqual(Object.keys(shared.state.p).sort(),['p-1','p-7','p-859'].sort(),'A follow in one tab does not remove one made in another');
+    const viewer=await run('#following','',{storage:shared});
+    const unfollow=button('p-7');tabA.handlers.click({target:unfollow});
+    assert.equal(unfollow.attrs['aria-pressed'],'false');
+    viewer.handlers.click({target:{closest:()=>({id:'lang',dataset:{}})}});
+    await new Promise(resolve=>setTimeout(resolve,500));
+    assert(!('p-7' in shared.state.p)&&'p-859' in shared.state.p,'Visiting Following in an older tab does not bring back an unfollow');}
+  console.log('Passed following checks.');}
 
 })().catch(error=>{console.error(error);process.exitCode=1;});

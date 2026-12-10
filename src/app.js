@@ -70,6 +70,38 @@ window.pofepaReady = (async () => {
   let current=route();
   const param=(name,fallback='')=>current.params.get(name)||fallback;
   const href=(path,params={})=>'#'+path+(Object.keys(params).length?'?'+new URLSearchParams(params):'');
+  // Following: athletes and teams kept only in this browser (localStorage), read
+  // once per page load. `followSeen` is that copy and stays fixed until the page
+  // is reloaded, so every render in one visit marks the same results new;
+  // `follows` is what gets saved. Results are recognised by content (core.js).
+  const FOLLOW_KEY='pofepa-follow';
+  function readStoredFollows(){
+    const state=Pofepa.readFollows(localStorage.getItem(FOLLOW_KEY)||'',db.player_redirects||{});
+    for(const id of Object.keys(state.players))if(!players.has(id))delete state.players[id];
+    for(const id of Object.keys(state.clubs))if(!clubs.has(id))delete state.clubs[id];
+    return state;
+  }
+  let follows={players:{},clubs:{}};try{follows=readStoredFollows();}catch{}
+  const followSeen={players:{...follows.players},clubs:{...follows.clubs}};
+  const followCount=()=>Object.keys(follows.players).length+Object.keys(follows.clubs).length;
+  // Another tab may have changed the list since this one loaded: re-read it, apply
+  // only this change and adopt the result. False when the browser refuses storage.
+  function saveFollows(change){
+    let fresh;
+    try{fresh=readStoredFollows();change(fresh);localStorage.setItem(FOLLOW_KEY,Pofepa.writeFollows(fresh));}catch{return false;}
+    for(const kind of ['players','clubs'])for(const [id,entry] of Object.entries(fresh[kind]))if(!followSeen[kind][id])followSeen[kind][id]=entry;
+    follows=fresh;return true;
+  }
+  const newestFirst=rows=>[...rows].sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
+  const teamResults=id=>(db.fixtures||[]).filter(f=>f.score&&f.clubs.includes(id));
+  // What the archive holds now for a followed athlete or team; null while its data is not loaded.
+  function followNow(kind,id){
+    if(kind==='players'){
+      if(db.lazy&&!playerHistories.has(id))return null;
+      return {seen:(matchesByPlayer.get(id)||[]).map(m=>Pofepa.followMatchKey(m,id)),played:statsByPlayer.get(id)?.played??null,points:latestRows.get(id)?.[2]??null};
+    }
+    return db.fixtures?{seen:teamResults(id).map(Pofepa.followFixtureKey),played:null,points:null}:null;
+  }
   const link=(path,text,params={})=>`<a href="${E(href(path,params))}">${E(text)}</a>`;
   const pLink=id=>link('player/'+id,players.get(id)?.name||id);
   const cLink=id=>clubs.has(id)?link('team/'+id,clubs.get(id).name):'—';
@@ -495,7 +527,7 @@ window.pofepaReady = (async () => {
       L('Αναζήτηση','Search')}</button></form></div><nav class="chips home-tabs" aria-label="${L('Κατηγορία κατάταξης','Ranking list')}">${
       homeLists().map(l=>`<a href="${E(href('home',l===homeLists()[0]?{}:{list:l}))}" class="${l===list?'active':''}" ${
         l===list?'aria-current="page"':''}>${E(homeListLabel(l))}</a>`).join('')}</nav><div class="home-board">${
-      latest?.rows?homeRanking(list,latest,previous):empty()}<div class="home-tiles">${homeLatest()}${
+      latest?.rows?homeRanking(list,latest,previous):empty()}<div class="home-tiles">${homeFollowing()}${homeLatest()}${
       latest?.rows?homeGainers(latest,previous):''}${homeMonths()}${homeRegions(currentSeason)}</div></div><section class="panel home-card"><div class="card-head"><h2>${
       L('Πρόσφατα αποτελέσματα στο αρχείο','Latest archived results')}</h2>${
       link('matches',L('Όλοι οι αγώνες','All matches'))}</div>${
@@ -725,8 +757,8 @@ window.pofepaReady = (async () => {
         E(p.name)}</h1><div class="athlete-chips"><span>${cLink(p.club)} · ${month(p.period)}</span>${
         p.category?`<span>${E(p.category)}</span>`:''}${
         latestPoints.length?`<span>${latestPoints.map(v=>num(v,1)).join(' / ')} ${L('βαθμοί','points')} · ${
-          month(latest.period)}</span>`:''}</div></div></div><a class="button secondary" href="${
-        E(href('h2h',{p1:id}))}">${L('Σύγκριση αθλητών','Compare players')}</a></div>`+
+          month(latest.period)}</span>`:''}</div></div></div><div class="profile-actions">${followButton('players',id)}<a class="button secondary" href="${
+        E(href('h2h',{p1:id}))}">${L('Σύγκριση αθλητών','Compare players')}</a></div></div>`+
       `<nav class="profile-jumps" aria-label="${
         L('Ενότητες αθλητή','Athlete sections')}"><button type="button" data-jump="athlete-rankings">${
         L('Κατάταξη','Ranking')}</button>${
@@ -826,7 +858,7 @@ window.pofepaReady = (async () => {
     const c=clubs.get(id);
     if(!c)return notFound();
     const roster=latestGeneral.rows.filter(r=>r[3]===id),fixtures=db.fixtures.filter(f=>f.clubs.includes(id));
-    return breadcrumb(L('Διοργανώσεις','Competitions'),'events')+pageHead(c.name,L('Η σύνθεση βασίζεται στην τελευταία πανελλαδική κατάταξη.','Roster follows the latest national ranking.'))+`<div class="section-title"><h2>${
+    return breadcrumb(L('Διοργανώσεις','Competitions'),'events')+pageHead(c.name,L('Η σύνθεση βασίζεται στην τελευταία πανελλαδική κατάταξη.','Roster follows the latest national ranking.'),followButton('clubs',id))+`<div class="section-title"><h2>${
       L('Αθλητές','Players')} · ${month(latestPeriod)}</h2></div><div class="panel">${
       roster.length?rankingTable(roster,latestGeneral):empty()}</div><div class="section-title"><h2>${
       L('Ομαδικές συναντήσεις','Team fixtures')}</h2></div>`+paged(fixtures,fixtureTable);
@@ -1042,6 +1074,88 @@ window.pofepaReady = (async () => {
       L('Η λίστα φέρνει τους αγώνες που δηλώθηκαν στην ΠΟΦΕΠΑ για τον μήνα της.','The workbook brings the results reported to the federation for its month.')}</p>${latestHighlights(w,'latest-workbook')}`;
     return body+latestRanking(page.ranking,u);
   }
+  const followLabel=on=>on?`<span aria-hidden="true">★</span> ${L('Ακολουθείτε','Following')}`:`<span aria-hidden="true">☆</span> ${L('Ακολούθηση','Follow')}`;
+  function followButton(kind,id){const on=Boolean(follows[kind][id]);
+    return `<span class="follow-control"><button type="button" class="button secondary follow" data-follow="${kind}" data-id="${E(id)}" aria-pressed="${on}">${
+      followLabel(on)}</button><span class="follow-status" role="status"></span></span>`;
+  }
+  // Updates the button in place, so focus stays on it, and redraws the menu.
+  function toggleFollow(button){
+    const kind=button.dataset.follow,id=button.dataset.id,was=Boolean(follows[kind][id]);
+    let message='';
+    if(!was&&Object.keys(follows[kind]).length>=Pofepa.FOLLOW_LIMIT)message=L(`Μπορείτε να ακολουθείτε έως ${Pofepa.FOLLOW_LIMIT}.`,`You can follow up to ${Pofepa.FOLLOW_LIMIT}.`);
+    else{const now=was?null:followNow(kind,id)||{seen:null,played:null,points:null};
+      if(saveFollows(fresh=>{if(was)delete fresh[kind][id];else fresh[kind][id]=now;})){if(now)followSeen[kind][id]=now;}
+      else message=L('Ο browser δεν επιτρέπει αποθήκευση σε αυτή τη σελίδα.','This browser does not allow saving on this page.');
+    }
+    const on=Boolean(follows[kind][id]);
+    button.setAttribute('aria-pressed',String(on));button.innerHTML=followLabel(on);
+    const status=button.parentElement?.querySelector('.follow-status');
+    if(status)status.textContent=message||(on?L('Αποθηκεύτηκε σε αυτόν τον browser.','Saved in this browser.'):L('Αφαιρέθηκε.','Removed.'));
+    const top=app.querySelector?.('.topbar');if(top){top.outerHTML=header();syncNav();}
+  }
+  const followNote=()=>L('Η λίστα αποθηκεύεται μόνο σε αυτόν τον browser και δεν στέλνεται πουθενά. «Νέο» είναι ό,τι προστέθηκε στο αρχείο από την προηγούμενη επίσκεψή σας σε αυτή τη σελίδα. Μια ομάδα ακολουθείται με μία γραφή του ονόματός της· αν αλλάξει όνομα, εμφανίζεται ως άλλη ομάδα.',
+    'This list is kept only in this browser and is never sent anywhere. “New” means added to the archive since your previous visit to this page. A team is followed under one spelling of its name; a renamed team appears as a different team.');
+  function pointsChange(now,before){
+    if(now==null||before==null||now===before)return '';
+    return ` · <span class="${now>before?'gain':'loss'}">${now>before?'+':'−'}${num(Math.abs(now-before),2)}</span> ${L('από την προηγούμενη επίσκεψη','since your previous visit')}`;
+  }
+  function followingPage(){
+    const ids=Object.keys(follows.players),teams=Object.keys(follows.clubs),shown=8;
+    const head=pageHead(L('Ακολουθώ','Following'),followNote());
+    if(!ids.length&&!teams.length)return head+empty(L('Δεν ακολουθείτε ακόμη κανέναν. Πατήστε «Ακολούθηση» στη σελίδα ενός αθλητή ή μιας ομάδας.',
+      'You are not following anyone yet. Press “Follow” on an athlete’s or a team’s page.'));
+    let fresh=0;const seenNow={players:{},clubs:{}};
+    const status=(rows,before,all)=>rows.length?'':`<p class="muted">${before.seen?
+      L('Κανένα νέο αποτέλεσμα από την προηγούμενη επίσκεψη.','No new results since your previous visit.'):
+      L('Από την επόμενη επίσκεψή σας εδώ θα βλέπετε τα νέα αποτελέσματα.','New results show here from your next visit.')} ${all}</p>`;
+    const failed=`<p class="muted">${L('Τα αποτελέσματα δεν φορτώθηκαν. Δοκιμάστε ξανά αργότερα.','The results could not be loaded. Please try again later.')}</p>`;
+    const athleteCards=ids.map(id=>{
+      const p=players.get(id),now=followNow('players',id),before=followSeen.players[id]||{},rank=latestRows.get(id);
+      const info=`<p class="muted">${cLink(p.club)}${rank?` · ${L('Θέση','Rank')} ${num(rank[1])} · ${num(rank[2],2)} ${L('βαθμοί','points')} (${E(month(latestPeriod))})${
+        pointsChange(now?.points,before.points)}`:''}</p>`;
+      let body=failed;
+      if(now){
+        const rows=Pofepa.unseenRows(newestFirst(matchesByPlayer.get(id)||[]),m=>Pofepa.followMatchKey(m,id),before.seen);
+        fresh+=rows.length;seenNow.players[id]=now;
+        body=rows.length?`<p><b>${plural(rows.length,'νέο αποτέλεσμα','νέα αποτελέσματα','new result','new results')}</b></p>${matchTable(rows.slice(0,shown),id)}${
+          rows.length>shown?`<p>${link('player/'+id,L('Όλοι οι αγώνες','All matches'))}</p>`:''}`:status(rows,before,link('player/'+id,L('Όλοι οι αγώνες','All matches')));
+      }
+      return `<section class="panel follow-card"><div class="card-head"><h3>${pLink(id)}</h3>${followButton('players',id)}</div>${info}${body}</section>`;
+    });
+    const teamCards=teams.map(id=>{
+      const now=followNow('clubs',id),before=followSeen.clubs[id]||{};
+      let body=failed;
+      if(now){
+        const rows=Pofepa.unseenRows(teamResults(id),Pofepa.followFixtureKey,before.seen);
+        fresh+=rows.length;seenNow.clubs[id]=now;
+        body=rows.length?`<p><b>${plural(rows.length,'νέο αποτέλεσμα','νέα αποτελέσματα','new result','new results')}</b></p>${fixtureTable(rows.slice(0,shown))}${
+          rows.length>shown?`<p>${cLink(id)}</p>`:''}`:status(rows,before,link('team/'+id,L('Όλες οι συναντήσεις','All fixtures')));
+      }
+      return `<section class="panel follow-card"><div class="card-head"><h3>${cLink(id)}</h3>${followButton('clubs',id)}</div>${body}</section>`;
+    });
+    const section=(title,cards)=>cards.length?`<div class="section-title"><h2>${E(title)}</h2></div><div class="follow-list">${cards.join('')}</div>`:'';
+    const html=head+`<p class="chart-note">${fresh?plural(fresh,'νέο αποτέλεσμα','νέα αποτελέσματα','new result','new results')+' '+L('από την προηγούμενη επίσκεψη.','since your previous visit.'):
+      L('Τίποτα νέο από την προηγούμενη επίσκεψη.','Nothing new since your previous visit.')}</p>`+
+      section(L('Αθλητές','Players'),athleteCards)+section(L('Ομάδες','Teams'),teamCards);
+    // Recorded as seen once the page is built; an athlete or team unfollowed in another tab stays unfollowed.
+    if(Object.keys(seenNow.players).length||Object.keys(seenNow.clubs).length)saveFollows(stored=>{
+      for(const kind of ['players','clubs'])for(const [id,entry] of Object.entries(seenNow[kind]))if(stored[kind][id])stored[kind][id]=entry;});
+    return html;
+  }
+  // Home: counts from the bootstrap only (matches played, latest points), no download.
+  function homeFollowing(){
+    const ids=Object.keys(follows.players),teams=Object.keys(follows.clubs);
+    if(!ids.length&&!teams.length)return '';
+    const line=id=>{const e=follows.players[id],played=statsByPlayer.get(id)?.played,extra=e.played!=null&&played>e.played?played-e.played:0;
+      const points=latestRows.get(id)?.[2],diff=e.points!=null&&points!=null&&points!==e.points?points-e.points:null;
+      const notes=[extra?'+'+plural(extra,'αποτέλεσμα','αποτελέσματα','result','results'):'',diff!=null?`<span class="${diff>0?'gain':'loss'}">${diff>0?'+':'−'}${num(Math.abs(diff),2)}</span> ${L('βαθμοί','points')}`:''].filter(Boolean);
+      return `<li><span class="grow">${pLink(id)}</span><span class="muted">${notes.join(' · ')||L('τίποτα νέο','nothing new')}</span></li>`;};
+    return `<section class="panel tile" aria-labelledby="home-following"><h2 id="home-following">${L('Ακολουθώ','Following')}</h2><p class="muted">${
+      L('Από την προηγούμενη επίσκεψη','Since your previous visit')}</p><ol class="tile-list">${ids.slice(0,6).map(line).join('')}${
+      teams.slice(0,Math.max(0,6-ids.length)).map(id=>`<li><span class="grow">${cLink(id)}</span></li>`).join('')}</ol><p>${
+      link('following',L('Όλα τα νέα','See what’s new'))}</p></section>`;
+  }
   function notFound(){
     return pageHead(L('Η σελίδα δεν βρέθηκε','Page not found'))+`<a class="button" href="#home">${
       L('Επιστροφή στην αρχική','Back to overview')}</a>`;
@@ -1050,7 +1164,7 @@ window.pofepaReady = (async () => {
     return `<header class="topbar"><div class="top-inner"><a class="brand" href="#home"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m19 18 8 9" style="stroke:var(--gold)" stroke-width="5"/><ellipse cx="13" cy="12" rx="10" ry="9" style="fill:var(--mint)"/><circle cx="27" cy="5" r="3" style="fill:var(--on-brand)"/></svg></span><span><b>POFEPA <span>STATS</span></b><small>${
       L('ΑΓΩΝΕΣ & ΑΘΛΗΤΕΣ','MATCHES & PLAYERS')}</small></span></a><nav class="nav" aria-label="${
       L('Κύρια πλοήγηση','Main navigation')}">${
-      navItems.map(([r,el,en])=>`<a href="#${r}" class="${active===r?'active':''}" ${
+      [...navItems,...(followCount()||current.name==='following'?[['following','Ακολουθώ','Following']]:[])].map(([r,el,en])=>`<a href="#${r}" class="${active===r?'active':''}" ${
         active===r?'aria-current="page"':''}>${L(el,en)}</a>`).join('')}</nav><button class="lang" id="lang" aria-label="${
       L('Switch to English','Αλλαγή σε Ελληνικά')}">${L('EN','ΕΛ')}</button><p class="side-note">${
       L('Έλεγχος πηγών','Sources checked')} ${datefmt(db.coverage.as_of)}<br>${num(db.coverage.matches)} ${L('αγώνες','matches')}</p></div></header>`;
@@ -1108,6 +1222,11 @@ window.pofepaReady = (async () => {
       if(previous&&!previous.rows)previous.rows=await fetchData(previous.archive).catch(()=>undefined);
     }
     if(r.name==='player'){await loadPlayer(r.id);return db.recent_matches;}
+    if(r.name==='following'){
+      await Promise.allSettled(Object.keys(follows.players).map(loadPlayer));
+      if(Object.keys(follows.clubs).length&&!db.fixtures&&db.archives?.fixtures)db.fixtures=await fetchData(db.archives.fixtures).catch(()=>undefined);
+      return db.recent_matches;
+    }
     if(r.name==='h2h'){const id=r.params.get('p1');await loadPlayer(id);return matchesByPlayer.get(id)||[];}
     if(r.name==='matches'&&r.params.get('view')!=='teams')return loadMatchIndex();
     if(r.name==='event'&&events.get(r.id)?.kind==='singles')return fetchData(events.get(r.id).archive);
@@ -1124,7 +1243,7 @@ window.pofepaReady = (async () => {
   // Detail routes take the record's name; a missing record or unknown route is "not found".
   function pageTitle(view){const record={player:players,event:events,team:clubs}[current.name]?.get(current.id)?.name;
     if(view===notFound||(['player','event','team'].includes(current.name)&&!record))return L('Η σελίδα δεν βρέθηκε','Page not found');
-    return record||navItems.find(n=>n[0]===current.name)?.[lang==='el'?1:2]||{about:L('Κάλυψη & πηγές','Coverage & sources')}[current.name]||'POFEPA Stats';}
+    return record||navItems.find(n=>n[0]===current.name)?.[lang==='el'?1:2]||{about:L('Κάλυψη & πηγές','Coverage & sources'),following:L('Ακολουθώ','Following')}[current.name]||'POFEPA Stats';}
   let renderSerial=0;
   function renderError(error,reload=false){
     app.innerHTML=shell(`<h1>${
@@ -1141,7 +1260,7 @@ window.pofepaReady = (async () => {
     if(serial!==renderSerial)return;db.matches=loaded;
 
     const view={
-      home,rankings,players:playerList,player:()=>playerDetail(current.id),matches:matchList,events:eventList,event:()=>eventDetail(current.id),team:()=>teamDetail(current.id),h2h:compare,about,latest:latestPage
+      home,rankings,players:playerList,player:()=>playerDetail(current.id),matches:matchList,events:eventList,event:()=>eventDetail(current.id),team:()=>teamDetail(current.id),h2h:compare,about,latest:latestPage,following:followingPage
     }[current.name]||notFound;
     let body;try{body=view();}catch(error){renderError(error,true);return;}
     document.title=pageTitle(view)+' · POFEPA Stats';
@@ -1241,6 +1360,7 @@ window.pofepaReady = (async () => {
         else if(current.name==='about'&&aboutJumps[key])jumpToSection(aboutJumps[key]);
       });
     }
+    if(button.dataset.follow){toggleFollow(button);return;}
     if(button.dataset.export)exportData(button.dataset.export,button.dataset.id);
   });
   app.addEventListener('submit',event=>{event.preventDefault();const form=event.target;
