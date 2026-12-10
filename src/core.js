@@ -127,7 +127,8 @@
   // with no club id is a bye. Rounds split into segments at each restart of the
   // round numbering and at each play-off / placement heading. A restarted segment
   // is kept when its teams are all new (a parallel regional group) or are exactly
-  // those of a kept segment over as many rounds (a second leg); the first other
+  // those of a kept segment over as many rounds, or in one pool with no pairing
+  // repeated (a second leg); the first other
   // segment starts a later phase, which is left out. Teams that never meet
   // (directly or through others) get separate tables.
   const LOOKALIKE = {α:'a',β:'b',ε:'e',ζ:'z',η:'h',ι:'i',κ:'k',μ:'m',ν:'n',ο:'o',ρ:'p',τ:'t',υ:'y',χ:'x'};
@@ -151,6 +152,21 @@
     if (segments[0]?.phase) return {kind:'playoff', groups:[], counts, points:false, merged:0, laterPhase:null};
     const teamSet = segment => new Set(keysOf(segment.rounds.flatMap(r => r.rows)));
     const same = (a, b) => a.size === b.size && [...a].every(key => b.has(key));
+    // A restart among all the same teams that does not split them into separate
+    // pools (as a play-off / play-out does) and repeats no pairing is a second leg.
+    const connected = segment => {
+      const parent = new Map(), find = k => parent.get(k) === k ? k : find(parent.get(k)), pairs = new Set();
+      for (const f of segment.rounds.flatMap(r => r.rows)) {
+        const [a, b] = keysOf([f]).length === 2 ? keysOf([f]) : [];
+        if (!a || a === b) continue;
+        const pair = [a, b].sort().join('|');
+        if (pairs.has(pair)) return false;
+        pairs.add(pair);
+        for (const k of [a, b]) if (!parent.has(k)) parent.set(k, k);
+        parent.set(find(a), find(b));
+      }
+      return new Set([...parent.keys()].map(find)).size === 1;
+    };
     const kept = segments.length ? [{set:teamSet(segments[0]), rounds:segments[0].rounds.length}] : [];
     const included = new Set(kept[0]?.set);
     let next = 1;
@@ -158,7 +174,7 @@
       const segment = segments[next], set = teamSet(segment);
       if (segment.phase) break;
       const parallel = [...set].every(key => !included.has(key));
-      const secondLeg = kept.some(k => same(k.set, set) && k.rounds === segment.rounds.length);
+      const secondLeg = kept.some(k => same(k.set, set) && (k.rounds === segment.rounds.length || connected(segment)));
       if (!parallel && !secondLeg) break;
       kept.push({set, rounds:segment.rounds.length});
       set.forEach(key => included.add(key));

@@ -157,6 +157,19 @@ const table=r=>r.groups.map(g=>g.map(t=>[t.position,t.name,t.played,t.won,t.lost
     fx('1η (1/4)','A','B',[5,0]),fx('1η (1/4)','C','D',[5,0])]);
   assert.deepEqual(split.laterPhase,{label:'1η (1/4)',restart:true,fixtures:2,reported:2});
   assert.equal(split.counts.results,6);
+  // The same teams in fewer rounds, still one pool and no pairing repeated: a
+  // second leg played in gatherings (2023-24 West Macedonia "2ος Γύρος").
+  const gathered=leagueStandings([
+    fx('1η (1/10)','A','B',[5,0]),fx('1η (1/10)','C','D',[5,0]),fx('2η (8/10)','A','C',[5,0]),fx('2η (8/10)','B','D',[5,0]),fx('3η (15/10)','A','D',[5,0]),fx('3η (15/10)','B','C',[5,0]),
+    fx('1η (ΙΩΑΝΝΙΝΑ - 1/4)','B','A',[5,0]),fx('1η (ΙΩΑΝΝΙΝΑ - 1/4)','D','C',[5,0]),fx('1η (ΙΩΑΝΝΙΝΑ - 1/4)','C','A',[5,0]),
+    fx('2η (ΚΟΖΑΝΗ - 8/4)','D','B',[5,0]),fx('2η (ΚΟΖΑΝΗ - 8/4)','D','A',[5,0]),fx('2η (ΚΟΖΑΝΗ - 8/4)','C','B',[5,0])]);
+  assert.equal(gathered.laterPhase,null);
+  assert.deepEqual(gathered.groups[0].map(t=>[t.name,t.played]),[['A',6],['B',6],['C',6],['D',6]]);
+  // A pairing that repeats inside the restart (a play-off series) is not a second leg.
+  const series=leagueStandings([
+    fx('1η (1/10)','A','B',[5,0]),fx('1η (1/10)','C','D',[5,0]),fx('2η (8/10)','A','C',[5,0]),fx('2η (8/10)','B','D',[5,0]),fx('3η (15/10)','A','D',[5,0]),fx('3η (15/10)','B','C',[5,0]),
+    fx('1η (1/4)','A','D',[5,0]),fx('1η (1/4)','B','C',[5,0]),fx('2η (8/4)','D','A',[5,0]),fx('2η (8/4)','A','B',[5,0])]);
+  assert.equal(series.laterPhase.label,'1η (1/4)');
 }
 
 // Teams that never meet, directly or through others, get separate tables;
