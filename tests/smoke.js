@@ -42,6 +42,8 @@ routes.push(...Object.values(leagues).map(id=>'event/'+id));
 // Team history: many seasons (ΑΚΤΩΡ), a long name, and later pages of its lists.
 routes.push('team/c-8d4cde7c4115d0b8','team/c-7dbf3445eafeae98','team/c-8d4cde7c4115d0b8?athletepage=3&duepage=1');
 routes.push('records','records?scope=season','records?scope=nonsense');
+// Head to head: one athlete only, an unknown second id, and a pair from two archive files.
+routes.push('h2h?p1=p-859','h2h?p1=p-859&p2=missing','h2h?p1=p-10&p2=p-114');
 const otherSeasonEvent=db.events.find(e=>e.kind==='singles'&&e.season==='2024-2025');
 routes.push('home?list=BET%2050-59','home?list=%CE%93%CE%A5%CE%9D%CE%91%CE%99%CE%9A%CE%A9%CE%9D','home?list=nonsense');
 routes.push('matches?season=2025-2026','matches?q=papadopoulos&season=2025-2026','matches?season=2025-2026&event='+otherSeasonEvent.id,'matches?view=teams&season=2025-2026','nonexistent','event/missing');
@@ -167,6 +169,10 @@ for(const language of ['el','en']) for(const route of routes){
     const chosen=[...app.innerHTML.matchAll(/<input type="hidden" name="(p[12])" value="([^"]*)">/g)].map(m=>m[1]+'='+m[2]);
     const params=new URLSearchParams(route.split('?')[1]||'');
     assert.deepEqual(chosen,['p1','p2'].map(k=>k+'='+(db.players.some(p=>p.id===params.get(k))?params.get(k):'')),'Pickers carry the chosen player ids');
+    const picked=[...new Set(['p1','p2'].map(k=>db.players.find(p=>p.id===params.get(k))).filter(Boolean))],wanted=[...new Set(picked.map(p=>p.archive))].sort();
+    assert.deepEqual(requests.filter(p=>p.startsWith('data/players-')).sort(),wanted,route+' downloads the archive of each chosen athlete, and no other');
+    const pair=picked.length===2;
+    assert.equal(app.innerHTML.includes('id="h2h-opponents"'),pair,route+' shows the comparison only for two different athletes');
   }
   if(route.startsWith('matches')){
     const singles=!route.includes('view=teams');
