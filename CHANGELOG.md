@@ -5,6 +5,16 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.7.0 — 2026-12-10
+
+- Add form, streaks and milestones to athlete pages
+- Flag a partly shown day in the form strip; ring the whole newest day
+- Show an unofficial standings table on league pages
+- Add a What's new page for what the latest data update brought
+- Show a workbook that came with the update once, and label first appearances unofficial
+- Keep second legs and parallel groups in league standings
+- Count a second leg played in gatherings
+
 ## 0.6.5 — 2026-12-08
 
 - Keep the Mac awake while the weekly job runs
