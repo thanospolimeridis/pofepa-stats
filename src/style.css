@@ -2416,3 +2416,51 @@ p.tile-note{
 .athlete-ranking-chart .rank-line{
   stroke:var(--chart-line)
 }
+/* What's new page and its home tile. */
+h2.latest-sub{
+  margin:30px 0 14px;
+  font-size:20px
+}
+.latest-tiles{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  column-gap:24px;
+  align-items:start
+}
+.tile h3,.card-head h3{
+  margin:0 0 2px;
+  font-size:17px
+}
+.tile .tile-note{
+  margin:10px 0 0;
+  font-size:13px
+}
+p.latest-teaser{
+  font-size:15px;
+  font-weight:700
+}
+.latest-more{
+  font-size:14px;
+  font-weight:700
+}
+td.upset{
+  min-width:0
+}
+td.upset+td.number{
+  white-space:normal
+}
+td.upset>span:not(.meta){
+  font-weight:650
+}
+td.upset small{
+  color:var(--muted);
+  font-weight:400;
+  font-variant-numeric:tabular-nums
+}
+td.upset .score{
+  display:inline-block;
+  margin:0 10px
+}
+td.latest-team a{
+  color:var(--ink)
+}

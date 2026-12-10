@@ -41,7 +41,8 @@ class BootstrapContractTests(unittest.TestCase):
         self.assertNotIn('issues', result)
         self.assertNotIn('match_rankings', result)
         self.assertEqual(result['sources'], [{'id': 's-1', 'url': 'https://example.org/source.jpg'}])
-        self.assertEqual(result['archives'], {'fixtures': 'data/fixtures.json.gz', 'about': 'data/about.json.gz'})
+        self.assertEqual(result['archives'], {'fixtures': 'data/fixtures.json.gz', 'about': 'data/about.json.gz',
+                                              'latest': 'data/latest.json.gz'})
         for key in ('players', 'events', 'snapshots', 'matches', 'recent_matches'):
             self.assertEqual(result[key], original[key])
         self.assertEqual(result['coverage']['ranking_periods'], ['2026-10'])

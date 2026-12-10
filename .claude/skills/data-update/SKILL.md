@@ -34,6 +34,10 @@ hold the bytes the committed catalog records.
   content). Exit 0: nothing published is lost or rewritten and no closed period
   changed. Exit 1: list the lines to the user before releasing. Exit 2: it could not
   tell; do not release.
+- `update.py` replaces `data/latest-update.json` with each update it applies: the ids
+  of the results that update added, which the site's What's new page shows. Never
+  hand-edit it; a data change made another way leaves it as it was, and the page
+  then says the record is older than the archive.
 - Run checks with the project venv: `PATH="$PWD/.venv/bin:$PATH" bash scripts/check_all.sh`
   (system python3 lacks xlrd). In a worktree, point at the main checkout's `.venv`
   and pass `--cache <main checkout>/capture` to `update.py`.

@@ -32,7 +32,8 @@ The update stops, changing nothing, when:
   change it, or the unit tests fail.
 
 On success it rewrites the figures that README.md and docs/SOURCES.md state,
-regenerates data/competition-regions.json, commits (with --commit), and only
+regenerates data/competition-regions.json, records what the update added in
+data/latest-update.json (scripts/latest_update.py), commits (with --commit), and only
 then moves the staged sources into capture/ (keeping replaced bytes in
 capture/replaced/). Any error before that puts the files back. A run stopped
 while moving sources leaves .update/applied.json, and the next run finishes it,
@@ -85,6 +86,7 @@ from collect import (BASE, FETCH_ERRORS, RANKINGS, Cache, OverlayCache, SourceUn
 from competition_regions import manifest, regional_links, write_manifest
 from dataset import load, save
 from doc_figures import CLAIMS, sync
+import latest_update
 from season_sources import content_links, seasons
 from validate import validate
 from workbooks import inventory
@@ -94,7 +96,7 @@ NEWS = 3
 APPLIED = 'applied.json'  # in the staging folder: the update got past its tests
 # The commit section the weekly job reads to hold a release (scripts/weekly_update.py).
 REMOVED_HEADING = 'Needs a person before release:'
-UPDATE_PATHS = ['data/catalog', 'data/competition-regions.json', *CLAIMS]
+UPDATE_PATHS = ['data/catalog', 'data/competition-regions.json', latest_update.RECORD, *CLAIMS]
 DOCUMENT_TYPES = ('.pdf', '.jpg', '.jpeg', '.png')
 RESULT_TYPES = ('.html', *DOCUMENT_TYPES)
 
@@ -645,9 +647,13 @@ def apply(report, cache_dir, staging, as_of, run_tests=True):
     regions, unclassified = manifest(merged, cache_reader(cache_dir, overlay))
 
     documents = {name: (ROOT / name).read_text(encoding='utf-8') for name in [*CLAIMS, 'data/competition-regions.json']}
+    # What this update added, for the site's What's new page; replaced by each update.
+    record, record_path = latest_update.record(control, new), ROOT / latest_update.RECORD
+    earlier_record = record_path.read_text(encoding='utf-8') if record_path.exists() else None
     try:
         save(merged, ROOT / 'data/catalog')
         write_manifest(regions)
+        record_path.write_text(latest_update.encode_record(record), encoding='utf-8')
         for name in CLAIMS:
             (ROOT / name).write_text(sync(name, documents[name], merged), encoding='utf-8')
         if run_tests:
@@ -662,6 +668,10 @@ def apply(report, cache_dir, staging, as_of, run_tests=True):
         save(catalog, ROOT / 'data/catalog')
         for name, text in documents.items():
             (ROOT / name).write_text(text, encoding='utf-8')
+        if earlier_record is None:
+            record_path.unlink(missing_ok=True)
+        else:
+            record_path.write_text(earlier_record, encoding='utf-8')
         raise
     (staging / APPLIED).write_text(json.dumps({'report': report, 'delta': delta, 'removed': removed},
                                               ensure_ascii=False) + '\n', encoding='utf-8')
@@ -703,7 +713,8 @@ def resume(staging, cache_dir, commit_it):
 
 def changed_paths():
     status = subprocess.run(['git', 'status', '--porcelain', '--', *UPDATE_PATHS], cwd=ROOT, capture_output=True, text=True, check=True)
-    return UPDATE_PATHS if status.stdout.strip() else []
+    # git add refuses a path that is nowhere, such as the update record in a copy that has never had one.
+    return [path for path in UPDATE_PATHS if (ROOT / path).exists()] if status.stdout.strip() else []
 
 
 def commit(report, delta, removed=()):

@@ -8,7 +8,10 @@ const embedded=name=>JSON.parse(bytes(name).toString().match(/<script type="appl
 const manifest=embedded('index.html'),bootstrapBytes=gunzipSync(bytes(manifest.bootstrap));
 const bootstrap=JSON.parse(bootstrapBytes),full=archive('data/catalog.json.gz');
 assert.equal(bootstrap.bootstrap_schema,2);
-assert.deepEqual(bootstrap.archives,{fixtures:'data/fixtures.json.gz',about:'data/about.json.gz'});
+assert.deepEqual(bootstrap.archives,{fixtures:'data/fixtures.json.gz',about:'data/about.json.gz',latest:'data/latest.json.gz'});
+assert(!Object.hasOwn(bootstrap,'latest'),'the What’s new page data must be deferred');
+assert.deepEqual(archive(bootstrap.archives.latest),full.latest,'hosted and offline What’s new data must match');
+assert.deepEqual(bootstrap.latest_update,full.latest_update,'the home teaser must stay inline');
 assert.equal(manifest.revision,createHash('sha256').update(bootstrapBytes).digest('hex').slice(0,16),'revision must cover the bootstrap schema/content');
 assert(!Object.hasOwn(bootstrap,'match_rankings'),'match comparisons must be deferred');
 assert(!Object.hasOwn(bootstrap,'fixtures'),'fixtures must be deferred');
