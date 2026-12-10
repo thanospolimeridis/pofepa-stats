@@ -86,7 +86,7 @@ class RefreshTests(unittest.TestCase):
     def test_an_unchanged_page_changes_nothing(self):
         before = json.loads(json.dumps(self.data))
         summary = self.refresh()
-        self.assertEqual(summary, {'events': 0, 'added': 0, 'changed': 0})
+        self.assertEqual(summary, {'events': 0, 'added': 0, 'changed': 0, 'noted': 0})
         self.assertEqual(self.data['fixtures'], before['fixtures'])
         self.assertEqual(self.data['coverage']['deferred'], before['coverage']['deferred'][1:])
         self.assertEqual(self.data['coverage']['fixtures'], 4)
@@ -99,7 +99,7 @@ class RefreshTests(unittest.TestCase):
         kept['rubbers'] = [{'kind': 'singles'}]  # match-sheet detail that a re-read must keep
         self.page.write_text(league_page([*OLD_ROWS[:1], ('ΠΡΟΟΔΟΣ', 'ΑΤΝ', '4-5'), OLD_ROWS[2], ('ΝΕΟΣ', 'PLAYS7', '')]))
         summary = self.refresh()
-        self.assertEqual(summary, {'events': 1, 'added': 1, 'changed': 1})
+        self.assertEqual(summary, {'events': 1, 'added': 1, 'changed': 1, 'noted': 0})
         fixtures = self.data['fixtures']
         self.assertIs(fixtures[0], kept)
         self.assertEqual([f['event'] for f in fixtures], ['e-league'] * 4 + ['e-cup'])
@@ -111,6 +111,21 @@ class RefreshTests(unittest.TestCase):
         self.assertIn('c-old', clubs)  # the untouched cup still refers to it
         self.assertNotIn('c-gone', clubs)
         self.assertEqual(self.data['coverage']['reported_fixtures'], 3)
+
+    def test_a_walkover_note_beside_an_unchanged_score_is_added_in_place(self):
+        noted = self.data['fixtures'][0]  # ΑΚΤΩΡ – PLAYS7 5-2
+        noted['rubbers'] = [{'kind': 'singles'}]  # match-sheet detail: the note changes no protected field
+        self.write('reviews', {SHEET: {'fixture': noted['id']}})
+        self.page.write_text(league_page([('ΑΚΤΩΡ', 'PLAYS7', '5-2 (α.α.) [<a href="x.jpg">pic</a>]'), *OLD_ROWS[1:]]))
+        summary = self.refresh()
+        self.assertEqual(summary, {'events': 1, 'added': 0, 'changed': 0, 'noted': 1})
+        fixture = self.data['fixtures'][0]
+        self.assertEqual(fixture['score_text'], '5-2 (α.α.)')
+        self.assertEqual({k: v for k, v in fixture.items() if k != 'score_text'}, noted)
+        self.page.write_text(league_page(OLD_ROWS))
+        self.assertEqual(self.refresh()['noted'], 1)
+        self.assertNotIn('score_text', self.data['fixtures'][0], 'A note the page drops is dropped')
+        self.assertEqual(self.refresh(), {'events': 0, 'added': 0, 'changed': 0, 'noted': 0})
 
     def test_fixtures_with_match_sheet_results_are_never_changed_or_dropped(self):
         changed = self.data['fixtures'][1]  # ΠΡΟΟΔΟΣ – ΑΤΝ, still unplayed in the catalog

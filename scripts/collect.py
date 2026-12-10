@@ -266,6 +266,23 @@ def team_name(name):
     return stripped or name
 
 
+RESULT_NOTE = re.compile(r'α\s*[./]\s*α|μηδ|αντικανονικ')
+MEDIA_LABEL = re.compile(r'[\[{(]\s*(?:pic|vid|video)[^\]})]*[\]})]|[\[{(]?\s*αφίσα\s*[\]})]?', re.I)
+
+
+def score_note(result, score):
+    """The printed result of a scored fixture that carries a walkover or zeroing
+    note ("0-5 (α.α.)", "5-0 α/α", "0-5 (μηδενισμός λόγω αντικανονικής ...)"),
+    without the photo and video link labels printed beside it; None otherwise.
+    PDF results keep theirs in the same `score_text` field."""
+    if not score:
+        return None
+    text = clean(MEDIA_LABEL.sub(' ', result))
+    tail = re.sub(r'^\s*\d+\s*[-–:]\s*\d+', '', text)
+    folded = unicodedata.normalize('NFD', tail).lower()
+    return text if RESULT_NOTE.search(''.join(c for c in folded if not unicodedata.combining(c))) else None
+
+
 def parse_fixture_tables(html, source_id, source_url, event_id, skipped=None):
     """Team fixtures printed on a page. A parallel-column round whose columns do
     not align yields nothing; pass a list as `skipped` to receive one record for
@@ -299,6 +316,8 @@ def parse_fixture_tables(html, source_id, source_url, event_id, skipped=None):
                         'status': 'reported' if score else 'scheduled', 'round': round_name,
                         'schedule_note': result if not score else '', 'deadline': '', 'source': source_id,
                         'sheet_url': next((u for u in links if safe_url(u)), ''), 'table': table_index, 'row': row_index})
+                    if note := score_note(result, score):
+                        fixtures[-1]['score_text'] = note
                 continue
             # Historical Weebly pages put an entire round in four parallel
             # columns, with <br> separating games. Require exact alignment.
@@ -376,6 +395,8 @@ def parse_fixture_tables(html, source_id, source_url, event_id, skipped=None):
                     'status': 'reported' if score else 'scheduled', 'round': round_name,
                     'schedule_note': result if not score else '', 'deadline': '', 'source': source_id, 'sheet_url': sheet[1] if sheet else '',
                     'table': table_index, 'row': row_index})
+                if note := score_note(result, score):
+                    fixtures[-1]['score_text'] = note
             continue
         heading = table.find_previous(["h2", "h3"])
         round_name = clean(heading.get_text(" ")) if heading else ""
@@ -396,6 +417,8 @@ def parse_fixture_tables(html, source_id, source_url, event_id, skipped=None):
                 "round": round_name, "schedule_note": result if not score else "",
                 "deadline": clean(cells[3].get_text(" ")) if len(cells) > 3 else "",
                 "source": source_id, "sheet_url": next((u for u in links if safe_url(u)), "")})
+            if note := score_note(result, score):
+                fixtures[-1]["score_text"] = note
     for fixture in fixtures:
         fixture['home'], fixture['away'] = team_name(fixture['home']), team_name(fixture['away'])
     return fixtures

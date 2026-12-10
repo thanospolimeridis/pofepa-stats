@@ -191,10 +191,13 @@ window.pofepaReady = (async () => {
       Evidence.render(m,{lang,escape:E,playerName:id=>players.get(id)?.name||id,sourceLink,datefmt})}</td></tr>`;
   }).join(''))+'</div>';
   }
+  // The walkover or zeroing note the source prints beside a score ("α.α.", "μηδενισμός …"), without the score.
+  const resultNote=f=>{const note=String(f.score_text||'').replace(/^\s*\d+\s*[-–:]\s*\d+\s*/,'').trim();
+    return /α\s*[./]\s*α|μηδ|αντικανονικ/i.test(Pofepa.fold(note))?note:'';};
   function fixtureTable(rows,{showRound=true}={}){
     return table([...(showRound?[L('Αγωνιστική','Round')]:[]),L('Γηπεδούχος','Home team'),L('Σκορ','Score'),L('Φιλοξενούμενος','Away team'),L('Ημερομηνία / ορισμός','Date / deadline'),L('Πηγή','Source')],rows.map(f=>`<tr>${
       showRound?`<td>${E(f.round)}</td>`:''}<td class="player-cell">${cLink(f.clubs[0])}</td><td class="score">${
-      f.score?f.score.join(' – '):'—'}</td><td class="player-cell">${cLink(f.clubs[1])}</td><td>${
+      f.score?f.score.join(' – '):'—'}${resultNote(f)?`<span class="meta">${E(resultNote(f))}</span>`:''}</td><td class="player-cell">${cLink(f.clubs[1])}</td><td>${
       f.date?datefmt(f.date):E(f.deadline)||'—'}<span class="meta">${E(f.schedule_note)}</span></td><td>${
       f.sheet_url?external(f.sheet_url,L('Φύλλο αγώνα','Match sheet')):sourceLink(f.source)}${
       f.page?'<span class="meta">'+(/\.pdf$/i.test(sources.get(f.source)?.url)?'PDF · '+f.page:L('Εικόνα','Image'))+'</span>':''}${
@@ -228,7 +231,7 @@ window.pofepaReady = (async () => {
       (s.points?head('Βαθμ.','Pts',L('Βαθμοί','Points')):'');
     const body=group=>group.map(t=>`<tr><td class="number rank-num">${num(t.position)}</td><td class="team-name">${
       clubs.has(t.club)?link('team/'+t.club,t.name):E(t.name)}${
-      t.forfeits?`<span class="meta">${count(t.forfeits,'ήττα άνευ αγώνος','ήττες άνευ αγώνος','walkover loss','walkover losses')}</span>`:''}</td><td class="number">${
+      t.forfeits?`<span class="meta">${count(t.forfeits,'ήττα με 0 βαθμούς','ήττες με 0 βαθμούς','0-point loss','0-point losses')}</span>`:''}</td><td class="number">${
       num(t.played)}</td><td class="number">${num(t.won)}</td>${draws?`<td class="number">${num(t.drawn)}</td>`:''}<td class="number">${
       num(t.lost)}</td><td class="number rubbers">${num(t.for)}</td><td class="number rubbers">${num(t.against)}</td><td class="number">${
       signed(t.diff)}</td>${s.points?`<td class="number"><strong>${num(t.points)}</strong></td>`:''}</tr>`).join('');
@@ -242,6 +245,8 @@ window.pofepaReady = (async () => {
       e.unaligned_rounds.map(u=>E(u.round)+(u.printed_results?' ('+count(u.printed_results,'αποτέλεσμα','αποτελέσματα','result','results')+')':'')).join('; ')+'.');
     if(c.walkovers)notes.push(count(c.walkovers,'αγώνας άνευ αγώνος (α.α.) μετράει','αγώνες άνευ αγώνος (α.α.) μετρούν','walkover (α.α.) counts','walkovers (α.α.) count')+
       L(' με το σκορ που δημοσιεύθηκε: νίκη για την ομάδα που προσήλθε, ήττα με 0 βαθμούς για την ομάδα που δεν αγωνίστηκε.',' with the score as published: a win for the team that turned up, and a loss with 0 points for the team that did not play.'));
+    if(c.zeroed)notes.push(count(c.zeroed,'αποτέλεσμα με μηδενισμό (π.χ. για αντικανονική συμμετοχή αθλητή) μετράει','αποτελέσματα με μηδενισμό (π.χ. για αντικανονική συμμετοχή αθλητή) μετρούν','zeroed result (for example for an ineligible player) counts','zeroed results (for example for an ineligible player) count')+
+      L(' με το σκορ που επιδικάστηκε, και η ομάδα που μηδενίστηκε παίρνει 0 βαθμούς, όπως σε ήττα άνευ αγώνος.',' with the score awarded, and the zeroed team gets 0 points, as for a walkover loss.'));
     if(c.unscoredWalkovers)notes.push(count(c.unscoredWalkovers,'συνάντηση άνευ αγώνος χωρίς σκορ δεν μετράει.','συναντήσεις άνευ αγώνος χωρίς σκορ δεν μετρούν.','walkover recorded without a score is not counted.','walkovers recorded without a score are not counted.'));
     if(c.voided)notes.push(count(c.voided,'συνάντηση με μηδενισμό και των δύο ομάδων δεν έχει σκορ και δεν μετράει.','συναντήσεις με μηδενισμό και των δύο ομάδων δεν έχουν σκορ και δεν μετρούν.',
       'fixture in which both teams were zeroed (μηδενισμός αμφοτέρων) has no score and is not counted.','fixtures in which both teams were zeroed (μηδενισμός αμφοτέρων) have no score and are not counted.'));
@@ -262,8 +267,8 @@ window.pofepaReady = (async () => {
         'Points as in the tables POFEPA publishes: 3 for a win, 1 for a loss, 0 for a loss by walkover. Equal points: points in the games between the tied teams, rubber difference in those games, overall rubber difference, rubbers won, then name.')
       :L('Χωρίς βαθμούς: υπάρχει ισοπαλία και οι δημοσιευμένες βαθμολογίες δεν ορίζουν βαθμούς γι’ αυτήν. Σειρά: νίκες, διαφορά παιχνιδιών, παιχνίδια υπέρ, αλφαβητικά.',
         'No points: there is a drawn result and the published tables give no points for a draw. Order: wins, rubber difference, rubbers won, then name.')} ${
-      L('Τα αρχειοθετημένα αποτελέσματα πρωταθλημάτων δεν σημειώνουν ποιοι αγώνες δόθηκαν άνευ αγώνος, οπότε μια τέτοια ήττα μετράει εδώ 1 βαθμό αντί για 0 της επίσημης βαθμολογίας. Δεν εφαρμόζονται αφαιρέσεις βαθμών ούτε η ακύρωση αποτελεσμάτων ομάδων που αποχώρησαν ή αποβλήθηκαν, που η πηγή ανακοινώνει σε υποσημειώσεις. Ένα όνομα ομάδας γραμμένο συντομογραφικά ή λάθος στην πηγή μπορεί να εμφανίζεται ως χωριστή γραμμή.',
-        'Archived league results do not mark which games were walkovers, so such a loss scores 1 point here against 0 in the official table. Point deductions, and the cancelled results of teams that withdrew or were expelled, are not applied; the source announces them in footnotes. A team name abbreviated or misspelt in the source can appear as a row of its own.')}</p><div class="panel">${
+      L('Μια ήττα άνευ αγώνος ή με μηδενισμό αναγνωρίζεται μόνο όταν η πηγή το σημειώνει δίπλα στο σκορ (α.α., μηδενισμός)· αν δεν το σημειώνει, μετράει εδώ 1 βαθμό αντί για 0. Δεν εφαρμόζονται αφαιρέσεις βαθμών ούτε η ακύρωση αποτελεσμάτων ομάδων που αποχώρησαν ή αποβλήθηκαν, που η πηγή ανακοινώνει σε υποσημειώσεις. Ένα όνομα ομάδας γραμμένο συντομογραφικά ή λάθος στην πηγή μπορεί να εμφανίζεται ως χωριστή γραμμή.',
+        'A walkover or zeroed loss is recognised only where the source marks it beside the score (α.α., μηδενισμός); an unmarked one scores 1 point here against 0 in the official table. Point deductions, and the cancelled results of teams that withdrew or were expelled, are not applied; the source announces them in footnotes. A team name abbreviated or misspelt in the source can appear as a row of its own.')}</p><div class="panel">${
       tables}</div>${notes.length?`<div class="notice standings-notice"><strong>${L('Τι μετράει ο πίνακας','What the table counts')}</strong><ul>${
       notes.map(n=>`<li>${n}</li>`).join('')}</ul></div>`:''}</section>`;
   }

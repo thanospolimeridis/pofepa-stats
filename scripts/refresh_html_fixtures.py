@@ -2,7 +2,8 @@
 """Re-read cached HTML fixture pages with the current parser.
 
 Fixtures the parser still produces unchanged keep their catalog record, with any
-match-sheet date, rubbers and links. New fixtures, and fixtures whose teams or
+match-sheet date, rubbers and links; only a walkover or zeroing note printed
+beside the score (score_text) is added, updated or dropped in place. New fixtures, and fixtures whose teams or
 score changed, are taken from the parser. A fixture that carries match-sheet
 results, or that a review or availability record cites, is never changed or
 dropped. Bye lines (a dash or a row of X's opposite a team) keep no club. Rounds
@@ -45,7 +46,7 @@ def refresh(data, cache, issues):
         if fixture['id'] in cited or any(fixture.get(k) for k in PROTECTED):
             raise ValueError(f'Refusing to change a fixture with match-sheet results: {fixture["id"]}')
 
-    refreshed, summary, rounds = {}, {'events': 0, 'added': 0, 'changed': 0}, []
+    refreshed, summary, rounds = {}, {'events': 0, 'added': 0, 'changed': 0, 'noted': 0}, []
     for event in data['events']:
         url = sources[event['sources'][0]]['url']
         if event['kind'] != 'fixtures' or not url.endswith('.html'):
@@ -61,6 +62,14 @@ def refresh(data, cache, issues):
         for fixture in parsed:
             previous = old.get(fixture['id'])
             if previous and same_result(previous, fixture):
+                # A walkover or zeroing note printed beside the score is added or
+                # updated in place: it changes no protected field, so a fixture
+                # with match-sheet results takes it too.
+                if fixture.get('score_text') != previous.get('score_text'):
+                    previous = {k: v for k, v in previous.items() if k != 'score_text'}
+                    if fixture.get('score_text'):
+                        previous['score_text'] = fixture['score_text']
+                    summary['noted'] += 1
                 rows.append(previous)
                 continue
             if previous:

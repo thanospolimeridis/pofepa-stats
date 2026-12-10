@@ -117,8 +117,10 @@
   // Unofficial standings for one league, computed from its archived team fixtures.
   // Points follow POFEPA's published tables (2010-11 A, 2016-17 Attica A, 2025-26
   // Central Macedonia A): 3 for a win, 1 for a loss, 0 for a loss by walkover.
-  // Only PDF results keep the walkover mark (score_text "α.α."); elsewhere such a
-  // loss counts 1. Equal points: points in the games between the tied teams, then
+  // A result the source prints with a walkover note ("α.α.", "α/α") or a zeroing
+  // note ("μηδενισμός", "αντικανονική συμμετοχή") keeps it in score_text, from
+  // league pages and PDFs alike; such a loss scores 0, as the published tables
+  // count a walkover (2024-25 E1 calls one a "μηδενισμός"). Equal points: points in the games between the tied teams, then
   // their rubber difference in those games, overall rubber difference, rubbers
   // won, name. A draw has no published rule, so a league with one is ordered
   // without points: wins, rubber difference, rubbers won, name.
@@ -135,7 +137,7 @@
   const teamKey = name => fold(name).replace(/[αβεζηικμνορτυχ]/g, c => LOOKALIKE[c]).replace(/[^\p{L}\p{N}]/gu, '');
   const LATER_PHASE = /play|πλει|final|τελικ|καταταξ|θεσει/;
   function leagueStandings(fixtures, {name = ''} = {}) {
-    const counts = {results:0, unreported:0, voided:0, unscoredWalkovers:0, byes:0, walkovers:0, draws:0};
+    const counts = {results:0, unreported:0, voided:0, unscoredWalkovers:0, byes:0, walkovers:0, zeroed:0, draws:0};
     if (LATER_PHASE.test(fold(name))) return {kind:'playoff', groups:[], counts, points:false, merged:0, laterPhase:null};
     const rounds = fixtureRounds(fixtures);
     const keysOf = rows => rows.flatMap(f => [0, 1].filter(i => f.clubs?.[i]).map(i => teamKey(i ? f.away : f.home) || f.clubs[i]));
@@ -200,7 +202,9 @@
       return key;
     };
     const valid = s => Array.isArray(s) && s.length === 2 && s.every(n => Number.isInteger(n) && n >= 0);
-    const walkover = f => /α\s*[./]\s*α/.test(fold(f.score_text));
+    // 'walkover' or 'zeroed' for a result printed with that note, else ''.
+    const forfeit = f => { const note = fold(f.score_text);
+      return /α\s*[./]\s*α/.test(note) ? 'walkover' : /μηδ|αντικανονικ/.test(note) ? 'zeroed' : ''; };
     for (const f of rounds.slice(0, cut).flatMap(r => r.rows)) {
       const keys = [team(f, 0), team(f, 1)];
       if (!keys[0] || !keys[1]) { counts.byes++; continue; }
@@ -214,9 +218,11 @@
         continue;
       }
       counts.results++;
-      if (walkover(f)) counts.walkovers++;
+      const kind = forfeit(f);
+      if (kind === 'walkover') counts.walkovers++;
+      else if (kind === 'zeroed') counts.zeroed++;
       if (f.score[0] === f.score[1]) counts.draws++;
-      counted.push({keys, score:f.score, walkover:walkover(f)});
+      counted.push({keys, score:f.score, walkover:Boolean(kind)});
     }
     const points = counts.draws === 0;
     const record = (rows, accept = () => true) => {

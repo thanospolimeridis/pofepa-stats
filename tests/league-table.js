@@ -28,7 +28,7 @@ const table=r=>r.groups.map(g=>g.map(t=>[t.position,t.name,t.played,t.won,t.lost
   const r=leagueStandings(rows);
   assert.equal(r.kind,'table');
   assert.equal(r.points,true);
-  assert.deepEqual(r.counts,{results:3,unreported:0,voided:0,unscoredWalkovers:0,byes:3,walkovers:1,draws:0});
+  assert.deepEqual(r.counts,{results:3,unreported:0,voided:0,unscoredWalkovers:0,byes:3,walkovers:1,zeroed:0,draws:0});
   assert.deepEqual(table(r),[[[1,'A',2,2,0,10,6,6],[2,'C',2,1,1,9,5,4],[3,'B',2,0,2,2,10,1]]]);
   assert.equal(row(r,'B').forfeits,1,'The walkover loss is recorded');
   assert.equal(row(r,'A').club,'c-A','Teams link to their club id');
@@ -42,6 +42,25 @@ const table=r=>r.groups.map(g=>g.map(t=>[t.position,t.name,t.played,t.won,t.lost
   assert.deepEqual(table(r),[[[1,'B',1,1,0,4,0,3],[2,'A',1,0,1,0,4,0]]]);
 }
 
+// League pages print walkovers as "α/α", "(α. α.)" or "{α.α.)", and zeroings in words:
+// each is a 0-point loss with the awarded score. Photo labels are not notes.
+{
+  const rows=[
+    fx('1η','A','B',[5,0],{score_text:'5-0 α/α'}),
+    fx('1η','C','D',[5,0],{score_text:'5-0 {α. α.)'}),
+    fx('2η','A','C',[0,5],{score_text:'0-5 (μηδενισμός λόγω αντικανονικής συμμετοχής αθλητή)'}),
+    fx('2η','B','D',[5,4],{score_text:'5-4 λόγω αντικανονικής αλλαγής αθλητή, (4-5)'}),
+    fx('3η','A','D',[5,3],{score_text:'5-3 [pic]'}),
+  ];
+  const r=leagueStandings(rows);
+  assert.equal(r.counts.walkovers,2);
+  assert.equal(r.counts.zeroed,2);
+  assert.equal(row(r,'B').points,3,'B: a walkover loss (0) and an awarded win (3)');
+  assert.equal(row(r,'D').points,1,'D: a walkover loss and a zeroed loss score 0; a played loss scores 1');
+  assert.equal(row(r,'A').points,6,'A: two wins and a zeroed loss');
+  assert.equal(row(r,'D').forfeits,2);
+}
+
 // Unreported fixtures, both-team zeroing and walkovers without a score are not counted.
 {
   const r=leagueStandings([
@@ -51,7 +70,7 @@ const table=r=>r.groups.map(g=>g.map(t=>[t.position,t.name,t.played,t.won,t.lost
     fx('2η','B','D',null,{schedule_note:'- α/α'}),
     fx('3η','A','D',[5,1],{status:'postponed'}),
   ]);
-  assert.deepEqual(r.counts,{results:1,unreported:2,voided:1,unscoredWalkovers:1,byes:0,walkovers:0,draws:0});
+  assert.deepEqual(r.counts,{results:1,unreported:2,voided:1,unscoredWalkovers:1,byes:0,walkovers:0,zeroed:0,draws:0});
   assert.deepEqual(r.groups[0].map(t=>[t.name,t.played]),[['A',1],['B',1],['C',0],['D',0]],'Teams without a counted result stay in the table');
   assert.deepEqual(r.groups[0].map(t=>t.position),[1,2,3,3],'Identical records share a position');
 }
