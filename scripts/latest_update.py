@@ -180,7 +180,10 @@ def page(data, rankings, update):
                          for f in reported],
             'singles': singles,
         }
-        if workbook and singles and set(workbook['match_ids']) <= {m['id'] for m in added}:
+        # The workbook came with this update when its month is new here. Some of its results may
+        # already be archived from match sheets, so the update's own new singles can be fewer.
+        if workbook and (workbook['period'] in result['update']['ranking_periods'] or
+                         (singles and set(workbook['match_ids']) <= {m['id'] for m in added})):
             workbook['in_update'] = True
     if workbook:
         del workbook['match_ids']

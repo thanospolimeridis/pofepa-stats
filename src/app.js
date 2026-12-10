@@ -858,7 +858,7 @@ window.pofepaReady = (async () => {
         events.has(u.event)?' · '+link('event/'+u.event,events.get(u.event).name):''}</span></td><td class="number"><b>${num(u.ranks[0]-u.ranks[1])}</b>${
         u.period?`<span class="meta">${L('κατάταξη','ranking')} ${E(month(u.period))}</span>`:''}</td></tr>`).join(''))}</section>`:'';
     const debuts=latestList(id+'-debuts',L('Πρώτες εμφανίσεις','First appearances'),
-      L('Αθλητές με τον πρώτο τους αγώνα στο αρχείο εδώ.','Players whose first archived match is among these.'),h.debuts,h.debuts_total,
+      L('Αθλητές με τον πρώτο τους αγώνα στο αρχείο εδώ (ανεπίσημη μέτρηση).','Players whose first archived match is among these (an unofficial count).'),h.debuts,h.debuts_total,
       d=>`<li><span class="grow">${pLink(d.player)}</span><span class="muted mono">${datefmt(d.date)}</span></li>`);
     const milestones=latestList(id+'-milestones',L('Ορόσημα','Milestones'),
       L('100ός, 250ός, 500ός ή 1000ός αγώνας στο αρχείο (ανεπίσημη μέτρηση).','100th, 250th, 500th or 1000th archived match (an unofficial count).'),h.milestones,h.milestones.length,
@@ -909,10 +909,12 @@ window.pofepaReady = (async () => {
         metric(num(u.singles?.debuts_total||0),L('πρώτες εμφανίσεις','first appearances'))}${
         metric(u.ranking_periods.length?u.ranking_periods.map(month).map(E).join(', '):'—',L('νέος μήνας κατάταξης','new ranking month'))}</div>`;
       body+=`<h2 class="latest-sub">${L('Ομαδικά αποτελέσματα','Team results')}</h2>${latestTeams(u.fixtures)}`;
-      body+=`<h2 class="latest-sub">${L('Ατομικοί αγώνες','Singles results')}</h2>`+(u.singles?latestHighlights(u.singles,'latest-update'):
+      body+=`<h2 class="latest-sub">${L('Ατομικοί αγώνες','Singles results')}</h2>`+(w?.in_update?`<p class="chart-note">${
+        L('Η ενημέρωση έφερε τη μηνιαία λίστα κατάταξης του','This update brought the monthly ranking workbook for')} ${E(month(w.period))}${
+        L(' · οι αγώνες της είναι παρακάτω.','; its results are below.')}</p>`:u.singles?latestHighlights(u.singles,'latest-update'):
         `<p class="chart-note">${L('Η ενημέρωση δεν έφερε ατομικούς αγώνες. Αυτοί έρχονται μία φορά τον μήνα, με τη μηνιαία λίστα κατάταξης της ΠΟΦΕΠΑ· η νεότερη είναι παρακάτω.','This update brought no singles results. They arrive once a month with the federation’s ranking workbook; the newest one is below.')}</p>`);
     }
-    if(w&&!w.in_update)body+=`<div class="section-title"><h2 id="latest-workbook">${L('Νεότερη μηνιαία λίστα κατάταξης','Newest monthly ranking workbook')}: ${
+    if(w)body+=`<div class="section-title"><h2 id="latest-workbook">${L('Νεότερη μηνιαία λίστα κατάταξης','Newest monthly ranking workbook')}: ${
       E(month(w.period))}</h2></div><p class="chart-note">${plural(w.matches,'ατομικός αγώνας','ατομικοί αγώνες','singles result','singles results')} ${
       L('από','from')} ${w.files.map(f=>external(sources.get(f.source)?.url,f.filename)+(f.retrieved?' ('+L('ανάκτηση','retrieved')+' '+datefmt(f.retrieved)+')':'')).join(', ')}. ${
       L('Η λίστα φέρνει τους αγώνες που δηλώθηκαν στην ΠΟΦΕΠΑ για τον μήνα της.','The workbook brings the results reported to the federation for its month.')}</p>${latestHighlights(w,'latest-workbook')}`;

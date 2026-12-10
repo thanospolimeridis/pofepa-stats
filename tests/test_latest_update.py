@@ -150,6 +150,16 @@ class PageTests(unittest.TestCase):
         self.assertEqual(result['update']['singles']['upsets_total'], 2)
         self.assertEqual(teaser(result)['matches'], 4)
 
+    def test_a_workbook_partly_archived_before_its_update(self):
+        # Results already imported from match sheets are not new when the workbook brings them again.
+        data = catalog()
+        update = {'as_of': '2026-12-07', 'fixtures': [], 'ranking_periods': ['2026-10'], 'matches': ['m-new']}
+        result = page(data, RANKINGS, update)
+        self.assertTrue(result['workbook']['in_update'])
+        self.assertEqual((result['update']['singles']['matches'], result['workbook']['matches']), (1, 4))
+        update['ranking_periods'] = []  # the same results, without the month: a separate block
+        self.assertNotIn('in_update', page(data, RANKINGS, update)['workbook'])
+
     def test_without_a_record(self):
         result = page(catalog(), RANKINGS, None)
         self.assertIsNone(result['update'])

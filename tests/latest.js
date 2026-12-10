@@ -80,7 +80,7 @@ const count=(html,pattern)=>(html.match(pattern)||[]).length;
       assert(html.includes('id="latest-update"'));
       assert.equal(count(html,/<td class="score">\d+ – \d+<\/td>/g),update.fixtures.length,'every new team result is listed');
     }
-    if(workbook&&!workbook.in_update){
+    if(workbook){
       assert(html.includes('id="latest-workbook"'));
       assert.equal(count(html,/id="latest-workbook-upsets"/g),workbook.upsets.length?1:0);
     }
@@ -95,8 +95,12 @@ const count=(html,pattern)=>(html.match(pattern)||[]).length;
     assert(staleHtml.includes(language==='el'?'Το αρχείο άλλαξε μετά από αυτή την ενημέρωση':'The archive changed after this update'),'a stale record says so');
     assert(staleHtml.includes(language==='el'?'διορθώθηκαν έκτοτε':'were corrected since'));
     assert(staleHtml.includes(language==='el'?'δεν έφερε νέα ομαδικά αποτελέσματα':'brought no new team results'));
-    assert(staleHtml.includes('id="latest-update-upsets"')&&!staleHtml.includes('id="latest-workbook"'),'the workbook is shown once, under the update');
-    assert.equal(count(staleHtml,/id="latest-update-milestones"/g),1);
+    assert(!staleHtml.includes('id="latest-update-upsets"')&&staleHtml.includes('id="latest-workbook-upsets"'),'a workbook that came with the update is shown once');
+    assert(staleHtml.includes(language==='el'?'Η ενημέρωση έφερε τη μηνιαία λίστα':'This update brought the monthly ranking workbook'));
+    // New singles from elsewhere (a workbook already archived) get their own highlights beside the workbook's.
+    const other=(await render('latest',language,{page:{...stale,workbook}})).html;
+    assert(other.includes('id="latest-update-upsets"')&&other.includes('id="latest-workbook-upsets"'));
+    for(const page of [html,staleHtml])assert(page.includes(language==='el'?'(ανεπίσημη μέτρηση)':'(an unofficial count)'),'first appearances and milestones are labelled unofficial');
 
     // No record yet: the page says so and home has no tile.
     const none=(await render('latest',language,{page:{...latest,update:null},teaser:null})).html;
