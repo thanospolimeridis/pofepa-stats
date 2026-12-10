@@ -607,7 +607,7 @@ window.pofepaReady = (async () => {
       players.get(r.opponent)?.name||r.opponent} · ${datefmt(r.date)} · ${events.get(r.match.event)?.name||''}`;
     const sameDay=c.form.some((r,i)=>c.form[i+1]?.date===r.date);
     const strip=c.form.map((r,i)=>{
-      const cls=['form-mark',r.won?'won':'lost',i?'':'latest',i&&c.form[i-1].date!==r.date?'day-start':'',
+      const cls=['form-mark',r.won?'won':'lost',r.date===c.form[0].date?'latest':'',i&&c.form[i-1].date!==r.date?'day-start':'',
         c.form[i-1]?.date===r.date||c.form[i+1]?.date===r.date?'same-day':'',c.form[i+1]?.date===r.date?'day-joined':''].filter(Boolean).join(' ');
       return `<li class="${cls}"><a href="${E(at(r.match))}" title="${E(describe(r))}" aria-label="${
         E(describe(r)+' · '+L('Εμφάνιση στο ιστορικό αγώνων','Show in match history'))}"><span aria-hidden="true">${
@@ -619,12 +619,14 @@ window.pofepaReady = (async () => {
         `Latest day (${datefmt(current.day.date)}): ${num(current.day.wins)} W, ${num(current.day.losses)} L`)}</small>`:
       `<b class="${current.result==='W'?'won':'lost'}">${span(current)}</b> ${results(current.max,current.result==='W')}`;
     const form=c.played?`<section class="panel panel-pad"><h3>${L('Φόρμα','Form')}</h3><div class="form-axis" aria-hidden="true"><span>${
-      L('Πιο πρόσφατος','Latest')} · ${datefmt(c.form[0].date)}</span><span>${datefmt(c.form.at(-1).date)}</span></div><ol class="form-strip" aria-label="${
+      L('Πιο πρόσφατος','Latest')} · ${datefmt(c.form[0].date)}</span><span>${datefmt(c.form.at(-1).date)}</span></div><ol class="form-strip" role="list" aria-label="${
       E(L(`Τελευταίοι ${c.form.length} αγώνες, πρώτα ο πιο πρόσφατος`,`Latest ${c.form.length} matches, newest first`))}">${strip}</ol>${
       row(L(`Τελευταίοι ${c.form.length} αγώνες`,`Last ${c.form.length} matches`),`<b>${num(c.formRecord.wins)}–${num(c.formRecord.losses)}</b>`)}${
-      row(L('Τρέχον σερί','Current streak'),currentValue)}${
+      row(L('Τρέχον σερί','Current streak'),currentValue,current?.result===null?'best-win':'')}${
       row(L('Μεγαλύτερο σερί νικών','Longest winning streak'),c.longestWin.max?`<b>${span(c.longestWin)}</b> ${results(c.longestWin.max,true)}`:'—')}<p class="chart-note">${
       sameDay?L('Η γραμμή κάτω από τα σημάδια ενώνει αγώνες της ίδιας ημέρας. ','The line under the marks joins matches played on the same day. '):''}${
+      c.partialDay?L(`Από τους ${num(c.partialDay.total)} αγώνες της ${datefmt(c.partialDay.date)} φαίνονται ${num(c.partialDay.shown)}, επιλεγμένοι κατά κωδικό αγώνα, όπως και το ρεκόρ των τελευταίων ${c.form.length}. `,
+        `Only ${num(c.partialDay.shown)} of the ${num(c.partialDay.total)} matches on ${datefmt(c.partialDay.date)} fit, chosen by match ID; the last-${c.form.length} record follows the same choice. `):''}${
       uncertain?L('Η σειρά των αγώνων μέσα στην ίδια ημέρα δεν καταγράφεται· όπου επηρεάζει ένα σερί, δίνεται το εύρος από τη λιγότερο ευνοϊκή έως την πιο ευνοϊκή σειρά. ',
         'The order of matches within a day is not recorded; where it affects a streak, the range runs from the least to the most favourable order. '):''}${
       L('Ανεπίσημοι υπολογισμοί από τους αγώνες του αρχείου.','Unofficial, calculated from the archived matches.')}</p></section>`:'';

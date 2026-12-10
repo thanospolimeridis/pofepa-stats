@@ -81,7 +81,7 @@ assert.equal(summarize([rows[0]],'athlete').bySeason[0].season,'—');
   const shuffle=list=>list.map((m,i)=>[(i*7919)%list.length,m]).sort((a,b)=>a[0]-b[0]).map(([,m])=>m);
 
   const none=career([],'me',seasons,[]);
-  assert.deepEqual(none,{played:0,first:null,last:null,seasons:0,form:[],formRecord:{wins:0,losses:0},current:null,
+  assert.deepEqual(none,{played:0,first:null,last:null,seasons:0,form:[],formRecord:{wins:0,losses:0},partialDay:null,current:null,
     longestWin:{min:0,max:0},milestones:[],next:{count:100,remaining:100},high:null},'No matches and no ranking rows');
   assert.equal(career(rows,'absent',events).played,0);
 
@@ -104,6 +104,12 @@ assert.equal(summarize([rows[0]],'athlete').bySeason[0].season,'—');
   const ten=career(play(Array.from({length:14},(_,i)=>['2025-10-'+String(i+1).padStart(2,'0'),i%3?'W':'L'])),'me',seasons);
   assert.equal(ten.form.length,10);assert.equal(ten.form[0].date,'2025-10-14');assert.equal(ten.form[9].date,'2025-10-05');
   assert.deepEqual(career(across,'me',seasons,[],{formSize:3}).form.map(r=>r.date),['2025-10-09','2025-10-08','2025-10-01']);
+  assert.equal(ten.partialDay,null);
+  // The 3rd and 4th newest share a day: a strip of 3 shows only part of that day.
+  const cut=play([['2025-10-01','W'],['2025-10-02','L'],['2025-10-02','W'],['2025-10-03','W'],['2025-10-04','L']]);
+  assert.deepEqual(career(cut,'me',seasons,[],{formSize:3}).partialDay,{date:'2025-10-02',shown:1,total:2});
+  assert.equal(career(cut,'me',seasons,[],{formSize:4}).partialDay,null);
+  assert.equal(career(cut,'me',seasons).partialDay,null,'Fewer than ten matches show every day whole');
 
   // Same-day ties: a day holding both a win and a loss gives a range, never one guessed order.
   const mixed=play([['2025-10-01','L'],['2025-10-02','W'],['2025-10-03','W'],['2025-10-04','W'],['2025-10-04','L'],['2025-10-05','W']]);

@@ -148,6 +148,9 @@
       }
     }
     const form=own.slice(0,formSize).map(m=>({...result(m),dayCount:dayOf.get(m.date).wins+dayOf.get(m.date).losses}));
+    // The oldest day shown may not fit whole; which of its matches appear then follows match IDs.
+    const edge=form.at(-1),edgeShown=edge?form.filter(r=>r.date===edge.date).length:0;
+    const partialDay=edge&&edgeShown<edge.dayCount?{date:edge.date,shown:edgeShown,total:edge.dayCount}:null;
     const chronological=[...own].reverse();
     const milestones=MILESTONES.filter(n=>n<=own.length).map(n=>{
       const match=chronological[n-1],day=dayOf.get(match.date);
@@ -161,6 +164,7 @@
       seasons:seasons.size,
       form,
       formRecord:{wins:form.filter(r=>r.won).length,losses:form.filter(r=>!r.won).length},
+      partialDay,
       current,
       longestWin:longestWinRange(days),
       milestones,
