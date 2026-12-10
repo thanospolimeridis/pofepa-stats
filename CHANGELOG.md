@@ -5,6 +5,10 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.8.0 — 2026-12-10
+
+- Follow athletes and teams, and see what is new since the last visit
+
 ## 0.7.1 — 2026-12-10
 
 - Keep the walkover and zeroing notes league pages print beside a score
