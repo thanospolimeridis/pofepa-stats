@@ -57,6 +57,33 @@ ROUTE_ARCHIVES = {
     'latest': 'data/latest.json.gz',
 }
 MATCH_LIST = 'data/match-list.json.gz'
+# Team pages only; a fixed path, so the bootstrap stays as it is.
+TEAM_PLAYERS = 'data/team-players.json.gz'
+
+
+def club_singles(matches, fixtures, events):
+    """Per club, each athlete's singles results the source lists with it: [athlete, played, wins, seasons].
+
+    The same summary as core.js clubSingles, which the offline edition computes
+    itself: a result a match-sheet line-up links to is left out, because the
+    team page counts it from the fixture's side.
+    """
+    season = {event['id']: event['season'] for event in events}
+    linked = {rubber['match'] for fixture in fixtures for rubber in fixture.get('rubbers') or [] if rubber.get('match')}
+    totals = defaultdict(dict)
+    for match in matches:
+        if match['id'] in linked:
+            continue
+        for side, club in enumerate(match.get('clubs') or []):
+            if not club:
+                continue
+            pid = (match['p1'], match['p2'])[side]
+            entry = totals[club].setdefault(pid, [0, 0, set()])
+            entry[0] += 1
+            entry[1] += int(match['score'][side] > match['score'][1 - side])
+            entry[2].add(season[match['event']])
+    return {club: [[pid, played, wins, sorted(seasons)] for pid, (played, wins, seasons) in sorted(players.items())]
+            for club, players in sorted(totals.items())}
 
 
 def match_list(matches):
@@ -177,6 +204,7 @@ def build():
     save(data, dist / 'data/catalog.json.gz')
     save(data['matches'], dist / 'data/matches.json.gz')
     save(match_list(data['matches']), dist / MATCH_LIST)
+    save(club_singles(data['matches'], data['fixtures'], data['events']), dist / TEAM_PLAYERS)
     history, matches = defaultdict(list), defaultdict(list)
     event_matches = defaultdict(list)
     for match in data['matches']:

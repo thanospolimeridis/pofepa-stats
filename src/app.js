@@ -854,13 +854,92 @@ window.pofepaReady = (async () => {
     return breadcrumb(L('Διοργανώσεις','Competitions'),'events')+pageHead(eventTitle(e),e.season+(e.competition_region&&e.competition_region!=='unspecified'?' · '+competitionRegionName(e.competition_region):''),sourceLink(e.sources[0]))+(e.competition_type==='cup'?cupDraw(e,rows):(e.kind==='fixtures'?`<div class="notice">${
       L('Οι ημερομηνίες ορισμού δεν είναι επιβεβαιωμένες ημερομηνίες αγώνα. Δεν συμπεραίνουμε ατομικά αποτελέσματα από το ομαδικό σκορ.','Listed deadlines are not confirmed match dates. Singles results are not inferred from team scores.')}</div>`+leagueTable(e,rows):'')+(e.kind==='fixtures'?fixturesByRound(rows):paged(rows,matchTable)));
   }
+  // Team page history (Pofepa.team*): fixtures not yet reported in the newest
+  // season, the record season by season, and the athletes who played for the
+  // club. The hosted site reads the singles summary from TEAM_PLAYERS, which
+  // only the team route downloads; the offline edition computes the same.
+  const TEAM_PLAYERS='data/team-players.json.gz',TEAM_TOP_MIN=10;
+  const teamJumps={duepage:'team-due-title',athletepage:'team-athletes-title',page:'team-fixtures-title'};
+  const seasonOf=id=>events.get(id)?.season;
+  let offlineClubSingles=null;
+  const clubSinglesFor=id=>(db.lazy?db.club_singles:(offlineClubSingles||=Pofepa.clubSingles(db.matches,db.fixtures,seasonOf)))?.[id]||[];
+  const shortSeason=s=>/^\d{4}-\d{4}$/.test(s||'')?s.slice(0,5)+s.slice(7):E(s);
+  const sourceText=v=>/^[\s\-–—]*$/.test(String(v||''))?'—':E(v);
+  const eventLink=id=>events.has(id)?link('event/'+id,eventTitle(events.get(id))):'—';
+  function teamDue(id){
+    const due=Pofepa.teamUnreported(db.fixtures,id,seasonOf);
+    if(!due.fixtures)return '';
+    const rounds=due.competitions.flatMap(c=>c.rounds.map(r=>({event:c.event,...r})));
+    return `<section class="team-due" aria-labelledby="team-due-title"><div class="section-title"><h2 id="team-due-title" tabindex="-1">${
+      L('Δεν έχει δηλωθεί αποτέλεσμα','Not yet reported')} · ${E(due.season)}</h2></div><p class="chart-note">${
+      plural(due.fixtures,'συνάντηση','συναντήσεις','fixture','fixtures')} ${
+      L('της σεζόν '+E(due.season)+' χωρίς δηλωμένο αποτέλεσμα, όπως τις δίνει η πηγή, ανά αγωνιστική. Οι προθεσμίες και οι σημειώσεις είναι της πηγής· οι προθεσμίες δεν είναι επιβεβαιωμένες ημερομηνίες αγώνα. Τα ρεπό δεν περιλαμβάνονται.',
+        'of the '+E(due.season)+' season with no result reported yet, as the source lists them, by round. Deadlines and notes are the source’s; deadlines are not confirmed match dates. Byes are left out.')}</p>`+
+      paged(rounds,items=>{
+        const side=(f,i)=>f.clubs[i]===id?`<strong>${E(clubs.get(id).name)}</strong>`:cLink(f.clubs[i]),blocks=[];
+        for(const g of items){if(blocks.at(-1)?.event!==g.event)blocks.push({event:g.event,rounds:[]});blocks.at(-1).rounds.push(g);}
+        return blocks.map(b=>`<section class="team-due-competition"><h3>${eventLink(b.event)}</h3>${
+          table([L('Αγωνιστική','Round'),L('Γηπεδούχος – φιλοξενούμενος','Home – away'),L('Προθεσμία · σημείωση (πηγή)','Deadline · note (source)')],
+            b.rounds.map(g=>g.rows.map((f,i)=>`<tr${i?'':' class="round-start"'}>${i?'':`<th scope="rowgroup" rowspan="${g.rows.length}">${
+              E(g.label||L('Δεν αναφέρεται αγωνιστική','Round not specified'))}</th>`}<td class="team-due-pair"><span>${side(f,0)}</span><span>– ${side(f,1)}</span></td><td>${
+              sourceText(f.deadline)}${sourceText(f.schedule_note)==='—'?'':`<span class="meta">${sourceText(f.schedule_note)}</span>`}</td></tr>`).join('')).join(''))}</section>`).join('');
+      },'duepage',8,L('αγωνιστικές','rounds'))+'</section>';
+  }
+  function teamSeasonTable(id){
+    const seasons=Pofepa.teamSeasons(db.fixtures,id,eid=>events.get(eid));
+    if(!seasons.length)return '';
+    const draws=seasons.some(s=>s.competitions.some(c=>c.drawn));
+    const standing=c=>{const s=c.standing;if(!s)return '—';
+      return `<a href="${E(href('event/'+c.event))}">${num(s.position)} / ${num(s.teams)}</a>${
+        s.groups>1||s.laterPhase?`<span class="meta">${E([s.groups>1?L('στον όμιλο','in its group'):'',s.laterPhase?L('πρώτη φάση','first phase'):''].filter(Boolean).join(' · '))}</span>`:''}`;};
+    const rows=seasons.map(s=>s.competitions.map((c,i)=>`<tr${i?'':' class="season-start"'}>${
+      i?'':`<th scope="rowgroup" rowspan="${s.competitions.length}">${shortSeason(s.season)}</th>`}<td class="team-competition">${eventLink(c.event)}${
+      c.unreported?`<span class="meta">${plural(c.unreported,'συνάντηση χωρίς αποτέλεσμα','συναντήσεις χωρίς αποτέλεσμα','fixture without a result','fixtures without a result')}</span>`:''}</td><td class="number">${
+      num(c.played)}</td><td class="number">${num(c.won)}</td>${draws?`<td class="number">${num(c.drawn)}</td>`:''}<td class="number">${
+      num(c.lost)}</td><td class="number">${standing(c)}</td></tr>`).join('')).join('');
+    const competitions=seasons.reduce((n,s)=>n+s.competitions.length,0);
+    return `<section class="team-seasons" aria-labelledby="team-seasons-title"><div class="section-title"><h2 id="team-seasons-title" tabindex="-1">${
+      L('Ανά σεζόν','Season by season')}</h2></div><p class="chart-note">${
+      plural(seasons.length,'σεζόν','σεζόν','season','seasons')} · ${plural(competitions,'διοργάνωση','διοργανώσεις','competition','competitions')}. ${
+      L('Ανεπίσημη καταμέτρηση από το αρχείο. Αγώνες, νίκες και ήττες μετρούν τις συναντήσεις της ομάδας με δηλωμένο αποτέλεσμα σε κάθε διοργάνωση, μαζί με τα άνευ αγώνος και τους μηδενισμούς με το σκορ που δημοσιεύθηκε. Η θέση είναι ανεπίσημη: προκύπτει από τη βαθμολογία που υπολογίζει ο ιστότοπος για την πρώτη φάση κάθε πρωταθλήματος και μπορεί να διαφέρει από την επίσημη.',
+        'An unofficial count from the archive. Played, won and lost count the team’s fixtures with a reported result in each competition, walkovers and zeroed results with the score as published. The position is unofficial: it comes from the standings this site computes for each league’s first phase and may differ from the official table.')}</p><div class="panel team-season-table">${
+      table([L('Σεζόν','Season'),L('Διοργάνωση','Competition'),`<abbr title="${E(L('Αγώνες','Played'))}">${L('Αγ.','P')}</abbr>`,`<abbr title="${E(L('Νίκες','Won'))}">${L('Ν','W')}</abbr>`,
+        ...(draws?[`<abbr title="${E(L('Ισοπαλίες','Drawn'))}">${L('Ι','D')}</abbr>`]:[]),`<abbr title="${E(L('Ήττες','Lost'))}">${L('Η','L')}</abbr>`,L('Θέση (ανεπίσημη)','Position (unofficial)')],rows)}</div></section>`;
+  }
+  function teamAthletes(id){
+    const {players:list,sheets}=Pofepa.teamPlayers(db.fixtures,id,seasonOf,clubSinglesFor(id));
+    const allSheets=db.fixtures.filter(f=>f.rubbers?.length).length;
+    const seasonsCell=p=>p.seasons.length?`<span class="team-season">${shortSeason(p.seasons[0])}</span>${p.seasons.length>1?' – <span class="team-season">'+shortSeason(p.seasons.at(-1))+'</span>':''}<span class="meta">${
+      plural(p.seasons.length,'σεζόν','σεζόν','season','seasons')}</span>`:'—';
+    const athlete=p=>`${pLink(p.id)}${p.lineup?`<span class="meta">${num(p.lineup)} ${L('από φύλλα αγώνα','from match sheets')}</span>`:''}`;
+    const top=Pofepa.teamTopPerformers(list,{min:TEAM_TOP_MIN});
+    const intro=`<p class="chart-note">${
+      L('Δύο πηγές: οι ατομικοί αγώνες στους οποίους η πηγή γράφει τον αθλητή με αυτή την ομάδα (μηνιαία φύλλα αποτελεσμάτων, που περιλαμβάνουν και ατομικά τουρνουά), και οι συνθέσεις στα φύλλα αγώνα της ομάδας. Φύλλα αγώνα με σύνθεση υπάρχουν μόνο για περίπου ',
+        'Two sources: the singles results in which the source lists the athlete with this team (monthly results workbooks, which also cover individual tournaments), and the line-ups on this team’s match sheets. Line-ups exist only for about ')+num(Math.round(allSheets/100)*100)+
+      L(' πρόσφατες ομαδικές συναντήσεις· η ομάδα έχει ',' recent fixtures; this team has ')+num(sheets)+L('. Ένας αγώνας μετράει μία φορά. Ανεπίσημη καταμέτρηση από το αρχείο.','. Each result counts once. An unofficial count from the archive.')}</p>`;
+    const topSection=`<section class="team-top" aria-labelledby="team-top-title"><div class="section-title"><h2 id="team-top-title" tabindex="-1">${
+      L('Περισσότερες νίκες','Top performers')}</h2></div><p class="chart-note">${
+      L('Οι αθλητές με τις περισσότερες νίκες για την ομάδα, ανάμεσα σε όσους έχουν τουλάχιστον '+TEAM_TOP_MIN+' αγώνες γι’ αυτήν, από τις ίδιες πηγές με τη λίστα όλων των αθλητών παρακάτω (μαζί με ατομικά τουρνουά όπου η πηγή γράφει τον αθλητή με την ομάδα). Ανεπίσημη καταμέτρηση από το αρχείο.',
+        'The athletes with the most wins for the team, among those with at least '+TEAM_TOP_MIN+' results for it, from the same sources as the list of everyone below (including individual tournaments where the source lists the athlete with the team). An unofficial count from the archive.')}</p><div class="panel">${
+      top.length?table(['#',L('Αθλητής','Athlete'),L('Νίκες','Wins'),L('Αγώνες','Matches'),L('Ποσοστό νικών','Win rate')],top.map((p,i)=>`<tr><td class="number rank-num">${
+        num(i+1)}</td><td class="player-cell">${pLink(p.id)}</td><td class="number"><strong>${num(p.wins)}</strong></td><td class="number">${
+        num(p.played)}</td><td class="number">${percent(p.wins/p.played)}</td></tr>`).join('')):empty(L('Κανένας αθλητής δεν έχει '+TEAM_TOP_MIN+' αγώνες για την ομάδα.','No athlete has '+TEAM_TOP_MIN+' results for the team.'))}</div></section>`;
+    return (list.length?topSection:'')+`<section class="team-athletes" aria-labelledby="team-athletes-title"><div class="section-title"><h2 id="team-athletes-title" tabindex="-1">${
+      L('Όλοι οι αθλητές της ομάδας','Everyone who has played for the team')}</h2></div>${intro}`+
+      paged(list,items=>table([L('Αθλητής','Athlete'),L('Αγώνες','Matches'),L('Νίκες','Wins'),L('Σεζόν','Seasons')],items.map(p=>`<tr><td class="player-cell">${
+        athlete(p)}</td><td class="number">${num(p.played)}</td><td class="number">${num(p.wins)}</td><td>${seasonsCell(p)}</td></tr>`).join('')),
+        'athletepage',25,L('αθλητές','athletes'))+'</section>';
+  }
   function teamDetail(id){
     const c=clubs.get(id);
     if(!c)return notFound();
     const roster=latestGeneral.rows.filter(r=>r[3]===id),fixtures=db.fixtures.filter(f=>f.clubs.includes(id));
     return breadcrumb(L('Διοργανώσεις','Competitions'),'events')+pageHead(c.name,L('Η σύνθεση βασίζεται στην τελευταία πανελλαδική κατάταξη.','Roster follows the latest national ranking.'),followButton('clubs',id))+`<div class="section-title"><h2>${
       L('Αθλητές','Players')} · ${month(latestPeriod)}</h2></div><div class="panel">${
-      roster.length?rankingTable(roster,latestGeneral):empty()}</div><div class="section-title"><h2>${
+      roster.length?rankingTable(roster,latestGeneral):empty()}</div>`+teamDue(id)+`<p class="notice team-spelling">${
+      L('Κάθε σελίδα ομάδας αφορά μία γραφή του ονόματος όπως το τυπώνουν οι πηγές. Μια ομάδα που άλλαξε όνομα, ή που γράφεται αλλιώς, έχει δική της σελίδα, και οι σεζόν της με το άλλο όνομα δεν εμφανίζονται εδώ.',
+        'Each team page covers one spelling of the team name as the sources print it. A team that was renamed, or is printed differently, has its own page, and its seasons under the other name are not shown here.')}</p>`+
+      teamSeasonTable(id)+teamAthletes(id)+`<div class="section-title"><h2 id="team-fixtures-title" tabindex="-1">${
       L('Ομαδικές συναντήσεις','Team fixtures')}</h2></div>`+paged(fixtures,fixtureTable);
   }
   const playerOption=p=>p.name+' · '+(p.registration?'ΔΑΙ '+p.registration:p.id);
@@ -1203,6 +1282,7 @@ window.pofepaReady = (async () => {
     if(r.name==='team'||(r.name==='matches'&&r.params.get('view')==='teams')||(r.name==='event'&&events.get(r.id)?.kind==='fixtures')){
       if(!db.fixtures&&db.archives?.fixtures)db.fixtures=await fetchData(db.archives.fixtures);
     }
+    if(r.name==='team'&&!db.club_singles)db.club_singles=await fetchData(TEAM_PLAYERS);
     if(r.name==='event'&&events.get(r.id)?.draw_archive){
       db.cup_draws||={};
       if(!db.cup_draws[r.id])db.cup_draws[r.id]=await fetchData(events.get(r.id).draw_archive);
@@ -1358,6 +1438,7 @@ window.pofepaReady = (async () => {
         if(athlete)jumpToSection(key==='epage'?'athlete-events':'athlete-matches');
         else if(rounds)jumpToSection('fixture-round-0');
         else if(current.name==='about'&&aboutJumps[key])jumpToSection(aboutJumps[key]);
+        else if(current.name==='team'&&teamJumps[key])jumpToSection(teamJumps[key]);
       });
     }
     if(button.dataset.follow){toggleFollow(button);return;}

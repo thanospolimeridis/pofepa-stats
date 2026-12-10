@@ -2529,3 +2529,142 @@ td.latest-team a{
 .follow-card>.match-table,.follow-card>.table-wrap{
   margin-bottom:8px
 }
+
+/* Team page history: fixtures not yet reported, season by season, athletes. */
+.team-due{
+  margin-bottom:8px
+}
+.team-due .panel{
+  margin-bottom:24px
+}
+.team-due-competition+.team-due-competition{
+  border-top:2px solid var(--line)
+}
+.team-due-competition h3{
+  margin:0;
+  padding:14px 20px;
+  font-size:16px;
+  background:var(--light);
+  border-bottom:1px solid var(--line)
+}
+.team-due-competition th[scope=rowgroup]{
+  background:var(--paper);
+  color:var(--ink);
+  font-size:14px;
+  font-weight:650;
+  white-space:normal;
+  min-width:150px;
+  max-width:240px;
+  vertical-align:top
+}
+.team-due-pair span{
+  display:block
+}
+.team-due-pair span+span{
+  margin-top:3px
+}
+.team-due-pair a,.team-due-pair strong{
+  color:var(--ink)
+}
+.team-due-pair a:hover{
+  color:var(--teal)
+}
+.team-due-competition tr.round-start>*{
+  border-top:1px solid var(--line)
+}
+.team-due-competition tbody tr:first-child>*{
+  border-top:0
+}
+.team-season{
+  white-space:nowrap
+}
+.team-spelling{
+  margin-top:8px
+}
+.team-season-table th[scope=rowgroup]{
+  background:var(--paper);
+  color:var(--ink);
+  font-size:14px;
+  font-weight:750;
+  vertical-align:top;
+  border-right:1px solid var(--row-line)
+}
+.team-season-table tr.season-start>*{
+  border-top:2px solid var(--line)
+}
+.team-season-table tbody tr:first-child>*{
+  border-top:0
+}
+.team-season-table tr:last-child td,.team-season-table tr:last-child th{
+  border-bottom:0
+}
+.team-season-table abbr{
+  text-decoration:none;
+  cursor:help
+}
+.team-season-table td.team-competition{
+  min-width:200px
+}
+/* Number headers line up with their right-aligned numbers. */
+.team-season-table thead th:nth-child(n+3),.team-top thead th:nth-child(n+3),.team-athletes thead th:nth-child(2),.team-athletes thead th:nth-child(3){
+  text-align:right
+}
+.team-athletes .chart-note,.team-seasons .chart-note,.team-top .chart-note,.team-due .chart-note{
+  max-width:860px
+}
+@media(max-width:720px){
+  .team-due-competition h3{
+    padding:12px 14px;
+    font-size:15px
+  }
+  .team-top table,.team-athletes table{
+    font-size:13px
+  }
+  .team-top th,.team-top td,.team-athletes th,.team-athletes td{
+    padding:9px 6px;
+    white-space:normal
+  }
+  .team-top th:first-child,.team-top td:first-child,.team-athletes th:first-child,.team-athletes td:first-child{
+    padding-left:10px
+  }
+  .team-top .player-cell,.team-athletes .player-cell{
+    min-width:0
+  }
+  .team-due-competition table{
+    font-size:13px
+  }
+  .team-due-competition th,.team-due-competition td{
+    padding:9px 6px;
+    white-space:normal
+  }
+  .team-due-competition th:first-child,.team-due-competition td:first-child{
+    padding-left:10px
+  }
+  .team-due-competition th[scope=rowgroup]{
+    min-width:0;
+    width:34%;
+    font-size:13px
+  }
+  .team-season-table table{
+    font-size:13px
+  }
+  .team-season-table th,.team-season-table td{
+    padding:9px 5px;
+    white-space:normal
+  }
+  .team-season-table th:first-child,.team-season-table td:first-child{
+    padding-left:10px
+  }
+  .team-season-table th[scope=rowgroup]{
+    font-size:13px;
+    width:1%;
+    white-space:nowrap
+  }
+  .team-season-table td.team-competition{
+    min-width:0;
+    overflow-wrap:anywhere
+  }
+  .team-season-table td .meta{
+    font-size:12px
+  }
+}

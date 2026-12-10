@@ -338,8 +338,122 @@
     for (const k of seen) left.set(k, (left.get(k) || 0) + 1);
     return rows.filter(r => { const k = keyOf(r), n = left.get(k) || 0; if (n) { left.set(k, n - 1); return false; } return true; });
   }
+  /* Team page (#team/<club id>): fixtures not yet reported, season-by-season
+   * record and the athletes who played. A club id is one spelling of a team
+   * name, so a renamed team is a different club. A side with no club id is a
+   * bye, as in leagueStandings. Nothing here is an official figure.
+   */
+  const teamBye = f => !f.clubs?.[0] || !f.clubs?.[1];
+  const validTeamScore = s => Array.isArray(s) && s.length === 2 && s.every(n => Number.isInteger(n) && n >= 0);
+  // No score, but the note settles it: both teams zeroed, or a walkover recorded without a score.
+  const settledWithoutScore = f => { const note = fold(f.schedule_note); return /μηδενισμ/.test(note) || /α\s*[./]\s*α/.test(note); };
+  // The newest season that has any fixtures in the archive: older seasons are
+  // finished, so their rows without a score are byes or results never reported.
+  function newestFixtureSeason(fixtures, seasonOf) {
+    let newest = '';
+    for (const f of fixtures) { const season = seasonOf(f.event) || ''; if (season > newest) newest = season; }
+    return newest;
+  }
+  // The club's fixtures of that season with no result yet, by competition (in
+  // source order) and then by round. Byes and settled rows are left out.
+  function teamUnreported(fixtures, club, seasonOf) {
+    const season = newestFixtureSeason(fixtures, seasonOf), competitions = new Map();
+    for (const f of fixtures) {
+      if (f.status === 'reported' || !f.clubs?.includes(club) || teamBye(f) || settledWithoutScore(f) || seasonOf(f.event) !== season) continue;
+      if (!competitions.has(f.event)) competitions.set(f.event, []);
+      competitions.get(f.event).push(f);
+    }
+    const list = [...competitions].map(([event, rows]) => ({event, rounds:fixtureRounds(rows), fixtures:rows.length}));
+    return {season, competitions:list, fixtures:list.reduce((n, c) => n + c.fixtures, 0)};
+  }
+  // Played, won, drawn and lost in each competition from the club's reported
+  // fixtures (walkovers and zeroed results with the score as published); for a
+  // league, also the club's unofficial position in leagueStandings.
+  function teamSeasons(fixtures, club, eventOf) {
+    const mine = new Set(fixtures.filter(f => f.clubs?.includes(club) && !teamBye(f)).map(f => f.event));
+    const byEvent = new Map([...mine].map(id => [id, []]));
+    for (const f of fixtures) if (byEvent.has(f.event)) byEvent.get(f.event).push(f);
+    const seasons = new Map();
+    for (const [id, rows] of byEvent) {
+      const event = eventOf(id) || {}, record = {event:id, played:0, won:0, drawn:0, lost:0, unreported:0, standing:null};
+      for (const f of rows) {
+        const side = f.clubs.indexOf(club);
+        if (side < 0 || teamBye(f) || f.clubs[0] === f.clubs[1]) continue;
+        if (f.status !== 'reported' || !validTeamScore(f.score)) { if (!settledWithoutScore(f)) record.unreported++; continue; }
+        const a = f.score[side], b = f.score[1 - side];
+        record.played++;
+        if (a > b) record.won++; else if (a < b) record.lost++; else record.drawn++;
+      }
+      if (event.competition_type === 'league') {
+        const s = leagueStandings(rows, {name:event.name});
+        // The club's team in the table: the same key leagueStandings gives its printed name.
+        const keys = new Set(rows.flatMap(f => [0, 1].filter(i => f.clubs[i] === club).map(i => teamKey(i ? f.away : f.home) || club)));
+        const group = s.kind === 'table' ? s.groups.find(g => g.some(t => keys.has(t.key))) : null, row = group?.find(t => keys.has(t.key));
+        if (row && row.played) record.standing = {position:row.position, teams:group.length, groups:s.groups.length, played:row.played, laterPhase:Boolean(s.laterPhase)};
+      }
+      const season = event.season || '';
+      if (!seasons.has(season)) seasons.set(season, []);
+      seasons.get(season).push({...record, name:event.name || id});
+    }
+    return [...seasons].sort((a, b) => b[0].localeCompare(a[0])).map(([season, competitions]) => ({
+      season, competitions:competitions.sort((a, b) => a.name.localeCompare(b.name, 'el') || a.event.localeCompare(b.event)).map(({name, ...c}) => c)
+    }));
+  }
+  // Singles results the source lists with each club (match.clubs), per athlete:
+  // [athlete, played, wins, seasons]. A result a match-sheet line-up links to
+  // (rubber.match) belongs to that fixture's side instead, so it is left out
+  // here and counted from the fixture (teamPlayers). scripts/build.py writes the
+  // same summary to data/team-players.json.gz for the hosted site.
+  function clubSingles(matches, fixtures, seasonOf) {
+    const linked = new Set();
+    for (const f of fixtures) for (const r of f.rubbers || []) if (r.match) linked.add(r.match);
+    const totals = new Map();
+    for (const m of matches) {
+      if (linked.has(m.id)) continue;
+      (m.clubs || []).forEach((club, i) => {
+        if (!club) return;
+        const id = i ? m.p2 : m.p1;
+        if (!totals.has(club)) totals.set(club, new Map());
+        const players = totals.get(club), t = players.get(id) || [0, 0, new Set()];
+        t[0]++; if (m.score[i] > m.score[1 - i]) t[1]++; t[2].add(seasonOf(m.event));
+        players.set(id, t);
+      });
+    }
+    const byId = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+    return Object.fromEntries([...totals.keys()].sort(byId).map(club => [club,
+      [...totals.get(club)].sort((a, b) => byId(a[0], b[0])).map(([id, [played, wins, seasons]]) => [id, played, wins, [...seasons].sort(byId)])]));
+  }
+  // Everyone who played for the club: singles rubbers on its side of a match
+  // sheet (lineup) plus the singles results listed with it (listed, from
+  // clubSingles). Walkover and doubles rubbers name no athlete id.
+  function teamPlayers(fixtures, club, seasonOf, singles = []) {
+    const players = new Map(), add = (id, played, wins, seasons, source) => {
+      const p = players.get(id) || {id, played:0, wins:0, lineup:0, listed:0, seasons:new Set()};
+      p.played += played; p.wins += wins; p[source] += played; seasons.forEach(s => p.seasons.add(s));
+      players.set(id, p);
+    };
+    let sheets = 0;
+    for (const f of fixtures) {
+      const side = f.clubs?.indexOf(club) ?? -1;
+      if (side < 0 || !f.rubbers?.length || f.clubs[0] === f.clubs[1]) continue;
+      sheets++;
+      for (const r of f.rubbers) {
+        const id = r.players?.[side];
+        if (r.kind !== 'singles' || r.status === 'walkover' || !id || !validTeamScore(r.score)) continue;
+        add(id, 1, r.score[side] > r.score[1 - side] ? 1 : 0, [seasonOf(f.event)], 'lineup');
+      }
+    }
+    for (const [id, played, wins, seasons] of singles) add(id, played, wins, seasons, 'listed');
+    const list = [...players.values()].map(p => ({...p, seasons:[...p.seasons].filter(Boolean).sort()}))
+      .sort((a, b) => b.played - a.played || b.wins - a.wins || (a.id < b.id ? -1 : 1));
+    return {players:list, sheets};
+  }
+  // Most wins for the club among athletes with at least `min` results for it.
+  const teamTopPerformers = (players, {min = 10, limit = 10} = {}) => players.filter(p => p.played >= min)
+    .sort((a, b) => b.wins - a.wins || b.wins / b.played - a.wins / a.played || (a.id < b.id ? -1 : 1)).slice(0, limit);
   const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const api={fold,romanize,search,pairSearch,playerSuggestions,expandMatchList,stats,h2h,fixtureRounds,cupBracket,leagueStandings,escape,FOLLOW_LIMIT,followMatchKey,followFixtureKey,readFollows,writeFollows,unseenRows};
+  Object.assign(api,{newestFixtureSeason,teamUnreported,teamSeasons,clubSingles,teamPlayers,teamTopPerformers});
   if(typeof module!=='undefined' && module.exports) module.exports=api;
   else root.Pofepa=api;
 })(globalThis);

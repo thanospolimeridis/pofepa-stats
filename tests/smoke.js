@@ -39,6 +39,8 @@ routes.push('event/e-517d2fa8e574a147','event/e-517d2fa8e574a147?page=1','event/
 // League standings: a later play-off phase, unaligned rounds, byes with merged spellings, two regional groups, a current season.
 const leagues={kmaka:'e-121617516af9d9e1',unaligned:'e-95cea143e91b63b7',e1:'e-e7e45c368cca3702',dmak:'e-c24cb11252728208',current:'e-0a4444a448b58221'};
 routes.push(...Object.values(leagues).map(id=>'event/'+id));
+// Team history: many seasons (ΑΚΤΩΡ), a long name, and later pages of its lists.
+routes.push('team/c-8d4cde7c4115d0b8','team/c-7dbf3445eafeae98','team/c-8d4cde7c4115d0b8?athletepage=3&duepage=1');
 const otherSeasonEvent=db.events.find(e=>e.kind==='singles'&&e.season==='2024-2025');
 routes.push('home?list=BET%2050-59','home?list=%CE%93%CE%A5%CE%9D%CE%91%CE%99%CE%9A%CE%A9%CE%9D','home?list=nonsense');
 routes.push('matches?season=2025-2026','matches?q=papadopoulos&season=2025-2026','matches?season=2025-2026&event='+otherSeasonEvent.id,'matches?view=teams&season=2025-2026','nonexistent','event/missing');
@@ -64,6 +66,7 @@ for(const language of ['el','en']) for(const route of routes){
   assert.equal(requests.includes('data/fixtures.json.gz'),fixtureRoute,route+' fixture download scope');
   assert.equal(requests.includes('data/about.json.gz'),route==='about',route+' source-report download scope');
   assert.equal(requests.includes('data/latest.json.gz'),route==='latest',route+' What’s new download scope');
+  assert.equal(requests.includes('data/team-players.json.gz'),route.startsWith('team/'),route+' team history download scope');
   const cup=db.events.find(e=>e.id===eventId&&e.competition_type==='cup');
   const drawRequests=requests.filter(p=>p.startsWith('data/cup-draws/'));
   assert.deepEqual(drawRequests,cup?.draw_archive?[cup.draw_archive]:[],route+' only downloads its own draw');
