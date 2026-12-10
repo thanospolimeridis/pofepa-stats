@@ -1173,6 +1173,73 @@ main:focus,main h1:focus{
 .fixture-round+.fixture-round{
   border-top:2px solid var(--line)
 }
+/* Computed (unofficial) league standings above the rounds. */
+.league-standings{
+  margin-bottom:32px
+}
+.league-standings .chart-note{
+  max-width:860px
+}
+.standings-group h3{
+  padding:16px 20px;
+  margin:0;
+  font-size:17px;
+  background:var(--light);
+  border-bottom:1px solid var(--line)
+}
+.standings-group+.standings-group{
+  border-top:2px solid var(--line)
+}
+.standings-table th,.standings-table td{
+  padding:11px 12px
+}
+.standings-table .number{
+  width:64px
+}
+.standings-table abbr{
+  text-decoration:none;
+  cursor:help
+}
+.standings-table .team-name{
+  min-width:190px;
+  text-align:left
+}
+.standings-table td.team-name a{
+  color:var(--ink)
+}
+.standings-table td.team-name a:hover{
+  color:var(--teal)
+}
+.standings-notice ul{
+  margin:6px 0 0;
+  padding-left:18px
+}
+.standings-notice li+li{
+  margin-top:5px
+}
+@media(max-width:720px){
+  .standings-table{
+    font-size:13px
+  }
+  .standings-table th,.standings-table td{
+    padding:9px 6px
+  }
+  .standings-table .number{
+    width:auto
+  }
+  .standings-table .team-name{
+    min-width:132px
+  }
+  .standings-table th:first-child,.standings-table td:first-child{
+    padding-left:12px
+  }
+}
+/* Phones keep the difference and points in view; rubbers for/against fold away. */
+@media(max-width:520px){
+  .standings-table .rubbers{
+    display:none
+  }
+}
 
 .competition-kind h3,.cup-stage{
   padding:16px 20px;

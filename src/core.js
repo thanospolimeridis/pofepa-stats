@@ -114,8 +114,171 @@
     const finals=rounds.filter(r=>isFinal(r.label)).flatMap(r=>r.matches);
     return {rounds,groups,placement,champion:finals.length===1?finals[0].winner:null};
   }
+  // Unofficial standings for one league, computed from its archived team fixtures.
+  // Points follow POFEPA's published tables (2010-11 A, 2016-17 Attica A, 2025-26
+  // Central Macedonia A): 3 for a win, 1 for a loss, 0 for a loss by walkover.
+  // Only PDF results keep the walkover mark (score_text "α.α."); elsewhere such a
+  // loss counts 1. Equal points: points in the games between the tied teams, then
+  // their rubber difference in those games, overall rubber difference, rubbers
+  // won, name. A draw has no published rule, so a league with one is ordered
+  // without points: wins, rubber difference, rubbers won, name.
+  // A team is its club id; spellings that differ only in footnote marks, spacing,
+  // punctuation, accents or look-alike Latin/Greek capitals are one team. A side
+  // with no club id is a bye. Rounds split into segments at each restart of the
+  // round numbering and at each play-off / placement heading. A restarted segment
+  // is kept when its teams are all new (a parallel regional group) or are exactly
+  // those of a kept segment over as many rounds, or in one pool with no pairing
+  // repeated (a second leg); the first other
+  // segment starts a later phase, which is left out. Teams that never meet
+  // (directly or through others) get separate tables.
+  const LOOKALIKE = {α:'a',β:'b',ε:'e',ζ:'z',η:'h',ι:'i',κ:'k',μ:'m',ν:'n',ο:'o',ρ:'p',τ:'t',υ:'y',χ:'x'};
+  const teamKey = name => fold(name).replace(/[αβεζηικμνορτυχ]/g, c => LOOKALIKE[c]).replace(/[^\p{L}\p{N}]/gu, '');
+  const LATER_PHASE = /play|πλει|final|τελικ|καταταξ|θεσει/;
+  function leagueStandings(fixtures, {name = ''} = {}) {
+    const counts = {results:0, unreported:0, voided:0, unscoredWalkovers:0, byes:0, walkovers:0, draws:0};
+    if (LATER_PHASE.test(fold(name))) return {kind:'playoff', groups:[], counts, points:false, merged:0, laterPhase:null};
+    const rounds = fixtureRounds(fixtures);
+    const keysOf = rows => rows.flatMap(f => [0, 1].filter(i => f.clubs?.[i]).map(i => teamKey(i ? f.away : f.home) || f.clubs[i]));
+    const segments = [];
+    let max = 0;
+    for (const round of rounds) {
+      const label = fold(round.label).replace(/(\d)\s+(?=\d)/g, '$1');
+      const number = Number(label.match(/^(\d+)\s*(?:η|ος|ο)(?=[\s(]|$)/)?.[1]) || 0;
+      const phase = LATER_PHASE.test(label);
+      if (!segments.length || phase || (number && number < max)) { segments.push({phase, start:round.label, rounds:[]}); max = 0; }
+      segments.at(-1).rounds.push(round);
+      max = Math.max(max, number);
+    }
+    if (segments[0]?.phase) return {kind:'playoff', groups:[], counts, points:false, merged:0, laterPhase:null};
+    const teamSet = segment => new Set(keysOf(segment.rounds.flatMap(r => r.rows)));
+    const same = (a, b) => a.size === b.size && [...a].every(key => b.has(key));
+    // A restart among all the same teams that does not split them into separate
+    // pools (as a play-off / play-out does) and repeats no pairing is a second leg.
+    const connected = segment => {
+      const parent = new Map(), find = k => parent.get(k) === k ? k : find(parent.get(k)), pairs = new Set();
+      for (const f of segment.rounds.flatMap(r => r.rows)) {
+        const [a, b] = keysOf([f]).length === 2 ? keysOf([f]) : [];
+        if (!a || a === b) continue;
+        const pair = [a, b].sort().join('|');
+        if (pairs.has(pair)) return false;
+        pairs.add(pair);
+        for (const k of [a, b]) if (!parent.has(k)) parent.set(k, k);
+        parent.set(find(a), find(b));
+      }
+      return new Set([...parent.keys()].map(find)).size === 1;
+    };
+    const kept = segments.length ? [{set:teamSet(segments[0]), rounds:segments[0].rounds.length}] : [];
+    const included = new Set(kept[0]?.set);
+    let next = 1;
+    for (; next < segments.length; next++) {
+      const segment = segments[next], set = teamSet(segment);
+      if (segment.phase) break;
+      const parallel = [...set].every(key => !included.has(key));
+      const secondLeg = kept.some(k => same(k.set, set) && (k.rounds === segment.rounds.length || connected(segment)));
+      if (!parallel && !secondLeg) break;
+      kept.push({set, rounds:segment.rounds.length});
+      set.forEach(key => included.add(key));
+    }
+    const cut = segments.slice(0, next).reduce((n, s) => n + s.rounds.length, 0);
+    const later = rounds.slice(cut).flatMap(r => r.rows);
+    const laterPhase = later.length ? {label:rounds[cut].label, restart:!segments[next].phase, fixtures:later.length, reported:later.filter(f => f.status === 'reported').length} : null;
+    const teams = new Map(), links = new Map(), counted = [];
+    const team = (f, i) => {
+      const club = f.clubs?.[i];
+      if (!club) return null;
+      const printed = String((i === 0 ? f.home : f.away) || '');
+      const key = teamKey(printed) || club;
+      if (!teams.has(key)) {
+        teams.set(key, {key, clubs:new Map(), names:new Map(), spellings:new Set()});
+        links.set(key, new Set());
+      }
+      const t = teams.get(key);
+      const shown = printed.replace(/\s*\*+\s*$/, '').trim().replace(/\s+/g, ' ');
+      t.clubs.set(club, (t.clubs.get(club) || 0) + 1);
+      t.names.set(shown, (t.names.get(shown) || 0) + 1);
+      t.spellings.add(club);
+      return key;
+    };
+    const valid = s => Array.isArray(s) && s.length === 2 && s.every(n => Number.isInteger(n) && n >= 0);
+    const walkover = f => /α\s*[./]\s*α/.test(fold(f.score_text));
+    for (const f of rounds.slice(0, cut).flatMap(r => r.rows)) {
+      const keys = [team(f, 0), team(f, 1)];
+      if (!keys[0] || !keys[1]) { counts.byes++; continue; }
+      if (keys[0] === keys[1]) continue;
+      links.get(keys[0]).add(keys[1]); links.get(keys[1]).add(keys[0]);
+      if (f.status !== 'reported' || !valid(f.score)) {
+        const note = fold(f.schedule_note);
+        if (/μηδενισμ/.test(note)) counts.voided++;
+        else if (/α\s*[./]\s*α/.test(note)) counts.unscoredWalkovers++;
+        else counts.unreported++;
+        continue;
+      }
+      counts.results++;
+      if (walkover(f)) counts.walkovers++;
+      if (f.score[0] === f.score[1]) counts.draws++;
+      counted.push({keys, score:f.score, walkover:walkover(f)});
+    }
+    const points = counts.draws === 0;
+    const record = (rows, accept = () => true) => {
+      const totals = new Map();
+      for (const r of rows) if (r.keys.every(accept)) r.keys.forEach((key, i) => {
+        const a = r.score[i], b = r.score[1 - i], t = totals.get(key) || {played:0, won:0, drawn:0, lost:0, for:0, against:0, forfeits:0, points:0};
+        t.played++; t.for += a; t.against += b;
+        if (a > b) { t.won++; t.points += 3; }
+        else if (a === b) t.drawn++;
+        else if (r.walkover) { t.lost++; t.forfeits++; }
+        else { t.lost++; t.points += 1; }
+        totals.set(key, t);
+      });
+      return totals;
+    };
+    const totals = record(counted);
+    const rows = [...teams.values()].map(t => {
+      const top = values => [...values].sort((a, b) => b[1] - a[1])[0][0];
+      const s = totals.get(t.key) || {played:0, won:0, drawn:0, lost:0, for:0, against:0, forfeits:0, points:0};
+      return {key:t.key, club:top(t.clubs), name:top(t.names), spellings:t.spellings.size, ...s, diff:s.for - s.against, points:points ? s.points : null, h2h:null};
+    });
+    // Connected groups; a team that met nobody joins the largest group.
+    const seen = new Set(), groups = [];
+    for (const row of rows) {
+      if (seen.has(row.key)) continue;
+      const members = new Set(), stack = [row.key];
+      while (stack.length) {
+        const key = stack.pop();
+        if (members.has(key)) continue;
+        members.add(key); seen.add(key);
+        stack.push(...links.get(key));
+      }
+      groups.push(rows.filter(r => members.has(r.key)));
+    }
+    const lone = groups.filter(g => g.length === 1 && !links.get(g[0].key).size).flat();
+    let tables = groups.filter(g => !(g.length === 1 && !links.get(g[0].key).size));
+    if (!tables.length) tables = lone.length ? [lone] : [];
+    else if (lone.length) tables.sort((a, b) => b.length - a.length)[0].push(...lone);
+    const byName = (a, b) => a.name.localeCompare(b.name, 'el') || a.key.localeCompare(b.key);
+    const order = group => {
+      const base = (a, b) => points ? b.points - a.points : b.won - a.won;
+      group.sort((a, b) => base(a, b) || byName(a, b));
+      if (points) for (let i = 0; i < group.length;) {
+        let j = i + 1;
+        while (j < group.length && group[j].points === group[i].points) j++;
+        if (j - i > 1) {
+          const tied = new Set(group.slice(i, j).map(r => r.key)), mini = record(counted, key => tied.has(key));
+          for (const r of group.slice(i, j)) { const m = mini.get(r.key); r.h2h = {points:m?.points || 0, diff:m ? m.for - m.against : 0}; }
+        }
+        i = j;
+      }
+      const keys = r => [points ? r.points : r.won, r.h2h?.points || 0, r.h2h?.diff || 0, r.diff, r.for];
+      const compare = (a, b) => { const x = keys(a), y = keys(b); for (let k = 0; k < x.length; k++) if (x[k] !== y[k]) return y[k] - x[k]; return 0; };
+      group.sort((a, b) => compare(a, b) || byName(a, b));
+      group.forEach((r, i) => { r.position = i && !compare(group[i - 1], r) ? group[i - 1].position : i + 1; });
+      return group;
+    };
+    return {kind:counts.results ? 'table' : 'empty', groups:tables.map(order), counts, points, laterPhase,
+      merged:rows.filter(r => r.spellings > 1).length};
+  }
   const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const api={fold,romanize,search,pairSearch,playerSuggestions,expandMatchList,stats,h2h,fixtureRounds,cupBracket,escape};
+  const api={fold,romanize,search,pairSearch,playerSuggestions,expandMatchList,stats,h2h,fixtureRounds,cupBracket,leagueStandings,escape};
   if(typeof module!=='undefined' && module.exports) module.exports=api;
   else root.Pofepa=api;
 })(globalThis);

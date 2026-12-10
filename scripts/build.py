@@ -127,6 +127,25 @@ def stamp(data, version):
     return data
 
 
+def attach_unaligned_rounds(data):
+    """Name, on each league, the rounds coverage lists as unaligned: printed results with no fixtures.
+
+    Coverage keeps them under `deferred`, which the lazy bootstrap leaves out, so
+    the league page could not otherwise say that its computed table misses them.
+    """
+    urls = {s['id']: s['url'] for s in data['sources']}
+    by_url = defaultdict(list)
+    for event in data['events']:
+        if event['kind'] == 'fixtures':
+            for sid in event['sources']:
+                by_url[urls[sid]].append(event)
+    for item in data['coverage'].get('deferred', []):
+        targets = by_url.get(item.get('url'), [])
+        if item.get('reason') == 'unaligned_round' and len(targets) == 1:
+            targets[0].setdefault('unaligned_rounds', []).append(
+                {'round': item['label'].split(' · ', 1)[-1], 'printed_results': item.get('printed_results')})
+
+
 def build():
     data = load()
     validate(data)
@@ -138,6 +157,7 @@ def build():
     data['ranking_index'] = 'https://www.pofepa.gr/piiotanualphakappaepsilonsigmaf-alphaxiiotaomicronlambdaomicrongammaetasigmaetasigmaf.html'
     # Derived after stamp(), so the data hash covers only the catalog itself.
     data['matches_by_month'] = sorted(Counter(m['date'][:7] for m in data['matches']).items())
+    attach_unaligned_rounds(data)
     html =(ROOT / 'src/template.html').read_text()
     for marker, filename in [('STYLE', 'style.css'), ('CORE', 'core.js'), ('EVIDENCE', 'evidence.js'), ('ATHLETES', 'athlete-stats.js'), ('APP', 'app.js')]:
         html = html.replace(f'/*{marker}*/', (ROOT / 'src' / filename).read_text())
