@@ -66,6 +66,28 @@ def comparable(comparison):
             all(isinstance(r, int) and not isinstance(r, bool) and r > 0 for r in ranks))
 
 
+def upset(match, comparison, periods):
+    """The match as an upset, or None: a win over an opponent with a better official
+    position in the latest general ranking before the match month. The Records page
+    (scripts/records.py) uses the same rule."""
+    if not comparable(comparison) or match['score'][0] == match['score'][1]:
+        return None
+    won = 0 if match['score'][0] > match['score'][1] else 1
+    ranks = comparison['ranks']
+    if ranks[won] <= ranks[1 - won]:
+        return None
+    return {'match': match['id'], 'date': match['date'], 'event': match['event'],
+            'winner': [match['p1'], match['p2']][won], 'loser': [match['p1'], match['p2']][1 - won],
+            'ranks': [ranks[won], ranks[1 - won]],
+            'score': [match['score'][won], match['score'][1 - won]],
+            'period': periods.get(comparison['snapshot'])}
+
+
+def upset_order(u):
+    """Sort key for upsets, used in reverse: the largest gap in position, then the newest."""
+    return (u['ranks'][0] - u['ranks'][1], u['date'], u['match'])
+
+
 def player_order(matches):
     """Each athlete's archived singles results in date order (id breaks ties)."""
     order = defaultdict(list)
@@ -87,20 +109,8 @@ def highlights(matches, rankings, order, periods):
     500th or 1000th archived result.
     """
     chosen = {m['id'] for m in matches}
-    upsets = []
-    for match in matches:
-        comparison = rankings.get(match['id'])
-        if not comparable(comparison) or match['score'][0] == match['score'][1]:
-            continue
-        won = 0 if match['score'][0] > match['score'][1] else 1
-        ranks = comparison['ranks']
-        if ranks[won] > ranks[1 - won]:
-            upsets.append({'match': match['id'], 'date': match['date'], 'event': match['event'],
-                           'winner': [match['p1'], match['p2']][won], 'loser': [match['p1'], match['p2']][1 - won],
-                           'ranks': [ranks[won], ranks[1 - won]],
-                           'score': [match['score'][won], match['score'][1 - won]],
-                           'period': periods.get(comparison['snapshot'])})
-    upsets.sort(key=lambda u: (u['ranks'][0] - u['ranks'][1], u['date'], u['match']), reverse=True)
+    upsets = [u for u in (upset(match, rankings.get(match['id']), periods) for match in matches) if u]
+    upsets.sort(key=upset_order, reverse=True)
     debuts, milestones = [], []
     for pid in sorted({pid for m in matches for pid in (m['p1'], m['p2'])}):
         rows = order[pid]
