@@ -15,6 +15,7 @@ from competition_regions import attach_regions
 from cup_draws import attach_draws
 from athlete_rankings import match_ranking_context
 import latest_update
+from records import page as records_page
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION_FORMAT = re.compile(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)')
@@ -84,6 +85,10 @@ def club_singles(matches, fixtures, events):
             entry[2].add(season[match['event']])
     return {club: [[pid, played, wins, sorted(seasons)] for pid, (played, wins, seasons) in sorted(players.items())]
             for club, players in sorted(totals.items())}
+
+
+# The Records page's file. Not in ROUTE_ARCHIVES, so the bootstrap does not change; app.js names the path.
+RECORDS = 'data/records.json.gz'
 
 
 def match_list(matches):
@@ -190,6 +195,8 @@ def build():
     # The What's new page, from the record update.py keeps; only its teaser stays in the bootstrap.
     data['latest'] = latest_update.page(data, data['match_rankings'], latest_update.read_record(ROOT))
     data['latest_update'] = latest_update.teaser(data['latest'])
+    # Unofficial records counted from the archive: in the offline edition, and in a file only #records loads.
+    data['records'] = records_page(data, data['match_rankings'])
     html =(ROOT / 'src/template.html').read_text()
     for marker, filename in [('STYLE', 'style.css'), ('CORE', 'core.js'), ('EVIDENCE', 'evidence.js'), ('ATHLETES', 'athlete-stats.js'), ('APP', 'app.js')]:
         html = html.replace(f'/*{marker}*/', (ROOT / 'src' / filename).read_text())
@@ -242,6 +249,7 @@ def build():
     save(data['fixtures'], dist / ROUTE_ARCHIVES['fixtures'])
     save({'sources': data['sources'], 'coverage': data['coverage']}, dist / ROUTE_ARCHIVES['about'])
     save(data['latest'], dist / ROUTE_ARCHIVES['latest'])
+    save(data.pop('records'), dist / RECORDS)
     bootstrap = bootstrap_data(data)
     save(bootstrap, dist / 'data/bootstrap.json.gz')
     # Include the lazy-data schema and projection in cache identity, not only the catalog.

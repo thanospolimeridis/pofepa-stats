@@ -2668,3 +2668,58 @@ td.latest-team a{
     font-size:12px
   }
 }
+/* Records page. */
+.records-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:16px;
+  align-items:start;
+  margin-bottom:16px
+}
+.records-tile.panel{
+  margin:0
+}
+.records-list .records-rank{
+  flex:none;
+  width:2.2em;
+  color:var(--muted);
+  font-weight:700;
+  font-variant-numeric:tabular-nums
+}
+.records-list .grow a{
+  font-weight:650
+}
+.records-detail{
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:2px
+}
+.records-list .mono{
+  font-variant-numeric:tabular-nums
+}
+.records-years{
+  margin:-4px 0 16px;
+  font-size:13px
+}
+.records-years summary{
+  cursor:pointer;
+  color:var(--muted)
+}
+.records-years p,.records-years ul{
+  margin:6px 0 0
+}
+.records-upsets td.number:first-child{
+  width:3em
+}
+@media(max-width:600px){
+  .records-grid{
+    grid-template-columns:1fr
+  }
+  .records-tile{
+    padding:16px
+  }
+  .records-upsets th:first-child,.records-upsets td:first-child{
+    display:none
+  }
+}
