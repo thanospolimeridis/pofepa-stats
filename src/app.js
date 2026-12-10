@@ -212,6 +212,59 @@ window.pofepaReady = (async () => {
           fixtureTable(group.rows,{showRound:false})}</section>`;
       }).join(''),'page',4,L('αγωνιστικές / φάσεις','rounds / stages'));
   }
+  // Unofficial standings above a league's rounds (Pofepa.leagueStandings), with
+  // what the computation counts and leaves out. Nothing is shown before a result.
+  function leagueTable(e,rows){
+    const s=Pofepa.leagueStandings(rows,{name:e.name});
+    if(s.kind!=='table')return '';
+    const c=s.counts,draws=c.draws>0;
+    const count=(n,el1,elN,en1,enN)=>num(n)+' '+(n===1?L(el1,en1):L(elN,enN));
+    const signed=n=>(n>0?'+':n<0?'−':'')+num(Math.abs(n));
+    const head=(el,en,title,cls='number')=>`<th scope="col" class="${cls}">${title?`<abbr title="${E(title)}">${E(L(el,en))}</abbr>`:E(L(el,en))}</th>`;
+    const heads=head('Θέση','Pos.','','number')+head('Ομάδα','Team','','team-name')+
+      head('Αγ.','P',L('Αγώνες','Played'))+head('Ν','W',L('Νίκες','Won'))+(draws?head('Ι','D',L('Ισοπαλίες','Drawn')):'')+head('Η','L',L('Ήττες','Lost'))+
+      head('Π+','R+',L('Παιχνίδια υπέρ (ατομικοί αγώνες που κέρδισε η ομάδα)','Rubbers for (individual matches the team won)'),'number rubbers')+
+      head('Π−','R−',L('Παιχνίδια κατά','Rubbers against'),'number rubbers')+head('Διαφ.','Diff.',L('Διαφορά παιχνιδιών','Rubber difference'))+
+      (s.points?head('Βαθμ.','Pts',L('Βαθμοί','Points')):'');
+    const body=group=>group.map(t=>`<tr><td class="number rank-num">${num(t.position)}</td><td class="team-name">${
+      clubs.has(t.club)?link('team/'+t.club,t.name):E(t.name)}${
+      t.forfeits?`<span class="meta">${count(t.forfeits,'ήττα άνευ αγώνος','ήττες άνευ αγώνος','walkover loss','walkover losses')}</span>`:''}</td><td class="number">${
+      num(t.played)}</td><td class="number">${num(t.won)}</td>${draws?`<td class="number">${num(t.drawn)}</td>`:''}<td class="number">${
+      num(t.lost)}</td><td class="number rubbers">${num(t.for)}</td><td class="number rubbers">${num(t.against)}</td><td class="number">${
+      signed(t.diff)}</td>${s.points?`<td class="number"><strong>${num(t.points)}</strong></td>`:''}</tr>`).join('');
+    const tables=s.groups.map((group,index)=>`<div class="standings-group">${
+      s.groups.length>1?`<h3>${L('Όμιλος','Group')} ${num(index+1)}</h3>`:''}<div class="table-wrap"><table class="standings-table"><thead><tr>${
+      heads}</tr></thead><tbody>${body(group)}</tbody></table></div></div>`).join('');
+    const notes=[];
+    if(c.unreported)notes.push(count(c.unreported,'συνάντηση χωρίς αποτέλεσμα (προγραμματισμένη ή εκκρεμής) δεν μετράει.','συναντήσεις χωρίς αποτέλεσμα (προγραμματισμένες ή εκκρεμείς) δεν μετρούν.',
+      'fixture without a reported result (scheduled or pending) is not counted.','fixtures without a reported result (scheduled or pending) are not counted.'));
+    if(e.unaligned_rounds?.length)notes.push(L('Τα αποτελέσματα αυτών των αγωνιστικών δεν διαβάστηκαν από τη σελίδα της πηγής και λείπουν από τον πίνακα: ','These rounds could not be read from the source page, so their results are missing from the table: ')+
+      e.unaligned_rounds.map(u=>E(u.round)+(u.printed_results?' ('+count(u.printed_results,'αποτέλεσμα','αποτελέσματα','result','results')+')':'')).join('; ')+'.');
+    if(c.walkovers)notes.push(count(c.walkovers,'αγώνας άνευ αγώνος (α.α.) μετράει','αγώνες άνευ αγώνος (α.α.) μετρούν','walkover (α.α.) counts','walkovers (α.α.) count')+
+      L(' με το σκορ που δημοσιεύθηκε: νίκη για την ομάδα που προσήλθε, ήττα με 0 βαθμούς για την ομάδα που δεν αγωνίστηκε.',' with the score as published: a win for the team that turned up, and a loss with 0 points for the team that did not play.'));
+    if(c.unscoredWalkovers)notes.push(count(c.unscoredWalkovers,'συνάντηση άνευ αγώνος χωρίς σκορ δεν μετράει.','συναντήσεις άνευ αγώνος χωρίς σκορ δεν μετρούν.','walkover recorded without a score is not counted.','walkovers recorded without a score are not counted.'));
+    if(c.voided)notes.push(count(c.voided,'συνάντηση με μηδενισμό και των δύο ομάδων δεν έχει σκορ και δεν μετράει.','συναντήσεις με μηδενισμό και των δύο ομάδων δεν έχουν σκορ και δεν μετρούν.',
+      'fixture in which both teams were zeroed (μηδενισμός αμφοτέρων) has no score and is not counted.','fixtures in which both teams were zeroed (μηδενισμός αμφοτέρων) have no score and are not counted.'));
+    if(c.byes)notes.push(count(c.byes,'ρεπό (ομάδα απέναντι σε XXX ή παύλα) δεν είναι αγώνας και δεν μετράει.','ρεπό (ομάδα απέναντι σε XXX ή παύλα) δεν είναι αγώνες και δεν μετρούν.',
+      'bye (a team listed against XXX or a dash) is not a match and is left out.','byes (a team listed against XXX or a dash) are not matches and are left out.'));
+    if(s.laterPhase)notes.push(L('Από την ενότητα «','From “')+E(s.laterPhase.label)+L('» η διοργάνωση συνεχίζεται με play-off, play-out ή αγώνες κατάταξης (','” the competition continues with play-off, play-out or placement rounds (')+
+      count(s.laterPhase.fixtures,'συνάντηση','συναντήσεις','fixture','fixtures')+L('). Δεν περιλαμβάνονται· η επίσημη τελική σειρά κρίνεται εκεί.','). They are not included; the official final order is decided there.'));
+    if(s.groups.length>1)notes.push(L('Οι ομάδες σχηματίζουν ','The teams form ')+num(s.groups.length)+L(' ομίλους που δεν αγωνίστηκαν μεταξύ τους· κάθε όμιλος έχει δικό του πίνακα.',' groups that did not play each other; each group has its own table.'));
+    if(s.merged)notes.push(count(s.merged,'ομάδα εμφανίζεται','ομάδες εμφανίζονται','team appears','teams appear')+
+      L(' με περισσότερες από μία γραφές (σημάδι υποσημείωσης, κενά, στίξη, τόνοι ή λατινικά αντί για ελληνικά γράμματα)',' under more than one spelling (footnote mark, spacing, punctuation, accents or Latin for Greek letters)')+
+      (s.merged===1?L(' και μετράει μία φορά.',' and is counted once.'):L(' και η καθεμία μετράει μία φορά.',' and each is counted once.')));
+    return `<section class="league-standings" aria-labelledby="league-standings-title"><div class="section-title"><h2 id="league-standings-title">${
+      L('Βαθμολογία (ανεπίσημη)','Standings (unofficial)')}</h2></div><p class="chart-note"><strong>${
+      L('Υπολογίστηκε από τα αρχειοθετημένα αποτελέσματα· μπορεί να διαφέρει από την επίσημη βαθμολογία.','Computed from archived results; may differ from the official table.')}</strong> ${
+      s.points?L('Βαθμοί όπως στις βαθμολογίες που δημοσιεύει η ΠΟΦΕΠΑ: 3 για νίκη, 1 για ήττα, 0 για ήττα άνευ αγώνος. Σε ισοβαθμία: βαθμοί στους μεταξύ τους αγώνες, διαφορά παιχνιδιών στους μεταξύ τους αγώνες, συνολική διαφορά παιχνιδιών, παιχνίδια υπέρ, αλφαβητικά.',
+        'Points as in the tables POFEPA publishes: 3 for a win, 1 for a loss, 0 for a loss by walkover. Equal points: points in the games between the tied teams, rubber difference in those games, overall rubber difference, rubbers won, then name.')
+      :L('Χωρίς βαθμούς: υπάρχει ισοπαλία και οι δημοσιευμένες βαθμολογίες δεν ορίζουν βαθμούς γι’ αυτήν. Σειρά: νίκες, διαφορά παιχνιδιών, παιχνίδια υπέρ, αλφαβητικά.',
+        'No points: there is a drawn result and the published tables give no points for a draw. Order: wins, rubber difference, rubbers won, then name.')} ${
+      L('Δεν εφαρμόζονται αφαιρέσεις βαθμών ούτε η ακύρωση αποτελεσμάτων ομάδων που αποχώρησαν ή αποβλήθηκαν, που η πηγή ανακοινώνει σε υποσημειώσεις. Αγώνας άνευ αγώνος αναγνωρίζεται μόνο όπου το αρχείο κρατά την ένδειξη α.α.· αλλιώς μετράει ως κανονική ήττα.',
+        'Point deductions, and the cancelled results of teams that withdrew or were expelled, are not applied; the source announces them in footnotes. A walkover is recognised only where the archived result keeps the α.α. mark; otherwise it counts as an ordinary loss.')}</p><div class="panel">${
+      tables}</div>${notes.length?`<div class="notice standings-notice"><strong>${L('Τι μετράει ο πίνακας','What the table counts')}</strong><ul>${
+      notes.map(n=>`<li>${n}</li>`).join('')}</ul></div>`:''}</section>`;
+  }
   function cupDraw(e,rows){
     const draw=db.cup_draws?.[e.id];
     if(!draw)return historicalCup(rows);
@@ -698,7 +751,7 @@ window.pofepaReady = (async () => {
   }
   function eventDetail(id){const e=events.get(id);if(!e)return notFound();const rows=(e.kind==='singles'?db.matches:db.fixtures).filter(m=>m.event===id);
     return breadcrumb(L('Διοργανώσεις','Competitions'),'events')+pageHead(eventTitle(e),e.season+(e.competition_region&&e.competition_region!=='unspecified'?' · '+competitionRegionName(e.competition_region):''),sourceLink(e.sources[0]))+(e.competition_type==='cup'?cupDraw(e,rows):(e.kind==='fixtures'?`<div class="notice">${
-      L('Οι ημερομηνίες ορισμού δεν είναι επιβεβαιωμένες ημερομηνίες αγώνα. Δεν συμπεραίνουμε ατομικά αποτελέσματα από το ομαδικό σκορ.','Listed deadlines are not confirmed match dates. Singles results are not inferred from team scores.')}</div>`:'')+(e.kind==='fixtures'?fixturesByRound(rows):paged(rows,matchTable)));
+      L('Οι ημερομηνίες ορισμού δεν είναι επιβεβαιωμένες ημερομηνίες αγώνα. Δεν συμπεραίνουμε ατομικά αποτελέσματα από το ομαδικό σκορ.','Listed deadlines are not confirmed match dates. Singles results are not inferred from team scores.')}</div>`+leagueTable(e,rows):'')+(e.kind==='fixtures'?fixturesByRound(rows):paged(rows,matchTable)));
   }
   function teamDetail(id){
     const c=clubs.get(id);
