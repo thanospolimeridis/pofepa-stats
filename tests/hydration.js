@@ -138,7 +138,10 @@ async function retryAndCache(route,archive,verifyHydrated) {
   assert(app.app.innerHTML.includes('<tbody><tr>'),'Offline team-fixtures route must render its fixture-backed records');
   await app.navigate('about');
   assert(app.app.innerHTML.includes(full.sources[0].sha256),'Offline about route must retain full sources');
+  await app.navigate('latest');
+  assert(app.app.innerHTML.includes('id="latest-update"')||!full.latest.update,'Offline What’s new route must render from the embedded data');
+  assert(app.app.innerHTML.includes('id="latest-ranking"')||!full.latest.ranking,'Offline What’s new route must show the ranking change');
   assert.equal(app.errors.length,0,app.errors.map(String).join('\n'));
-  assert.equal(networkCalls,0,'Offline athlete, team-fixtures and about routes must make no network requests');
+  assert.equal(networkCalls,0,'Offline athlete, team-fixtures, about and What’s new routes must make no network requests');
   console.log('Passed athlete/fixtures/about failure-retry-cache hydration and compressed offline athlete/team-fixtures/about rendering.');
 })().catch(error => {console.error(error);process.exitCode=1;});

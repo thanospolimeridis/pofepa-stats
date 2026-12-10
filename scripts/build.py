@@ -14,6 +14,7 @@ from validate import validate
 from competition_regions import attach_regions
 from cup_draws import attach_draws
 from athlete_rankings import match_ranking_context
+import latest_update
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION_FORMAT = re.compile(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)')
@@ -53,6 +54,7 @@ BOOTSTRAP_SCHEMA = 2
 ROUTE_ARCHIVES = {
     'fixtures': 'data/fixtures.json.gz',
     'about': 'data/about.json.gz',
+    'latest': 'data/latest.json.gz',
 }
 MATCH_LIST = 'data/match-list.json.gz'
 
@@ -100,7 +102,7 @@ def bootstrap_data(data):
     The full catalog and offline archive retain their original data contract.
     This shallow projection never removes fields from their source objects.
     """
-    result = {key: value for key, value in data.items() if key not in ('fixtures', 'issues', 'cup_draws', 'match_rankings')}
+    result = {key: value for key, value in data.items() if key not in ('fixtures', 'issues', 'cup_draws', 'match_rankings', 'latest')}
     result['bootstrap_schema'] = BOOTSTRAP_SCHEMA
     result['archives'] = dict(ROUTE_ARCHIVES)
     result['sources'] = [{key: source[key] for key in ('id', 'url')} for source in data['sources']]
@@ -138,6 +140,9 @@ def build():
     data['ranking_index'] = 'https://www.pofepa.gr/piiotanualphakappaepsilonsigmaf-alphaxiiotaomicronlambdaomicrongammaetasigmaetasigmaf.html'
     # Derived after stamp(), so the data hash covers only the catalog itself.
     data['matches_by_month'] = sorted(Counter(m['date'][:7] for m in data['matches']).items())
+    # The What's new page, from the record update.py keeps; only its teaser stays in the bootstrap.
+    data['latest'] = latest_update.page(data, data['match_rankings'], latest_update.read_record(ROOT))
+    data['latest_update'] = latest_update.teaser(data['latest'])
     html =(ROOT / 'src/template.html').read_text()
     for marker, filename in [('STYLE', 'style.css'), ('CORE', 'core.js'), ('EVIDENCE', 'evidence.js'), ('ATHLETES', 'athlete-stats.js'), ('APP', 'app.js')]:
         html = html.replace(f'/*{marker}*/', (ROOT / 'src' / filename).read_text())
@@ -188,6 +193,7 @@ def build():
     data['lazy'] = True
     save(data['fixtures'], dist / ROUTE_ARCHIVES['fixtures'])
     save({'sources': data['sources'], 'coverage': data['coverage']}, dist / ROUTE_ARCHIVES['about'])
+    save(data['latest'], dist / ROUTE_ARCHIVES['latest'])
     bootstrap = bootstrap_data(data)
     save(bootstrap, dist / 'data/bootstrap.json.gz')
     # Include the lazy-data schema and projection in cache identity, not only the catalog.

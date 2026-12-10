@@ -153,6 +153,7 @@ class Recovery(unittest.TestCase):
     def untouched(self):
         """Nothing applied: the committed catalog, the old bytes, no changes, no marker."""
         self.assertEqual(dataset.load(), catalog())
+        self.assertFalse((self.root / 'data/latest-update.json').exists(), 'an update put back leaves no record')
         self.assertEqual((self.cache / NAME).read_bytes(), OLD)
         self.assertEqual(self.git('status', '--porcelain', '--untracked-files=no'), '')
         self.assertFalse((self.staging / update.APPLIED).exists())
@@ -239,6 +240,22 @@ class FinishInterruptedTests(Recovery):
         code, out = self.main('--commit')
         self.assertEqual(code, 0, out)
         self.applied()
+        # What the update added is recorded for the What's new page, in the update's own commit.
+        record = json.loads((self.root / 'data/latest-update.json').read_text())
+        self.assertEqual(record, {'as_of': '2026-11-30', 'previous_as_of': '2026-11-30', 'fixtures': ['f-0'],
+                                  'matches': [], 'ranking_periods': []})
+        self.assertIn('data/latest-update.json', self.git('show', '--name-only', '--format=', 'HEAD').split())
+
+    def test_a_put_back_update_restores_the_earlier_record(self):
+        earlier = '{"as_of": "2026-11-23"}\n'
+        (self.root / 'data/latest-update.json').write_text(earlier)
+        self.git('add', '-A')
+        self.git('commit', '-qm', 'earlier record')
+        with mock.patch.object(update, 'sync', side_effect=ValueError('README.md: sentence not found')):
+            with self.assertRaises(ValueError):
+                self.main('--commit')
+        self.assertEqual((self.root / 'data/latest-update.json').read_text(), earlier)
+        self.assertEqual(self.git('status', '--porcelain', '--untracked-files=no'), '')
 
     def test_interrupted_before_the_commit(self):
         with mock.patch.object(update, 'commit', side_effect=Stopped('killed')):

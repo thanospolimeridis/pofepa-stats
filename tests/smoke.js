@@ -31,7 +31,7 @@ const about=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync('dist/dat
 const manifest=JSON.parse(fs.readFileSync('dist/index.html','utf8').match(/<script type="application\/json" id="site-data">(.*?)<\/script>/s)[1]);
 db.version='test';db.ranking_index='https://www.pofepa.gr/';
 const event=db.events.find(e=>e.kind==='singles'), fixtureEvent=db.events.find(e=>e.kind==='fixtures');
-const routes=['home','rankings','rankings?region=north&class=BET&age=40-49','rankings?region=south&class=ANE&age=70%2B','rankings?class=WOMEN','rankings?class=GENERAL','rankings?region=nonsense','players','players?q=polymeridis','players?q=nevermatch123','player/p-859','player/p-859?region=north','player/missing','matches','matches?view=teams&status=reported','matches?view=teams&status=scheduled','events','event/'+event.id,'event/'+fixtureEvent.id,'teams','team/'+db.clubs[0].id,'h2h','h2h?p1=p-859&p2=p-7','h2h?p1=p-859&p2=p-859','about','bad-route'];
+const routes=['home','rankings','rankings?region=north&class=BET&age=40-49','rankings?region=south&class=ANE&age=70%2B','rankings?class=WOMEN','rankings?class=GENERAL','rankings?region=nonsense','players','players?q=polymeridis','players?q=nevermatch123','player/p-859','player/p-859?region=north','player/missing','matches','matches?view=teams&status=reported','matches?view=teams&status=scheduled','events','event/'+event.id,'event/'+fixtureEvent.id,'teams','team/'+db.clubs[0].id,'h2h','h2h?p1=p-859&p2=p-7','h2h?p1=p-859&p2=p-859','about','bad-route','latest'];
 routes.push('players?category=BET%2040-49','players?category=ANE%2050-59','player/p-859?range=3m','player/p-859?season=2025-2026','player/p-859?season=missing','player/p-1912','player/p-2926','player/p-313','player/p-1692');
 routes.push('events?region=crete&season=2025-2026','events?region=central-macedonia&season=2026-2027','events?season=all&kind=all','events?kind=singles');
 routes.push('event/e-872537db429e91ee','event/e-076a3ed10707b3f2','event/e-c3a3dcdc39edcc8e','event/e-df9707fab1c9c47f','event/e-5d1c3230f89cd9aa','event/e-d7de6d7827232949','events?competition=cup');
@@ -60,6 +60,7 @@ for(const language of ['el','en']) for(const route of routes){
   const fixtureRoute=route.startsWith('team/')||route.startsWith('matches?view=teams')||isFixtureEvent;
   assert.equal(requests.includes('data/fixtures.json.gz'),fixtureRoute,route+' fixture download scope');
   assert.equal(requests.includes('data/about.json.gz'),route==='about',route+' source-report download scope');
+  assert.equal(requests.includes('data/latest.json.gz'),route==='latest',route+' What’s new download scope');
   const cup=db.events.find(e=>e.id===eventId&&e.competition_type==='cup');
   const drawRequests=requests.filter(p=>p.startsWith('data/cup-draws/'));
   assert.deepEqual(drawRequests,cup?.draw_archive?[cup.draw_archive]:[],route+' only downloads its own draw');
@@ -184,6 +185,7 @@ for(const language of ['el','en']){
   assert.equal(count(lead,/<span class="move /g),10,'Each row shows its change from the month before');
   assert(lead.includes('href="#rankings?class=GENERAL"'),'The full-table link opens the same list');
   for(const id of ['home-gainers','home-months','home-regions'])assert(home.includes(`id="${id}"`),'Home shows the '+id+' tile');
+  assert(home.includes('id="home-latest"')&&home.includes('href="#latest"'),'Home links to What’s new');
   assert.equal(count(home.match(/class="month-bars"[\s\S]*?<\/div>/)[0],/<span /g),13,'Thirteen months of matches');
   const women=rendered.get(language+':home?list=%CE%93%CE%A5%CE%9D%CE%91%CE%99%CE%9A%CE%A9%CE%9D');
   assert(women.includes('href="#rankings?class=WOMEN"')&&women.includes('aria-current="page">'+(language==='el'?'Γυναίκες':'Women')+'</a>'),'A chosen list is shown and marked current');
