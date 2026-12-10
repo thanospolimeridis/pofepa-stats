@@ -247,8 +247,10 @@ window.pofepaReady = (async () => {
       'fixture in which both teams were zeroed (μηδενισμός αμφοτέρων) has no score and is not counted.','fixtures in which both teams were zeroed (μηδενισμός αμφοτέρων) have no score and are not counted.'));
     if(c.byes)notes.push(count(c.byes,'ρεπό (ομάδα απέναντι σε XXX ή παύλα) δεν είναι αγώνας και δεν μετράει.','ρεπό (ομάδα απέναντι σε XXX ή παύλα) δεν είναι αγώνες και δεν μετρούν.',
       'bye (a team listed against XXX or a dash) is not a match and is left out.','byes (a team listed against XXX or a dash) are not matches and are left out.'));
-    if(s.laterPhase)notes.push(L('Από την ενότητα «','From “')+E(s.laterPhase.label)+L('» η διοργάνωση συνεχίζεται με play-off, play-out ή αγώνες κατάταξης (','” the competition continues with play-off, play-out or placement rounds (')+
-      count(s.laterPhase.fixtures,'συνάντηση','συναντήσεις','fixture','fixtures')+L('). Δεν περιλαμβάνονται· η επίσημη τελική σειρά κρίνεται εκεί.','). They are not included; the official final order is decided there.'));
+    if(s.laterPhase)notes.push(L('Από την ενότητα «','From “')+E(s.laterPhase.label)+(s.laterPhase.restart
+      ?L('» η αρίθμηση των αγωνιστικών ξαναρχίζει με ομάδες που έχουν ήδη συναντηθεί, σε νέα φάση όπως play-off ή play-out (','” the round numbering restarts with teams that have already met, in a new phase such as a play-off or play-out (')
+      :L('» η διοργάνωση συνεχίζεται με play-off, play-out ή αγώνες κατάταξης (','” the competition continues with play-off, play-out or placement rounds ('))+
+      count(s.laterPhase.fixtures,'συνάντηση','συναντήσεις','fixture','fixtures')+L('). Δεν περιλαμβάνονται στον πίνακα· η επίσημη τελική σειρά μπορεί να κρίνεται εκεί.','). They are not included in the table; the official final order may be decided there.'));
     if(s.groups.length>1)notes.push(L('Οι ομάδες σχηματίζουν ','The teams form ')+num(s.groups.length)+L(' ομίλους που δεν αγωνίστηκαν μεταξύ τους· κάθε όμιλος έχει δικό του πίνακα.',' groups that did not play each other; each group has its own table.'));
     if(s.merged)notes.push(count(s.merged,'ομάδα εμφανίζεται','ομάδες εμφανίζονται','team appears','teams appear')+
       L(' με περισσότερες από μία γραφές (σημάδι υποσημείωσης, κενά, στίξη, τόνοι ή λατινικά αντί για ελληνικά γράμματα)',' under more than one spelling (footnote mark, spacing, punctuation, accents or Latin for Greek letters)')+
@@ -260,8 +262,8 @@ window.pofepaReady = (async () => {
         'Points as in the tables POFEPA publishes: 3 for a win, 1 for a loss, 0 for a loss by walkover. Equal points: points in the games between the tied teams, rubber difference in those games, overall rubber difference, rubbers won, then name.')
       :L('Χωρίς βαθμούς: υπάρχει ισοπαλία και οι δημοσιευμένες βαθμολογίες δεν ορίζουν βαθμούς γι’ αυτήν. Σειρά: νίκες, διαφορά παιχνιδιών, παιχνίδια υπέρ, αλφαβητικά.',
         'No points: there is a drawn result and the published tables give no points for a draw. Order: wins, rubber difference, rubbers won, then name.')} ${
-      L('Δεν εφαρμόζονται αφαιρέσεις βαθμών ούτε η ακύρωση αποτελεσμάτων ομάδων που αποχώρησαν ή αποβλήθηκαν, που η πηγή ανακοινώνει σε υποσημειώσεις. Αγώνας άνευ αγώνος αναγνωρίζεται μόνο όπου το αρχείο κρατά την ένδειξη α.α.· αλλιώς μετράει ως κανονική ήττα.',
-        'Point deductions, and the cancelled results of teams that withdrew or were expelled, are not applied; the source announces them in footnotes. A walkover is recognised only where the archived result keeps the α.α. mark; otherwise it counts as an ordinary loss.')}</p><div class="panel">${
+      L('Τα αρχειοθετημένα αποτελέσματα πρωταθλημάτων συνήθως δεν σημειώνουν ποιοι αγώνες δόθηκαν άνευ αγώνος, οπότε μια τέτοια ήττα μετράει εδώ 1 βαθμό αντί για 0 της επίσημης βαθμολογίας. Δεν εφαρμόζονται αφαιρέσεις βαθμών ούτε η ακύρωση αποτελεσμάτων ομάδων που αποχώρησαν ή αποβλήθηκαν, που η πηγή ανακοινώνει σε υποσημειώσεις. Ένα όνομα ομάδας γραμμένο λάθος στην πηγή μπορεί να εμφανίζεται ως χωριστή γραμμή.',
+        'Archived league results usually do not mark which games were walkovers, so such a loss scores 1 point here against 0 in the official table. Point deductions, and the cancelled results of teams that withdrew or were expelled, are not applied; the source announces them in footnotes. A team name misspelt in the source can appear as a row of its own.')}</p><div class="panel">${
       tables}</div>${notes.length?`<div class="notice standings-notice"><strong>${L('Τι μετράει ο πίνακας','What the table counts')}</strong><ul>${
       notes.map(n=>`<li>${n}</li>`).join('')}</ul></div>`:''}</section>`;
   }

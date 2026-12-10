@@ -116,15 +116,19 @@
   }
   // Unofficial standings for one league, computed from its archived team fixtures.
   // Points follow POFEPA's published tables (2010-11 A, 2016-17 Attica A, 2025-26
-  // Central Macedonia A): 3 for a win, 1 for a loss, 0 for a loss by walkover
-  // (α.α.). Equal points: points in the games between the tied teams, then their
-  // rubber difference in those games, overall rubber difference, rubbers won, name.
-  // A draw has no published rule, so a league with one is ordered without points:
-  // wins, rubber difference, rubbers won, name.
+  // Central Macedonia A): 3 for a win, 1 for a loss, 0 for a loss by walkover.
+  // Only PDF results keep the walkover mark (score_text "α.α."); elsewhere such a
+  // loss counts 1. Equal points: points in the games between the tied teams, then
+  // their rubber difference in those games, overall rubber difference, rubbers
+  // won, name. A draw has no published rule, so a league with one is ordered
+  // without points: wins, rubber difference, rubbers won, name.
   // A team is its club id; spellings that differ only in footnote marks, spacing,
   // punctuation, accents or look-alike Latin/Greek capitals are one team. A side
-  // with no club id is a bye. Rounds after a numbering restart or a play-off /
-  // placement heading form a later phase and are left out; teams that never meet
+  // with no club id is a bye. Rounds split into segments at each restart of the
+  // round numbering and at each play-off / placement heading. A restarted segment
+  // is kept when its teams are all new (a parallel regional group) or are exactly
+  // those of a kept segment over as many rounds (a second leg); the first other
+  // segment starts a later phase, which is left out. Teams that never meet
   // (directly or through others) get separate tables.
   const LOOKALIKE = {α:'a',β:'b',ε:'e',ζ:'z',η:'h',ι:'i',κ:'k',μ:'m',ν:'n',ο:'o',ρ:'p',τ:'t',υ:'y',χ:'x'};
   const teamKey = name => fold(name).replace(/[αβεζηικμνορτυχ]/g, c => LOOKALIKE[c]).replace(/[^\p{L}\p{N}]/gu, '');
@@ -133,8 +137,6 @@
     const counts = {results:0, unreported:0, voided:0, unscoredWalkovers:0, byes:0, walkovers:0, draws:0};
     if (LATER_PHASE.test(fold(name))) return {kind:'playoff', groups:[], counts, points:false, merged:0, laterPhase:null};
     const rounds = fixtureRounds(fixtures);
-    // A restart in round numbering is a later phase when it brings back teams
-    // already seen; with only new teams it is a parallel group of the league.
     const keysOf = rows => rows.flatMap(f => [0, 1].filter(i => f.clubs?.[i]).map(i => teamKey(i ? f.away : f.home) || f.clubs[i]));
     const segments = [];
     let max = 0;
@@ -147,16 +149,23 @@
       max = Math.max(max, number);
     }
     if (segments[0]?.phase) return {kind:'playoff', groups:[], counts, points:false, merged:0, laterPhase:null};
-    const included = new Set(keysOf(segments[0]?.rounds.flatMap(r => r.rows) || []));
-    let kept = 1;
-    for (; kept < segments.length; kept++) {
-      const keys = keysOf(segments[kept].rounds.flatMap(r => r.rows));
-      if (segments[kept].phase || keys.some(key => included.has(key))) break;
-      keys.forEach(key => included.add(key));
+    const teamSet = segment => new Set(keysOf(segment.rounds.flatMap(r => r.rows)));
+    const same = (a, b) => a.size === b.size && [...a].every(key => b.has(key));
+    const kept = segments.length ? [{set:teamSet(segments[0]), rounds:segments[0].rounds.length}] : [];
+    const included = new Set(kept[0]?.set);
+    let next = 1;
+    for (; next < segments.length; next++) {
+      const segment = segments[next], set = teamSet(segment);
+      if (segment.phase) break;
+      const parallel = [...set].every(key => !included.has(key));
+      const secondLeg = kept.some(k => same(k.set, set) && k.rounds === segment.rounds.length);
+      if (!parallel && !secondLeg) break;
+      kept.push({set, rounds:segment.rounds.length});
+      set.forEach(key => included.add(key));
     }
-    const cut = segments.slice(0, kept).reduce((n, s) => n + s.rounds.length, 0);
+    const cut = segments.slice(0, next).reduce((n, s) => n + s.rounds.length, 0);
     const later = rounds.slice(cut).flatMap(r => r.rows);
-    const laterPhase = later.length ? {label:rounds[cut].label, fixtures:later.length, reported:later.filter(f => f.status === 'reported').length} : null;
+    const laterPhase = later.length ? {label:rounds[cut].label, restart:!segments[next].phase, fixtures:later.length, reported:later.filter(f => f.status === 'reported').length} : null;
     const teams = new Map(), links = new Map(), counted = [];
     const team = (f, i) => {
       const club = f.clubs?.[i];

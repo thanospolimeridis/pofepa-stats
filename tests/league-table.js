@@ -124,12 +124,12 @@ const table=r=>r.groups.map(g=>g.map(t=>[t.position,t.name,t.played,t.won,t.lost
 {
   const rows=[fx('1η Αγωνιστική (1/10)','A','B',[5,0]),fx('1η Αγωνιστική (1/10)','C','D',[5,0]),
     fx('2η Αγωνιστική','A','C',[5,0]),fx('2η Αγωνιστική','B','D',[5,0]),
-    fx('1η Αγωνιστική (1/4)','A','B',[0,5]),fx('2η Αγωνιστική (8/4)','C','D',null)];
+    fx('1η Αγωνιστική (1/4)','A','B',[0,5]),fx('1η Αγωνιστική (1/4)','C','D',null)];
   const r=leagueStandings(rows);
-  assert.deepEqual(r.laterPhase,{label:'1η Αγωνιστική (1/4)',fixtures:2,reported:1});
+  assert.deepEqual(r.laterPhase,{label:'1η Αγωνιστική (1/4)',restart:true,fixtures:2,reported:1});
   assert.equal(r.counts.results,4);
   assert.equal(r.counts.unreported,0,'Later-phase fixtures are not part of the notices');
-  assert.equal(leagueStandings([...rows.slice(0,4),fx('PLAY OFFS (ΘΕΣΕΙΣ 1-4)','A','B',[5,0])]).laterPhase.label,'PLAY OFFS (ΘΕΣΕΙΣ 1-4)');
+  assert.deepEqual(leagueStandings([...rows.slice(0,4),fx('PLAY OFFS (ΘΕΣΕΙΣ 1-4)','A','B',[5,0])]).laterPhase,{label:'PLAY OFFS (ΘΕΣΕΙΣ 1-4)',restart:false,fixtures:1,reported:1});
   assert.equal(leagueStandings([...rows.slice(0,4),fx('13η Αγωνιστική','A','B',[5,0]),fx('13η Αγωνιστική (αναβολή)','C','D',[5,0])]).laterPhase,null,
     'A repeated round number is not a restart');
 }
@@ -139,6 +139,24 @@ const table=r=>r.groups.map(g=>g.map(t=>[t.position,t.name,t.played,t.won,t.lost
     fx('1η (ΙΩΑΝΝΙΝΑ)','C','D',[5,2]),fx('2η (ΙΩΑΝΝΙΝΑ)','D','C',[1,5]),fx('Final Four','A','C',[5,4])]);
   assert.equal(r.laterPhase.label,'Final Four');
   assert.deepEqual(r.groups.map(g=>g.map(t=>[t.position,t.name])),[[[1,'A'],[2,'B']],[[1,'C'],[2,'D']]]);
+}
+
+{
+  // A restart with the same teams over as many rounds is a second leg and counts;
+  // a following group of new teams still gets its table; the final four does not.
+  const r=leagueStandings([
+    fx('1η (ΠΤΟΛΕΜΑΪΔΑ - 6/10)','A','B',[5,0]),fx('2η (ΚΟΖΑΝΗ - 13/10)','B','C',[5,1]),fx('3η (ΚΟΖΑΝΗ - 20/10)','C','A',[5,2]),
+    fx('1η (ΦΙΛΩΤΑΣ - 19/1)','B','A',[5,3]),fx('2η (ΚΟΖΑΝΗ - 9/2)','C','B',[5,4]),fx('3η (ΠΤΟΛΕΜΑΪΔΑ - 23/2)','A','C',[5,0]),
+    fx('1η (ΙΩΑΝΝΙΝΑ)','D','E',[5,1]),fx('2η (ΛΕΥΚΑΔΑ)','E','D',[2,5]),
+    fx('Final Four (ΚΟΖΑΝΗ)','A','D',[5,4])]);
+  assert.deepEqual(r.groups.map(g=>g.map(t=>[t.name,t.played])),[[['A',4],['B',4],['C',4]],[['D',2],['E',2]]]);
+  assert.equal(r.laterPhase.label,'Final Four (ΚΟΖΑΝΗ)');
+  // Fewer rounds with the same teams (a play-off / play-out split) is a later phase.
+  const split=leagueStandings([
+    fx('1η (1/10)','A','B',[5,0]),fx('1η (1/10)','C','D',[5,0]),fx('2η (8/10)','A','C',[5,0]),fx('2η (8/10)','B','D',[5,0]),fx('3η (15/10)','A','D',[5,0]),fx('3η (15/10)','B','C',[5,0]),
+    fx('1η (1/4)','A','B',[5,0]),fx('1η (1/4)','C','D',[5,0])]);
+  assert.deepEqual(split.laterPhase,{label:'1η (1/4)',restart:true,fixtures:2,reported:2});
+  assert.equal(split.counts.results,6);
 }
 
 // Teams that never meet, directly or through others, get separate tables;
