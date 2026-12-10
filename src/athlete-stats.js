@@ -73,7 +73,102 @@
       bestWins:bestWins.sort((a,b)=>a.rank-b.rank||compare(b.match.date,a.match.date)||compare(a.match.id,b.match.id)).slice(0,5),
     };
   }
-  const api={summarize};
+  /* Career figures: form, streaks, milestones and the published points high.
+   *
+   * Matches carry a date but no time, so the order of one athlete's matches on
+   * the same day is unknown. Listing order mirrors the profile's match history
+   * (newest date first, then match ID), so the form strip lines up with page 1.
+   * Streaks never rely on that order: every streak is a {min,max} range over all
+   * possible orders within each day, equal when the order cannot matter.
+   */
+  const MILESTONES=[100,250,500,1000];
+  const newestFirst=(a,b)=>compare(b.date,a.date)||compare(a.id,b.id);
+  const lookupIn=(index,id)=>typeof index?.get==='function'?index.get(id):index?.[id];
+
+  // Longest winning run when each day's order is the most favourable (max) or
+  // the least favourable (min). Days are {wins,losses} in date order.
+  function longestWinRange(days) {
+    let run=0,max=0;
+    for(const {wins,losses} of days) {
+      if(!losses) {run+=wins;max=Math.max(max,run);}
+      else {max=Math.max(max,run+wins);run=wins;}
+    }
+    // Can every day be ordered so that no winning run exceeds T? Keeping the
+    // fewest wins at the end of each day leaves the most room for the next.
+    const fits=T=>{
+      let carry=0;
+      for(const {wins,losses} of days) {
+        if(!losses) {carry+=wins;if(carry>T)return false;continue;}
+        const left=Math.max(0,wins-(T-carry)-(losses-1)*T);
+        if(left>T)return false;
+        carry=left;
+      }
+      return true;
+    };
+    let min=0;while(min<max&&!fits(min))min++;
+    return {min,max};
+  }
+
+  // history rows: {period:'YYYY-MM', points, ...}; extra fields are kept.
+  function careerHigh(history) {
+    const rows=history.filter(h=>Number.isFinite(h?.points));
+    if(!rows.length)return null;
+    const points=Math.max(...rows.map(h=>h.points));
+    const top=rows.filter(h=>h.points===points);
+    const periods=[...new Set(top.map(h=>h.period))].sort(compare);
+    return {points,period:periods[0],rows:top.filter(h=>h.period===periods[0]),months:periods.length};
+  }
+
+  function career(rows,pid,events=[],history=[],{formSize=10}={}) {
+    const eventIndex=Array.isArray(events)?new Map(events.map(e=>[e.id,e])):events;
+    const own=rows.filter(m=>m.p1===pid||m.p2===pid).sort(newestFirst);
+    const result=match=>{
+      const side=match.p1===pid?0:1,mine=match.score[side],theirs=match.score[1-side];
+      return {match,won:mine>theirs,opponent:side?match.p1:match.p2,score:[mine,theirs],date:match.date};
+    };
+    const days=[];
+    for(const match of [...own].reverse()) {
+      const r=result(match);
+      if(days.at(-1)?.date!==match.date)days.push({date:match.date,wins:0,losses:0});
+      days.at(-1)[r.won?'wins':'losses']++;
+    }
+    const dayOf=new Map(days.map(d=>[d.date,d]));
+    const season=match=>lookupIn(eventIndex,match.event)?.season;
+    const seasons=new Set(own.map(season).filter(Boolean));
+
+    let current=null;
+    if(days.length) {
+      const last=days.at(-1);
+      if(last.wins&&last.losses)current={result:null,min:0,max:0,day:{...last}};
+      else {
+        const key=last.wins?'wins':'losses',other=last.wins?'losses':'wins';
+        let min=0,i=days.length-1;
+        for(;i>=0&&!days[i][other];i--)min+=days[i][key];
+        current={result:last.wins?'W':'L',min,max:min+(i>=0?days[i][key]:0),day:{...last}};
+      }
+    }
+    const form=own.slice(0,formSize).map(m=>({...result(m),dayCount:dayOf.get(m.date).wins+dayOf.get(m.date).losses}));
+    const chronological=[...own].reverse();
+    const milestones=MILESTONES.filter(n=>n<=own.length).map(n=>{
+      const match=chronological[n-1],day=dayOf.get(match.date);
+      return {count:n,date:match.date,match,season:season(match)||null,dayCount:day.wins+day.losses};
+    });
+    const upcoming=MILESTONES.find(n=>n>own.length);
+    return {
+      played:own.length,
+      first:chronological[0]?.date||null,
+      last:own[0]?.date||null,
+      seasons:seasons.size,
+      form,
+      formRecord:{wins:form.filter(r=>r.won).length,losses:form.filter(r=>!r.won).length},
+      current,
+      longestWin:longestWinRange(days),
+      milestones,
+      next:upcoming?{count:upcoming,remaining:upcoming-own.length}:null,
+      high:careerHigh(history),
+    };
+  }
+  const api={summarize,career,careerHigh,longestWinRange,newestFirst};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.PofepaAthleteStats=api;
 })(globalThis);

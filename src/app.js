@@ -589,6 +589,65 @@ window.pofepaReady = (async () => {
         E(events.get(r.id).season)}</span></td><td class="number">${num(r.played)}</td><td class="number">${
         num(r.wins)}–${num(r.losses)}</td></tr>`).join('')),'epage',8,L('διοργανώσεις','competitions'))}</section></div>`;
   }
+  // Career-wide form, streaks, milestones and points high (PofepaAthleteStats.career).
+  // It sits above the season filter and always covers every archived season. rows
+  // are newest first, as in the match history; marks and milestones link to the
+  // season and history page (10 per page) that list the match.
+  function athleteCareer(id,rows,chartRows){
+    const c=PofepaAthleteStats.career(rows,id,events,chartRows.map(h=>({period:h.period,points:h.row[2],region:h.region,source:h.source})));
+    if(!c.played&&!c.high)return '';
+    const place=new Map(),seen=new Map();
+    for(const m of rows){const season=events.get(m.event)?.season,n=seen.get(season)||0;seen.set(season,n+1);place.set(m.id,{season,page:Math.floor(n/10)});}
+    const at=m=>{const {season,page}=place.get(m.id);
+      return href('player/'+id,{...(season?{season}:{}),...(page?{page}:{}),...(param('range')?{range:param('range')}:{})});};
+    const row=(label,value,cls='')=>`<div class="athlete-stat-row ${cls}"><span>${label}</span><span>${value}</span></div>`;
+    const span=({min,max})=>min===max?num(max):num(min)+'–'+num(max);
+    const results=(n,won)=>won?L(n===1?'νίκη':'νίκες',n===1?'win':'wins'):L(n===1?'ήττα':'ήττες',n===1?'loss':'losses');
+    const describe=r=>`${r.won?L('Νίκη','Win'):L('Ήττα','Loss')} ${r.score.join('–')} · ${L('αντίπαλος','opponent')}: ${
+      players.get(r.opponent)?.name||r.opponent} · ${datefmt(r.date)} · ${events.get(r.match.event)?.name||''}`;
+    const sameDay=c.form.some((r,i)=>c.form[i+1]?.date===r.date);
+    const strip=c.form.map((r,i)=>{
+      const cls=['form-mark',r.won?'won':'lost',i?'':'latest',i&&c.form[i-1].date!==r.date?'day-start':'',
+        c.form[i-1]?.date===r.date||c.form[i+1]?.date===r.date?'same-day':'',c.form[i+1]?.date===r.date?'day-joined':''].filter(Boolean).join(' ');
+      return `<li class="${cls}"><a href="${E(at(r.match))}" title="${E(describe(r))}" aria-label="${
+        E(describe(r)+' · '+L('Εμφάνιση στο ιστορικό αγώνων','Show in match history'))}"><span aria-hidden="true">${
+        r.won?L('Ν','W'):L('Η','L')}</span></a></li>`;
+    }).join('');
+    const current=c.current,uncertain=current&&(current.result===null||current.min!==current.max)||c.longestWin.min!==c.longestWin.max;
+    const currentValue=!current?'—':current.result===null?`<b>—</b><small class="stat-context">${
+      L(`Τελευταία ημέρα (${datefmt(current.day.date)}): ${num(current.day.wins)} Ν, ${num(current.day.losses)} Η`,
+        `Latest day (${datefmt(current.day.date)}): ${num(current.day.wins)} W, ${num(current.day.losses)} L`)}</small>`:
+      `<b class="${current.result==='W'?'won':'lost'}">${span(current)}</b> ${results(current.max,current.result==='W')}`;
+    const form=c.played?`<section class="panel panel-pad"><h3>${L('Φόρμα','Form')}</h3><div class="form-axis" aria-hidden="true"><span>${
+      L('Πιο πρόσφατος','Latest')} · ${datefmt(c.form[0].date)}</span><span>${datefmt(c.form.at(-1).date)}</span></div><ol class="form-strip" aria-label="${
+      E(L(`Τελευταίοι ${c.form.length} αγώνες, πρώτα ο πιο πρόσφατος`,`Latest ${c.form.length} matches, newest first`))}">${strip}</ol>${
+      row(L(`Τελευταίοι ${c.form.length} αγώνες`,`Last ${c.form.length} matches`),`<b>${num(c.formRecord.wins)}–${num(c.formRecord.losses)}</b>`)}${
+      row(L('Τρέχον σερί','Current streak'),currentValue)}${
+      row(L('Μεγαλύτερο σερί νικών','Longest winning streak'),c.longestWin.max?`<b>${span(c.longestWin)}</b> ${results(c.longestWin.max,true)}`:'—')}<p class="chart-note">${
+      sameDay?L('Η γραμμή κάτω από τα σημάδια ενώνει αγώνες της ίδιας ημέρας. ','The line under the marks joins matches played on the same day. '):''}${
+      uncertain?L('Η σειρά των αγώνων μέσα στην ίδια ημέρα δεν καταγράφεται· όπου επηρεάζει ένα σερί, δίνεται το εύρος από τη λιγότερο ευνοϊκή έως την πιο ευνοϊκή σειρά. ',
+        'The order of matches within a day is not recorded; where it affects a streak, the range runs from the least to the most favourable order. '):''}${
+      L('Ανεπίσημοι υπολογισμοί από τους αγώνες του αρχείου.','Unofficial, calculated from the archived matches.')}</p></section>`:'';
+    const high=c.high,first=rows.at(-1);
+    const highValue=high?`<b>${num(high.points,1)}</b><small class="stat-context">${month(high.period)} · ${
+      high.rows.map(h=>E(regionName(h.region))+(h.source?' · '+sourceLink(h.source):'')).join(' / ')}${
+      high.months>1?' · '+L(`και σε ${num(high.months-1)} ακόμη ${high.months===2?'μήνα':'μήνες'}`,`also in ${num(high.months-1)} later ${high.months===2?'month':'months'}`):''}</small>`:'—';
+    const ordinal=n=>L(num(n)+'ός αγώνας',num(n)+'th match');
+    const milestones=c.milestones.map(m=>row(ordinal(m.count),`<a href="${E(at(m.match))}">${datefmt(m.date)}</a>${
+      m.season?`<small class="stat-context">${E(m.season)}</small>`:''}`)).join('')+(c.next&&c.played?row(`<span class="muted">${ordinal(c.next.count)}</span>`,`<small>${
+      L(`απομένουν ${num(c.next.remaining)}`,`${num(c.next.remaining)} to go`)}</small>`):'');
+    const careerPanel=`<section class="panel panel-pad"><h3>${L('Πορεία στο αρχείο','Career in the archive')}</h3>${
+      row(L('Υψηλότεροι δημοσιευμένοι βαθμοί','Highest published points'),highValue,'best-win')}${
+      c.played?row(L('Πρώτος αγώνας στο αρχείο','First archived match'),`<a href="${E(at(first))}">${datefmt(c.first)}</a>`)+
+        row(L('Περίοδοι με αγώνες','Seasons with matches'),`<b>${num(c.seasons)}</b>`)+milestones:
+        `<p class="chart-note">${L('Δεν υπάρχουν αγώνες στο αρχείο.','No archived matches.')}</p>`}<p class="chart-note">${
+      L('Οι βαθμοί είναι η υψηλότερη τιμή που δημοσιεύθηκε στους γενικούς πίνακες του γραφήματος, όχι θέση κατάταξης. Οι αγώνες μετρώνται όπως υπάρχουν στο αρχείο και δεν είναι επίσημα στοιχεία.',
+        'Points are the highest value published in the general lists shown in the chart, not a ranking position. Matches are counted as archived; these are not official figures.')}</p></section>`;
+    return `<section class="athlete-career" aria-labelledby="athlete-form"><div class="section-title"><h2 id="athlete-form" tabindex="-1">${
+      L('Φόρμα & πορεία','Form & career')}</h2><span class="career-scope">${
+      L('Όλες οι περίοδοι · δεν αλλάζει με το φίλτρο περιόδου','All seasons · not affected by the season filter')}</span></div><div class="athlete-career-grid">${
+      form}${careerPanel}</div></section>`;
+  }
   function playerDetail(id) {
     const p=players.get(id);if(!p)return notFound();
     const rows=[...(matchesByPlayer.get(id)||[])].sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
@@ -616,6 +675,7 @@ window.pofepaReady = (async () => {
       (p.identity_conflict?`<div class="notice">${
         L('Ο ίδιος ΔΑΙ εμφανίζεται με διαφορετικά ονόματα στις πηγές. Οι διαφορετικές εγγραφές διατηρούνται χωριστές μέχρι να ελεγχθούν.','This registration number appears under different names in the sources. Those identities remain separate pending review.')}</div>`:'')+
       `<section class="panel panel-pad athlete-chart-panel" aria-labelledby="athlete-rankings">${historyChart(chartRows)}</section>`+
+      athleteCareer(id,rows,chartRows)+
       `<div class="toolbar athlete-season">${
         select('season',L('Περίοδος αγώνων','Match season'),[['',L('Όλες οι περίοδοι','All seasons')],...seasons.map(v=>[v,v])],param('season'))}<p class="chart-note">${
         num(s.played)} ${
