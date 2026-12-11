@@ -85,7 +85,7 @@ const count=(html,pattern)=>(html.match(pattern)||[]).length;
       assert.equal(count(html,/id="latest-workbook-upsets"/g),workbook.upsets.length?1:0);
     }
     if(latest.ranking)assert(html.includes('id="latest-ranking"')&&html.includes('id="latest-entries"')&&html.includes('id="latest-exits"'));
-    assert(html.includes(language==='el'?'Ανεπίσημη σύγκριση του αρχείου':'An unofficial comparison by this archive'),'upsets are labelled unofficial');
+    assert(!(language==='el'?/νεπίσημ/:/nofficial/).test(html),'no “unofficial” caveats');
 
     // An update that brought the newest workbook, made stale by a later change outside the weekly update.
     const singles={...workbook};delete singles.files;delete singles.period;delete singles.in_update;
@@ -100,7 +100,7 @@ const count=(html,pattern)=>(html.match(pattern)||[]).length;
     // New singles from elsewhere (a workbook already archived) get their own highlights beside the workbook's.
     const other=(await render('latest',language,{page:{...stale,workbook}})).html;
     assert(other.includes('id="latest-update-upsets"')&&other.includes('id="latest-workbook-upsets"'));
-    for(const page of [html,staleHtml])assert(page.includes(language==='el'?'(ανεπίσημη μέτρηση)':'(an unofficial count)'),'first appearances and milestones are labelled unofficial');
+    for(const page of [html,staleHtml])assert(!(language==='el'?/νεπίσημ/:/nofficial/).test(page),'first appearances and milestones carry no caveat');
 
     // No record yet: the page says so and home has no tile.
     const none=(await render('latest',language,{page:{...latest,update:null},teaser:null})).html;

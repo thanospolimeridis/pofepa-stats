@@ -114,7 +114,7 @@ if(fs.existsSync('dist/data/team-players.json.gz'))(async()=>{
     await context.window.pofepaReady;
     return {html:app.innerHTML,requests};
   };
-  const history=html=>html.slice(html.indexOf('<p class="notice team-spelling">'),html.indexOf('<div class="section-title"><h2 id="team-fixtures-title"'));
+  const history=html=>html.slice(html.indexOf('<section class="team-seasons"'),html.indexOf('<div class="section-title"><h2 id="team-fixtures-title"'));
   const hosted=embedded('index.html'),offline=embedded('offline.html');
   const newest=C.newestFixtureSeason(full.fixtures,id=>eventSeason.get(id));
   const teams=['c-8d4cde7c4115d0b8','c-7dbf3445eafeae98',full.fixtures.find(f=>eventSeason.get(f.event)===newest&&f.status==='scheduled'&&f.clubs[0]&&f.clubs[1]).clubs[0]];
@@ -124,20 +124,20 @@ if(fs.existsSync('dist/data/team-players.json.gz'))(async()=>{
     assert.deepEqual(b.requests,[],'The offline edition downloads nothing');
     for(const page of [a,b]){
       assert(!/undefined|NaN/.test(page.html),club+' leaks undefined or NaN');
-      assert(page.html.includes('Season by season')&&page.html.includes('Position (unofficial)'),club+' season table');
-      assert(page.html.includes('Everyone who has played for the team')&&page.html.includes('Line-ups exist only for about'),club+' athletes and their sources');
-      assert(page.html.includes('one spelling of the team name'),club+' explains that a renamed team is another club');
+      assert(page.html.includes('Season by season')&&page.html.includes('>Position<')&&!/nofficial/.test(page.html),club+' season table');
+      assert(page.html.includes('Everyone who has played for the team'),club+' athletes');
+      assert(!page.html.includes('team-spelling')&&!page.html.includes('Line-ups exist only for about'),club+' carries no caveat notes');
       assert(!/upcoming match/i.test(page.html),'Never “upcoming matches”');
     }
     assert(history(a.html).length>1000,club+' history sections found');
     assert.equal(history(a.html),history(b.html),club+' reads the same hosted and offline');
     const due=C.teamUnreported(full.fixtures,club,id=>eventSeason.get(id));
     assert.equal(a.html.includes('Not yet reported · '+newest),due.fixtures>0,club+' shows unreported fixtures only when it has some');
-    if(due.fixtures)assert(a.html.includes('deadlines are not confirmed match dates'),'Deadlines are not match dates');
+    assert(!a.html.includes('not confirmed match dates'),'No deadline caveat');
     const greek=await render(hosted,'team/'+club,'el');
     assert(!/undefined|NaN/.test(greek.html),club+' leaks undefined or NaN in Greek');
     assert.equal(greek.html.includes('Δεν έχει δηλωθεί αποτέλεσμα · '+newest),due.fixtures>0,club+' Greek label for fixtures not yet reported');
-    assert(greek.html.includes('Ανά σεζόν')&&greek.html.includes('Θέση (ανεπίσημη)')&&greek.html.includes('Όλοι οι αθλητές της ομάδας'),club+' Greek sections');
+    assert(greek.html.includes('Ανά σεζόν')&&greek.html.includes('>Θέση<')&&!/νεπίσημ/.test(greek.html)&&greek.html.includes('Όλοι οι αθλητές της ομάδας'),club+' Greek sections');
   }
   const home=await render(hosted,'home');
   assert(!home.requests.includes('data/team-players.json.gz'),'Only the team route downloads the team summary');

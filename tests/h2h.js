@@ -163,7 +163,7 @@ const clean = (route, page) => {
   }
   const sparse = open(hosted, 'h2h?p1=p-10&p2=p-5038');
   await sparse.ready;
-  assert(sparse.html.includes('No common opponents in the archive.') && sparse.html.includes('No meetings in the imported archive.'),
+  assert(sparse.html.includes('No common opponents in the archive.') && sparse.html.includes('No meetings in the archive.') && !sparse.html.includes('never played'),
     'An athlete with no matches gets plain empty states');
   console.log('Passed head-to-head checks.');
 })().catch(error => { console.error(error); process.exit(1); });

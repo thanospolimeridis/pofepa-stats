@@ -1310,12 +1310,9 @@ main:focus,main h1:focus{
 .fixture-round+.fixture-round{
   border-top:2px solid var(--line)
 }
-/* Computed (unofficial) league standings above the rounds. */
+/* Computed league standings above the rounds. */
 .league-standings{
   margin-bottom:32px
-}
-.league-standings .chart-note{
-  max-width:860px
 }
 .standings-group h3{
   padding:16px 20px;
@@ -1346,13 +1343,6 @@ main:focus,main h1:focus{
 }
 .standings-table td.team-name a:hover{
   color:var(--teal)
-}
-.standings-notice ul{
-  margin:6px 0 0;
-  padding-left:18px
-}
-.standings-notice li+li{
-  margin-top:5px
 }
 @media(max-width:720px){
   .standings-table{
@@ -2710,9 +2700,6 @@ td.latest-team a{
 }
 .team-season{
   white-space:nowrap
-}
-.team-spelling{
-  margin-top:8px
 }
 .team-season-table th[scope=rowgroup]{
   background:var(--paper);

@@ -89,14 +89,11 @@ for(const language of ['el','en']) for(const route of routes){
     const table=app.innerHTML.match(/<section class="league-standings"[\s\S]*?<\/section>/)?.[0];
     assert.equal(Boolean(table),standings.kind==='table',route+' shows computed standings only for a league with results');
     if(table){
-      assert((language==='el'?/μπορεί να διαφέρει από την επίσημη βαθμολογία/:/may differ from the official table/).test(table),'Standings are labelled unofficial');
+      assert(!/class="(chart-note|notice)|νεπίσημ|nofficial|επίσημη βαθμολογία|official table/.test(table),'Standings carry no caveat notes');
       assert.equal((table.match(/<tr><td class="number rank-num">/g)||[]).length,standings.groups.flat().length,'One row per team');
       assert(app.innerHTML.indexOf('class="league-standings"')<app.innerHTML.indexOf('class="fixture-round"'),'Standings come before the rounds');
-      if(eventId===leagues.kmaka){assert(table.includes('1η Αγωνιστική (15-25/4/2026)'),'The later phase is named');assert(!table.includes('rank-num">9<'),'Only the eight first-phase teams');}
-      if(eventId===leagues.unaligned)assert(table.includes('7η Αγωνιστική')&&table.includes('9η Αγωνιστική'),'Unaligned rounds are listed');
-      if(eventId===leagues.e1)assert(/ρεπό|byes/.test(table)&&/γραφές|spelling/.test(table),'Byes and merged spellings are explained');
+      if(eventId===leagues.kmaka)assert(!table.includes('rank-num">9<'),'Only the eight first-phase teams');
       if(eventId===leagues.dmak)assert.equal((table.match(/<div class="standings-group"><h3>/g)||[]).length,2,'One table per regional group');
-      if(eventId===leagues.current)assert(/χωρίς αποτέλεσμα|without a reported result/.test(table),'Scheduled fixtures are explained');
     }
     const tbody=[...app.innerHTML.replace(table||'','').matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)];
     assert.deepEqual(tbody.map(t=>(t[1].match(/<tr>/g)||[]).length),visible.map(g=>g.rows.length),'Round pagination must not split or lose fixtures');
