@@ -21,6 +21,13 @@ same numbers:
 Placeholder identities (`u-` ids: names the sources give without a linkable
 athlete) never hold a record, but their matches still count for their opponents,
 as they do on the athlete pages.
+
+The veterans (BET) and independents (ANE) views list the same records among the
+athletes of one division: an athlete's division is the one of their latest
+ranking category (division()), and their figures stay whole-career, matches
+against the other division included, so they still equal the athlete page. An
+upset belongs to the winner's division. Athletes never ranked in a division
+appear only in the overall lists.
 """
 from collections import defaultdict
 from datetime import date
@@ -30,12 +37,21 @@ from latest_update import upset, upset_order
 
 SCHEMA = 1
 TOP = 10
+DIVISIONS = ('BET', 'ANE')
+# The women's lists print the division in Greek capitals ('ΓΥΝ ΑΝΕ').
+LATIN = str.maketrans('ΑΒΕΝΤ', 'ABENT')
 # Fewest matches (and fewest 3–2 matches) for the two rate lists, per scope.
 MINIMUMS = {'all': {'matches': 200, 'deciding': 50}, 'season': {'matches': 20, 'deciding': 5}}
 
 
 def placeholder(pid):
     return pid.startswith('u-')
+
+
+def division(category):
+    """'BET' or 'ANE' from a ranking category such as 'BET 40-49' or 'ΓΥΝ ΑΝΕ'; None otherwise."""
+    words = (category or '').translate(LATIN).split()
+    return next((d for d in DIVISIONS if d in words), None)
 
 
 def longest_win_range(days):
@@ -124,9 +140,11 @@ def leaders(entries, value, order, row, reverse=False):
     return {'rows': rows, 'more_tied': tied, 'eligible': len(entries)}
 
 
-def scope_records(matches, season_of, rankings, periods, minimums, careers=True):
-    figures = athletes(matches, season_of)
-    people = [{'player': pid, **f} for pid, f in figures.items()]
+def scope_records(matches, season_of, rankings, periods, minimums, careers=True, holder=None, figures=None):
+    """The lists over `matches`; `holder(pid)` limits who may hold a record (every athlete when None)."""
+    figures = athletes(matches, season_of) if figures is None else figures
+    holds = holder or (lambda pid: True)
+    people = [{'player': pid, **f} for pid, f in figures.items() if holds(pid)]
     rate = lambda wins, total: Fraction(wins, total)
     lists = {
         'played': leaders(people, lambda e: e['played'], lambda e: (-e['played'], -e['wins'], e['player']),
@@ -158,10 +176,10 @@ def scope_records(matches, season_of, rankings, periods, minimums, careers=True)
                                    lambda e: {'player': e['player'], 'seasons': len(e['seasons']),
                                               'first': e['seasons'][0], 'last': e['seasons'][-1], 'played': e['played']})
     found = [u for u in (upset(m, rankings.get(m['id']), periods) for m in matches)
-             if u and not placeholder(u['winner']) and not placeholder(u['loser'])]
+             if u and not placeholder(u['winner']) and not placeholder(u['loser']) and holds(u['winner'])]
     # Largest gap first, then the newest, as on the What's new page.
     lists['upsets'] = leaders(found, lambda u: u['ranks'][0] - u['ranks'][1], upset_order, lambda u: u, reverse=True)
-    return {'matches': len(matches), 'athletes': len(figures), 'lists': lists}
+    return {'matches': len(matches), 'athletes': len(people), 'lists': lists}
 
 
 def coverage(data):
@@ -190,12 +208,21 @@ def page(data, rankings):
     seasons = sorted({season_of[m['event']] for m in data['matches'] if m['event'] in season_of})
     current = seasons[-1] if seasons else None
     in_season = [m for m in data['matches'] if season_of.get(m['event']) == current]
+    of = {p['id']: division(p.get('category')) for p in data.get('players', [])}
+    figures = {'all': athletes(data['matches'], season_of), 'season': athletes(in_season, season_of)}
+
+    def scopes(holder=None):
+        return {
+            'all': scope_records(data['matches'], season_of, rankings, periods, MINIMUMS['all'],
+                                 holder=holder, figures=figures['all']),
+            'season': scope_records(in_season, season_of, rankings, periods, MINIMUMS['season'], careers=False,
+                                    holder=holder, figures=figures['season']),
+        }
     return {
         'schema': SCHEMA, 'as_of': data['coverage']['as_of'], 'top': TOP, 'minimums': MINIMUMS,
         'coverage': coverage(data),
         'season': current,
-        'scopes': {
-            'all': scope_records(data['matches'], season_of, rankings, periods, MINIMUMS['all']),
-            'season': scope_records(in_season, season_of, rankings, periods, MINIMUMS['season'], careers=False),
-        },
+        'scopes': scopes(),
+        # The same lists among one division's athletes (beside `scopes`, so an older page still reads the file).
+        'divisions': {d: scopes(lambda pid, d=d: of.get(pid) == d) for d in DIVISIONS},
     }

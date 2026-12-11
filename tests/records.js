@@ -30,6 +30,33 @@ for(const [key,list] of Object.entries(records.scopes.all.lists))for(const row o
   if(key==='span')assert.deepEqual([row.first,row.last],[career.first,career.last],key+' '+id);
   if(key==='seasons')assert.equal(row.seasons,career.seasons,key+' '+id);
 }
+// Veterans and independents: the same lists among one division's athletes, with the same whole-career figures.
+const LATIN={'Α':'A','Β':'B','Ε':'E','Ν':'N','Τ':'T'};
+const divisionOf=id=>{const words=(players.get(id)?.category||'').replace(/[ΑΒΕΝΤ]/g,c=>LATIN[c]).split(' ');return ['BET','ANE'].find(d=>words.includes(d));};
+assert.deepEqual(Object.keys(records.divisions),['BET','ANE']);
+for(const [division,scopes] of Object.entries(records.divisions)){
+  assert.deepEqual(Object.keys(scopes),Object.keys(records.scopes),division+' has every scope');
+  for(const [name,scope] of Object.entries(scopes)){
+    assert.equal(scope.matches,records.scopes[name].matches,division+' '+name+' counts every match');
+    assert.deepEqual(Object.keys(scope.lists),Object.keys(records.scopes[name].lists),division+' '+name+' has every list');
+    for(const [key,list] of Object.entries(scope.lists)){
+      assert(list.rows.length<=records.top,division+' '+key);
+      for(const row of list.rows){
+        const id=key==='upsets'?row.winner:row.player;
+        assert.equal(divisionOf(id),division,`${division} ${name} ${key}: ${id} is in another division`);
+        if(name==='all'&&key!=='upsets'&&'played' in row)assert.equal(row.played,players.get(id).stats.played,division+' '+key+' '+id);
+      }
+    }
+    // The overall list's holders of this division keep their figures here.
+    for(const [key,list] of Object.entries(records.scopes[name].lists)){if(key==='upsets')continue;
+      const here=new Map(scope.lists[key].rows.map(r=>[r.player,r]));
+      for(const row of list.rows)if(divisionOf(row.player)===division){
+        assert(here.has(row.player),`${division} ${name} ${key} misses ${row.player}`);
+        const {rank,...figures}=row,{rank:_,...mine}=here.get(row.player);assert.deepEqual(mine,figures,key+' '+row.player);
+      }
+    }
+  }
+}
 // Nobody outside a list beats its last row (checked on the plain counts over every athlete).
 for(const [key,field] of [['played','played'],['wins','wins'],['deciding_wins','decidingWins']]){
   const last=all[key].rows.at(-1)[key==='deciding_wins'?'wins':key];
@@ -83,6 +110,14 @@ const count=(html,pattern)=>(html.match(pattern)||[]).length;
     const seasonHtml=(await render('records?scope=season',language)).html;
     assert.equal(count(seasonHtml,/class="panel tile records-tile"/g),6,'careers are all-time only');
     assert(seasonHtml.includes('aria-current="page">'+(language==='el'?'Περίοδος ':'Season ')),'the season chip is current');
+    for(const division of ['BET','ANE'])for(const scope of ['','scope=season&']){
+      const route='records?'+scope+'division='+division,page=(await render(route,language)).html;
+      const lists=records.divisions[division][scope?'season':'all'].lists;
+      assert(page.includes('aria-current="page">'+(division==='BET'?(language==='el'?'Βετεράνοι':'Veterans'):(language==='el'?'Ανεξάρτητοι':'Independent'))),route+' marks its division');
+      for(const row of lists.played.rows)assert(page.includes(`href="#player/${row.player}"`),route+' links each holder');
+      assert(page.includes(`href="#records?${scope.replace('&','&amp;')}division=${division==='BET'?'ANE':'BET'}"`),route+' keeps the scope when switching division');
+      assert.equal((await render(route,language,'offline.html')).html.replace(/<p class="side-note">.*?<\/p>/s,''),page.replace(/<p class="side-note">.*?<\/p>/s,''),route+' offline and hosted match');
+    }
     const offline=await render('records',language,'offline.html');
     assert.deepEqual(offline.requests,[],'the offline edition needs no download');
     assert.equal(offline.html.replace(/<p class="side-note">.*?<\/p>/s,''),html.replace(/<p class="side-note">.*?<\/p>/s,''),'offline and hosted pages match');

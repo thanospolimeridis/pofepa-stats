@@ -41,7 +41,7 @@ const leagues={kmaka:'e-121617516af9d9e1',unaligned:'e-95cea143e91b63b7',e1:'e-e
 routes.push(...Object.values(leagues).map(id=>'event/'+id));
 // Team history: many seasons (ΑΚΤΩΡ), a long name, and later pages of its lists.
 routes.push('team/c-8d4cde7c4115d0b8','team/c-7dbf3445eafeae98','team/c-8d4cde7c4115d0b8?athletepage=3&duepage=1');
-routes.push('records','records?scope=season','records?scope=nonsense');
+routes.push('records','records?scope=season','records?scope=nonsense','records?division=BET','records?scope=season&division=ANE','records?division=nonsense');
 // Head to head: one athlete only, an unknown second id, and a pair from two archive files.
 routes.push('h2h?p1=p-859','h2h?p1=p-859&p2=missing','h2h?p1=p-10&p2=p-114');
 const otherSeasonEvent=db.events.find(e=>e.kind==='singles'&&e.season==='2024-2025');

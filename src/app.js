@@ -1228,7 +1228,11 @@ window.pofepaReady = (async () => {
     const page=db.records;
     const head=pageHead(L('Ρεκόρ','Records'),L('Ρεκόρ από τους ατομικούς αγώνες του αρχείου.','Records from the singles matches in this archive.'));
     if(!page)return head+empty(L('Δεν υπάρχουν στοιχεία ρεκόρ.','No records are available.'));
-    const season=param('scope')==='season'&&page.season,scope=page.scopes[season?'season':'all'],lists=scope.lists;
+    const season=param('scope')==='season'&&page.season,division=page.divisions?.[param('division')]?param('division'):'';
+    const scope=(division?page.divisions[division]:page.scopes)[season?'season':'all'],lists=scope.lists;
+    // Scope and division chips; each keeps the other's choice.
+    const chip=(label,params,active)=>`<a href="${E(href('records',params))}" class="${active?'active':''}" ${active?'aria-current="page"':''}>${label}</a>`;
+    const keep=(key,value)=>value?{[key]:value}:{};
     const min=page.minimums[season?'season':'all'],short=s=>s.length===9?s.slice(0,5)+s.slice(7):s;
     const wl=(w,n)=>`${num(w)}–${num(n-w)}`;
     const tiles=[
@@ -1251,11 +1255,15 @@ window.pofepaReady = (async () => {
     ];
     return head+`${
       recordCoverage(page.coverage)}${
-      page.season?`<nav class="chips" aria-label="${L('Εύρος','Scope')}"><a href="#records" class="${season?'':'active'}" ${season?'':'aria-current="page"'}>${
-        L('Όλα τα χρόνια','All time')}</a><a href="${E(href('records',{scope:'season'}))}" class="${season?'active':''}" ${season?'aria-current="page"':''}>${
-        L('Περίοδος ','Season ')+E(short(page.season))}</a></nav>`:''}<p class="chart-note">${
+      page.season?`<nav class="chips" aria-label="${L('Εύρος','Scope')}">${
+        chip(L('Όλα τα χρόνια','All time'),keep('division',division),!season)}${
+        chip(L('Περίοδος ','Season ')+E(short(page.season)),{scope:'season',...keep('division',division)},season)}</nav>`:''}${
+      page.divisions?`<nav class="chips records-divisions" aria-label="${L('Κατηγορία','Division')}">${
+        chip(L('Όλοι οι αθλητές','All athletes'),keep('scope',season&&'season'),!division)}${
+        ['BET','ANE'].map(d=>chip(typeName(d),{...keep('scope',season&&'season'),division:d},division===d)).join('')}</nav>`:''}<p class="chart-note">${
       season?L(`Μόνο οι ${num(scope.matches)} αγώνες της περιόδου ${short(page.season)}, της νεότερης στο αρχείο.`,`Only the ${num(scope.matches)} matches of the ${short(page.season)} season, the newest in the archive.`):
         L(`Όλοι οι ${num(scope.matches)} ατομικοί αγώνες του αρχείου.`,`All ${num(scope.matches)} singles matches in the archive.`)} ${
+      division?typeName(division)+': '+plural(scope.athletes,'αθλητής','αθλητές','athlete','athletes')+'. ':''}${
       L('Ίδια τιμή, ίδια θέση. ','Equal figures share a rank. ')}${
       L('Η σειρά των αγώνων μέσα στην ίδια ημέρα δεν καταγράφεται· όπου επηρεάζει ένα σερί, δίνεται το εύρος από τη λιγότερο ευνοϊκή έως την πιο ευνοϊκή σειρά, και η κατάταξη γίνεται με τον μικρότερο αριθμό.',
         'The order of matches within a day is not recorded; where it affects a streak, the range runs from the least to the most favourable order, and the list is ranked by the lower figure.')}</p><div class="records-grid">${

@@ -171,6 +171,34 @@ class PageTests(unittest.TestCase):
         self.assertEqual((top['first'], top['last']), (own[0], own[-1]))
         self.assertEqual(lists['seasons']['rows'][0]['seasons'], 2)
 
+    def test_divisions(self):
+        self.assertEqual([records.division(c) for c in ('BET 40-49', 'ANE 70+', 'ΓΥΝ ΑΝΕ', 'ΓΥΝ BET', 'ΓΥΝ', '', None)],
+                         ['BET', 'ANE', 'ANE', 'BET', None, None, None])
+        data = catalog(self.matches)
+        data['players'] = [{'id': f'p-{i}', 'category': ['BET 50-59', 'ΓΥΝ ΑΝΕ', ''][i % 3]} for i in range(12)]
+        of = {p['id']: records.division(p['category']) for p in data['players']}
+        result = page(data, self.rankings)
+        self.assertEqual(list(result['divisions']), ['BET', 'ANE'])
+        for name, scopes in result['divisions'].items():
+            for scope, own in scopes.items():
+                overall = result['scopes'][scope]
+                self.assertEqual(own['matches'], overall['matches'], 'every match counts')
+                self.assertEqual(own['athletes'], sum(1 for pid, d in of.items() if d == name), name)
+                self.assertEqual(list(own['lists']), list(overall['lists']))
+                self.assertTrue(own['lists']['played']['rows'] and own['lists']['upsets']['rows'], name + ' ' + scope)
+                for key, lst in own['lists'].items():
+                    holder = 'winner' if key == 'upsets' else 'player'
+                    self.assertTrue(all(of.get(r[holder]) == name for r in lst['rows']), f'{name} {scope} {key}')
+                    # Whole-career figures: an overall holder of this division keeps the same row, rank aside.
+                    mine = {r[holder] if key != 'upsets' else r['match']: r for r in lst['rows']}
+                    for row in overall['lists'][key]['rows']:
+                        if of.get(row[holder]) == name and (row[holder] if key != 'upsets' else row['match']) in mine:
+                            other = mine[row[holder] if key != 'upsets' else row['match']]
+                            self.assertEqual({k: v for k, v in row.items() if k != 'rank'},
+                                             {k: v for k, v in other.items() if k != 'rank'})
+        self.assertEqual(page(catalog(self.matches), self.rankings)['divisions']['BET']['all']['lists']['played']['rows'], [],
+                         'no category, no division')
+
 
 if __name__ == '__main__':
     unittest.main()

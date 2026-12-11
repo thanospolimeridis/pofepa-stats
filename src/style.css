@@ -2789,6 +2789,10 @@ td.latest-team a{
   }
 }
 /* Records page. */
+/* The division chips sit just under the scope chips. */
+.chips+.records-divisions{
+  margin-top:-12px
+}
 .records-grid{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
