@@ -5,6 +5,10 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.9.1 — 2026-12-11
+
+- Remove caveat and disclaimer notes from the site
+
 ## 0.9.0 — 2026-12-10
 
 - Team pages: fixtures not yet reported, season by season, and who played
