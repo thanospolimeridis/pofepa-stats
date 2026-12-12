@@ -772,7 +772,7 @@ window.pofepaReady = (async () => {
       `<div class="toolbar athlete-season">${
         select('season',L('Περίοδος αγώνων','Match season'),[['',L('Όλες οι περίοδοι','All seasons')],...seasons.map(v=>[v,v])],param('season'))}<p class="chart-note">${
         num(s.played)} ${
-        L('αγώνες στο αρχείο. Η περίοδος αλλάζει τα στατιστικά και τους αγώνες. Το γράφημα έχει ξεχωριστό διάστημα.','archived matches. Season filters statistics and matches. The chart has its own date range.')}</p></div>`+
+        L('αγώνες στο αρχείο','archived matches')}</p></div>`+
       `<div class="athlete-results">${metric(s.played?num(s.wins):'—',L('Νίκες','Wins'),'win')}${
         metric(s.played?num(s.losses):'—',L('Ήττες','Losses'),'loss')}${
         metric(percent(s.winRate),L('Ποσοστό νικών','Win rate'))}</div>`+
@@ -1302,9 +1302,8 @@ window.pofepaReady = (async () => {
         chip(L('Όλοι οι αθλητές','All athletes'),keep('scope',season&&'season'),!division)}${
         ['BET','ANE'].map(d=>chip(typeName(d),{...keep('scope',season&&'season'),division:d},division===d)).join('')}</nav>`:''}<p class="chart-note">${
       season?L(`Μόνο οι ${num(scope.matches)} αγώνες της περιόδου ${short(page.season)}, της νεότερης στο αρχείο.`,`Only the ${num(scope.matches)} matches of the ${short(page.season)} season, the newest in the archive.`):
-        L(`Όλοι οι ${num(scope.matches)} ατομικοί αγώνες του αρχείου.`,`All ${num(scope.matches)} singles matches in the archive.`)} ${
-      division?typeName(division)+': '+plural(scope.athletes,'αθλητής','αθλητές','athlete','athletes')+'. ':''}${
-      L('Ίδια τιμή, ίδια θέση.','Equal figures share a rank.')}</p><div class="records-grid">${
+        L(`Όλοι οι ${num(scope.matches)} ατομικοί αγώνες του αρχείου.`,`All ${num(scope.matches)} singles matches in the archive.`)}${
+      division?' '+typeName(division)+': '+plural(scope.athletes,'αθλητής','αθλητές','athlete','athletes')+'.':''}</p><div class="records-grid">${
       tiles.join('')}</div>${recordUpsets(lists.upsets,season)}`;
   }
   const followLabel=on=>on?`<span aria-hidden="true">★</span> ${L('Ακολουθείτε','Following')}`:`<span aria-hidden="true">☆</span> ${L('Ακολούθηση','Follow')}`;
