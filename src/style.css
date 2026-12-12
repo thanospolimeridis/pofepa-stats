@@ -380,8 +380,10 @@ tr:last-child td{
 tbody tr:hover{
   background:var(--row-hover)
 }
+/* Names arrive in capitals: a lighter weight and a little tracking keep dense tables readable. */
 td a{
-  font-weight:650
+  font-weight:550;
+  letter-spacing:.015em
 }
 td .meta,.tile-list .meta{
   font-size:13px;
@@ -1633,6 +1635,8 @@ main:focus,main h1:focus{
 }
 .athlete-name strong{
   display:block;
+  font-weight:550;
+  letter-spacing:.015em;
   overflow-wrap:anywhere
 }
 .athlete-name>span{
@@ -2851,7 +2855,8 @@ td.latest-team a{
   font-variant-numeric:tabular-nums
 }
 .records-list .grow a{
-  font-weight:650
+  font-weight:550;
+  letter-spacing:.015em
 }
 .records-detail{
   display:block;
