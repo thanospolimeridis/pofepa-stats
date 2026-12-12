@@ -177,7 +177,7 @@ window.pofepaReady = (async () => {
       external(VISITS_PRIVACY_URL,L('Πολιτική απορρήτου της GoatCounter','GoatCounter privacy policy'))}</p>`;
   }
   const empty=text=>`<div class="empty">${E(text||L('Δεν βρέθηκαν εγγραφές για αυτά τα φίλτρα.','No records match these filters.'))}</div>`;
-  const table=(heads,body)=>`<div class="table-wrap"><table><thead><tr>${
+  const table=(heads,body,cls='')=>`<div class="table-wrap"><table${cls?` class="${cls}"`:''}><thead><tr>${
     heads.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
   const field=(name,label,value,placeholder='')=>`<div class="field grow"><label for="filter-${name}">${
     E(label)}</label><input id="filter-${name}" data-filter="${name}" type="search" value="${E(value)}" placeholder="${
@@ -834,7 +834,7 @@ window.pofepaReady = (async () => {
         return `<div class="competition-kind" data-competition-type="${type}"><h3>${label}</h3>`+table([L('Διοργάνωση','Competition'),L('Περίοδος','Season'),L('Προβολή','View'),L('Συναντήσεις','Matches')],competitions.map(e=>`<tr><td class="player-cell">${
           link('event/'+e.id,eventTitle(e))}</td><td>${e.season}</td><td>${
           e.kind==='singles'?L('Ατομικά αποτελέσματα','Singles results'):e.competition_type==='cup'?L('Αποτελέσματα κυπέλλου','Cup results'):L('Ανά αγωνιστική','By matchday')}</td><td class="number">${
-          num(matchCount(e))}</td></tr>`).join(''))+'</div>';
+          num(matchCount(e))}</td></tr>`).join(''),'competition-list')+'</div>';
       }).join('');
       return `<section class="competition-group" aria-labelledby="competition-${E(region.id)}"><h2 id="competition-${
         E(region.id)}">${E(competitionRegionName(region.id))}</h2>${sections}</section>`;
@@ -1178,7 +1178,7 @@ window.pofepaReady = (async () => {
         plural(fixtures.length,'αποτέλεσμα','αποτελέσματα','result','results')}</span></div>${
         table([L('Γηπεδούχος','Home team'),L('Σκορ','Score'),L('Φιλοξενούμενος','Away team'),...(dated?[L('Ημερομηνία αγώνα','Match date')]:[])],fixtures.map(f=>`<tr><td class="latest-team">${
           teamCell(f.clubs[0],f.home)}</td><td class="score">${f.score.join(' – ')}</td><td class="latest-team">${
-          teamCell(f.clubs[1],f.away)}</td>${dated?`<td>${f.date?datefmt(f.date):'—'}</td>`:''}</tr>`).join(''))}</section>`;
+          teamCell(f.clubs[1],f.away)}</td>${dated?`<td>${f.date?datefmt(f.date):'—'}</td>`:''}</tr>`).join(''),'latest-fixtures')}</section>`;
     }).join('');
   }
   function latestRanking(r,u){

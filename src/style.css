@@ -2881,3 +2881,54 @@ td.latest-team a{
     display:none
   }
 }
+/* Tables stacked on one page share fixed column widths, so their columns line up
+   from one table to the next whatever the names in them. */
+.competition-list,.latest-fixtures{
+  table-layout:fixed
+}
+.competition-list td,.latest-fixtures td{
+  overflow-wrap:break-word
+}
+.competition-list th:nth-child(2){
+  width:120px
+}
+.competition-list th:nth-child(3){
+  width:210px
+}
+.competition-list th:nth-child(4){
+  width:130px;
+  text-align:right
+}
+.latest-fixtures th:nth-child(2){
+  width:110px
+}
+.latest-fixtures th:nth-child(4){
+  width:170px
+}
+@media(max-width:720px){
+  .competition-list th:nth-child(2){
+    width:84px
+  }
+  .competition-list th:nth-child(3),.competition-list td:nth-child(3){
+    display:none
+  }
+  .competition-list th:nth-child(4){
+    width:118px
+  }
+  .latest-fixtures th,.latest-fixtures td{
+    padding-left:8px;
+    padding-right:8px
+  }
+  .latest-fixtures th,.latest-fixtures .latest-team{
+    font-size:13px
+  }
+  .latest-fixtures th:first-child,.latest-fixtures td:first-child{
+    padding-left:14px
+  }
+  .latest-fixtures th:nth-child(2){
+    width:62px
+  }
+  .latest-fixtures th:nth-child(4){
+    width:96px
+  }
+}
