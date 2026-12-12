@@ -604,9 +604,16 @@ window.pofepaReady = (async () => {
     const ticks=[];for(let v=low;v<=high+step/2;v+=step)ticks.push(v);
     const points=shown.map(h=>[x(time(h)),y(h.row[2])]);
     const xticks=[];
-    const start=new Date(t0),end=new Date(t1),total=(end.getUTCFullYear()-start.getUTCFullYear())*12+end.getUTCMonth()-start.getUTCMonth(),monthStep=[1,2,3,6,12,24,36].find(n=>total/n<=Math.max(1,Math.min(6,Math.floor((right-left)/100))))||48;
+    const start=new Date(t0),end=new Date(t1),total=(end.getUTCFullYear()-start.getUTCFullYear())*12+end.getUTCMonth()-start.getUTCMonth(),most=Math.max(1,Math.min(6,Math.floor((right-left)/100)));
+    // At most one date label per 100 units of plot, so two never meet; a history too long for
+    // the listed steps takes whole years. A label past the right edge is set back to end there.
+    const monthStep=[1,2,3,6,12,24,36].find(n=>total/n<=most)||Math.ceil(total/most/12)*12;
     for(let i=0;i<=total;i+=monthStep){const t=Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+i,1);if(t>=t0&&t<=t1)xticks.push(t);}
     const label=h=>(pair?lines[h.line].name+' · ':'')+month(h.period)+': '+num(h.row[2],3)+' '+L('βαθμοί','points');
+    const labelWidth=60,atEnd=t=>x(t)+labelWidth/2>width;
+    let labelled=-Infinity;
+    const dated=new Set(xticks.filter(t=>{const from=atEnd(t)?x(t)-labelWidth:x(t)-labelWidth/2;
+      if(from<labelled+6)return false;labelled=from+labelWidth;return true;}));
     // Line 0 keeps the athlete chart's circles; line 1 has diamonds and a dashed line.
     const marker=(cx,cy,i,extra='')=>i?`<rect x="${cx-4.5}" y="${cy-4.5}" width="9" height="9" transform="rotate(45 ${cx} ${cy})" class="rank-mark-1"${extra}/>`:
       `<circle cx="${cx}" cy="${cy}" r="3.5"${extra?' class="rank-mark-0"':''}${extra}/>`;
@@ -626,8 +633,8 @@ window.pofepaReady = (async () => {
         L('Ιστορικό βαθμών κατάταξης · τα βέλη μετακινούν ανάμεσα στα σημεία','Ranking points history · arrow keys move between points')}" aria-describedby="ranking-readout">${
       ticks.map(v=>`<path d="M${left} ${y(v)}H${right}" class="rank-grid"/><text x="${left-12}" y="${
         y(v)+4}" text-anchor="end">${num(v,1)}</text>`).join('')}${
-      xticks.map(t=>`<path d="M${x(t)} 22V282" class="rank-grid"/><text x="${x(t)}" y="312" text-anchor="${
-        x(t)>right-30?'end':'middle'}">${E(month(new Date(t).toISOString().slice(0,7)))}</text>`).join('')}${polylines}${
+      xticks.map(t=>`<path d="M${x(t)} 22V282" class="rank-grid"/>${dated.has(t)?`<text x="${x(t)}" y="312" text-anchor="${
+        atEnd(t)?'end':'middle'}">${E(month(new Date(t).toISOString().slice(0,7)))}</text>`:''}`).join('')}${polylines}${
       marks}</svg></div><p class="ranking-readout" id="ranking-readout" aria-live="polite">${
       E(readout)}</p><p class="chart-note">${shown.length} / ${rows.length} ${
       L('δημοσιευμένα σημεία · Αγγίξτε ένα σημείο ή χρησιμοποιήστε τα βέλη στο γράφημα για λεπτομέρειες.','published points · Tap a point, or use the arrow keys on the chart, for details.')}</p>`;
