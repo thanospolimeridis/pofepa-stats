@@ -1402,7 +1402,8 @@ window.pofepaReady = (async () => {
   }
   function header(){const active={player:'players',team:'events',event:'events'}[current.name]||current.name;
     return `<header class="topbar"><div class="top-inner"><a class="brand" href="#home"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m19 18 8 9" style="stroke:var(--gold)" stroke-width="5"/><ellipse cx="13" cy="12" rx="10" ry="9" style="fill:var(--mint)"/><circle cx="27" cy="5" r="3" style="fill:var(--on-brand)"/></svg></span><span><b>POFEPA <span>STATS</span></b><small>${
-      L('ΑΓΩΝΕΣ & ΑΘΛΗΤΕΣ','MATCHES & PLAYERS')}</small></span></a><nav class="nav" aria-label="${
+      L('ΑΓΩΝΕΣ & ΑΘΛΗΤΕΣ','MATCHES & PLAYERS')}</small></span></a><button type="button" class="nav-more" aria-expanded="false" aria-controls="site-nav" aria-label="${
+      L('Όλες οι ενότητες','All sections')}" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><nav class="nav" id="site-nav" aria-label="${
       L('Κύρια πλοήγηση','Main navigation')}">${
       [...navItems,...(followCount()||current.name==='following'?[['following','Ακολουθώ','Following']]:[])].map(([r,el,en])=>`<a href="#${r}" class="${active===r?'active':''}" ${
         active===r?'aria-current="page"':''}>${L(el,en)}</a>`).join('')}</nav><button class="lang" id="lang" aria-label="${
@@ -1421,12 +1422,23 @@ window.pofepaReady = (async () => {
   // The language button sits outside the scrolling nav so it stays visible on
   // narrow screens. Keep the active section in view and fade clipped edges.
   function navEdges(nav){
-    const hidden=nav.scrollWidth-nav.clientWidth;
-    nav.classList.toggle('fade-start',nav.scrollLeft>1);
-    nav.classList.toggle('fade-end',hidden-nav.scrollLeft>1);
+  // A row too narrow for every section also gets a button that opens the whole
+  // list in place; it is in the page only while something is out of sight.
+    const hidden=nav.scrollWidth-nav.clientWidth,open=nav.classList.contains('open');
+    const more=nav.parentElement?.querySelector?.('.nav-more');
+    if(more)more.hidden=!open&&hidden<=1;
+    nav.classList.toggle('fade-start',!open&&nav.scrollLeft>1);
+    nav.classList.toggle('fade-end',!open&&hidden-nav.scrollLeft>1);
+  }
+  function toggleNav(button){
+    const nav=app.querySelector('.nav');if(!nav)return;
+    const open=nav.classList.toggle('open');
+    button.setAttribute('aria-expanded',String(open));
+    if(open)navEdges(nav);else syncNav();
   }
   function syncNav(){const nav=app.querySelector?.('.nav');if(!nav)return;const active=nav.querySelector('[aria-current]');
     if(active&&nav.scrollWidth>nav.clientWidth){
+    navEdges(nav);
       const a=active.getBoundingClientRect(),n=nav.getBoundingClientRect();
       if(a.left<n.left||a.right>n.right)nav.scrollLeft+=a.left-n.left-(n.width-a.width)/2;
     }
@@ -1596,6 +1608,7 @@ window.pofepaReady = (async () => {
     }
     if(button.dataset.jump){jumpToSection(button.dataset.jump);return;}
     if(button.id==='retry')render();
+    if(button.classList?.contains('nav-more')){toggleNav(button);return;}
     if(button.id==='reload')location.reload();
     if(button.id==='lang'){lang=lang==='el'?'en':'el';try{localStorage.setItem('pofepa-lang',lang);}catch{}render();}
     if(button.dataset.page!==undefined){

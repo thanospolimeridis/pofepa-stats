@@ -280,7 +280,43 @@ small{
 .nav a:focus-visible{
   outline-offset:-3px
 }
+/* Opens the whole menu in place when the row is too narrow for every section. */
+.nav-more{
+  order:1;
+  display:grid;
+  place-items:center;
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  /* Pinned to the first row, so it stays under the finger when the opened menu makes the bar taller. */
+  align-self:flex-start;
+  margin:10px 0 0 4px;
+  padding:0;
+  background:transparent;
+  color:var(--on-brand);
+  border:1px solid var(--brand-edge);
+  border-radius:10px
+}
+.nav-more[hidden]{
+  display:none
+}
+.nav-more svg{
+  width:20px;
+  height:20px
+}
+.nav-more[aria-expanded="true"]{
+  background:var(--raised)
+}
+.nav-more[aria-expanded="true"] svg{
+  transform:rotate(180deg)
+}
+.nav.open{
+  flex-wrap:wrap;
+  overflow:visible;
+  row-gap:4px
+}
 .lang{
+  order:2;
   background:transparent;
   color:var(--on-brand);
   border:1px solid var(--brand-edge);
@@ -1016,9 +1052,14 @@ summary{
   }
   .nav{
     order:2;
-    width:100%;
+    flex:1 1 calc(100% - 48px);
+    min-width:0;
     justify-content:flex-start;
     padding:6px 0 10px
+  }
+  .nav-more{
+    order:3;
+    margin-top:6px
   }
   .lang{
     order:1;
@@ -2686,6 +2727,9 @@ p.latest-teaser{
 }
 td.upset{
   min-width:0
+  .nav-more{
+    display:none
+  }
 }
 td.upset+td.number{
   white-space:normal
@@ -2699,7 +2743,11 @@ td.upset small{
   font-variant-numeric:tabular-nums
 }
 td.upset .score{
+  .nav.open{
+    flex-wrap:nowrap
+  }
   display:inline-block;
+    order:0;
   margin:0 10px
 }
 td.latest-team a{
