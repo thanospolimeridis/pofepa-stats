@@ -62,7 +62,61 @@
   --font-display:inherit;
   font-family:var(--font);
   color:var(--ink);
-  font-synthesis:none
+  font-synthesis:none;
+  color-scheme:light
+}
+/* Dark theme, for a device set to dark: the same roles on a night-blue ground.
+   Buttons and filled chips turn light, so their text turns dark (--on-accent).
+   A cup draw stays a white sheet: it is the source's own drawing. */
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0b1322;
+    --paper:#121d30;
+    --ink:#e8eef8;
+    --muted:#9aabc4;
+    --line:#26364f;
+    --brand:#143a73;
+    --teal:#7cb4f5;
+    --light:#1c2d49;
+    --red:#f2877d;
+    --raised:#1d4c8f;
+    --tile:#143a73;
+    --subtle:#b9c6da;
+    --soft:#18253b;
+    --shadow:0 5px 22px #0006;
+    --on-accent:#0b1b33;
+    --accent-hover:#9cc6f7;
+    --accent-ink:#9cc6f7;
+    --won:#43b581;
+    --lost:#e5766d;
+    --lost-track:#47262a;
+    --focus:#fbbf24;
+    --row-line:#1f2e47;
+    --row-hover:#172539;
+    --rank-ink:#8fa3c2;
+    --input-line:#34465f;
+    --neutral-bg:#1d2a40;
+    --neutral-ink:#b8c4d8;
+    --notice-bg:#2a2415;
+    --notice-ink:#ecd6a6;
+    --code-bg:#1a2842;
+    --footer-bg:#0e1829;
+    --track:#243349;
+    --segment:#1a2840;
+    --avatar-bg:#1d2e4b;
+    --tint:#152238;
+    --bracket-bg:#101a2c;
+    --bracket-line:#5d7aa6;
+    --bracket-edge:#31466a;
+    --champion-edge:#4d77b0;
+    --grid-line:#22314a;
+    --chart-line:#8fc0ff;
+    --point-halo:#8fc0ff40;
+    --draw-hover:#7cb4f533;
+    --pop-shadow:rgba(0,0,0,.55);
+    --select-arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239aabc4' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    color-scheme:dark
+  }
 }
 *{
   box-sizing:border-box
@@ -781,6 +835,11 @@ select{
 }
 .rank-pair{
   --pair-b:#c2410c
+}
+@media(prefers-color-scheme:dark){
+  .rank-pair{
+    --pair-b:#fb923c
+  }
 }
 .rank-pair .rank-line.rank-line-1{
   stroke:var(--pair-b);

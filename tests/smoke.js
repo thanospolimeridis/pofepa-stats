@@ -224,11 +224,34 @@ for(const language of ['el','en']){
   assert(home.includes(el?'Πηγή · γραμμή ':'Source · row '),'A source link says its number is a row');
   const team=rendered.get(language+':team/'+db.clubs[0].id);
   assert(!team.includes(el?'Ομάδα στην πηγή':'Team in source'),'A team’s roster does not repeat the team on every row');
+  // Page headers: no page repeats the site name above its title; team and competition pages open with the dark header and a trail of links.
+  for(const [route,html] of rendered)if(route.startsWith(language+':'))assert(!html.includes('<div class="eyebrow">POFEPA STATS</div>'),'No page repeats the site name above its title: '+route);
+  const crumb=html=>(html.match(/<nav class="breadcrumb"[\s\S]*?<\/nav>/)||[''])[0];
+  assert(team.includes('class="profile-head athlete-hero"')&&crumb(team).includes('href="#events"'),'A team page opens with the dark header under a link back to the competitions');
+  assert(!team.includes(el?'Η σύνθεση βασίζεται':'The roster is based'),'The team roster carries its month in the heading, not a note');
+  const league=rendered.get(language+':event/'+leagues.current);
+  assert(league.includes('class="profile-head athlete-hero"')&&league.includes(el?'<div class="eyebrow">Πρωτάθλημα</div>':'<div class="eyebrow">League</div>'),'A league page opens with the dark header and its kind');
+  assert(count(crumb(league),/<a /g)===2&&crumb(league).includes('href="#events?region='),'A league’s trail links the competitions and its region');
+  assert(crumb(profile('')).includes('href="#players"'),'An athlete page links back to the athletes');
+  // Home charts: the ranking bars span first to tenth, and every third month under the chart is named.
+  const bars=[...lead.matchAll(/class="pts-bar" aria-hidden="true"><i style="width:(\d+)%"/g)].map(m=>Number(m[1]));
+  assert(bars.length===10&&bars[0]===100&&Math.min(...bars)===20&&bars.every((w,i)=>!i||w<=bars[i-1]),'The home ranking bars run from the first athlete’s 100% down to the tenth’s 20%');
+  const monthLabels=[...home.match(/class="month-bars"[\s\S]*?<\/div>/)[0].matchAll(/<small>([^<]*)<\/small>/g)].map(m=>m[1]);
+  assert.deepEqual(monthLabels.map(Boolean),[0,3,6,9,12].reduce((a,i)=>(a[i]=true,a),Array(13).fill(false)),'Every third month is named, the newest included');
+  assert(monthLabels.filter(Boolean).every(m=>m.length>1),'Month labels are not single letters');
+  // Stacked tables share a fixed layout so their columns line up.
+  assert(rendered.get(language+':events').includes('<table class="competition-list">'),'The competitions list uses the shared column layout');
   // Match rows carry each player's games beside the name; score bars scale to the most frequent score.
   assert(count(home,/<td class="match-players">/g)>0,'Home lists recent matches');
   for(const html of [home,profile('')])assert.equal(count(html,/class="set-score"/g),2*count(html,/<td class="match-players">/g),'Every player in a match row carries their games');
   const widths=[...profile('').matchAll(/<span class="score-bar (?:won|lost)" aria-hidden="true"><i style="width:(\d+)%">/g)].map(m=>Number(m[1]));
   assert(widths.length>0&&Math.max(...widths)===100&&widths.every(w=>w>=0&&w<=100),'Score bars scale to the most frequent score');
+}
+// The dark theme follows the device: one token block under the media query, and a browser-bar colour for each scheme.
+{
+  const page=fs.readFileSync('dist/index.html','utf8');
+  assert(/@media\(prefers-color-scheme:dark\)\{\s*:root\{[^}]*--bg:[^}]*color-scheme:dark/.test(page),'The page carries dark values for its colour tokens');
+  assert.equal((page.match(/<meta name="theme-color"/g)||[]).length,2,'One browser-bar colour per colour scheme');
 }
 console.log(`Passed domain checks and ${routes.length*2} route/language renders.`);
 
