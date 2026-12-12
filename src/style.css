@@ -2495,9 +2495,13 @@ main:focus,main h1:focus{
   background:var(--mint)
 }
 .month-bars small{
+  display:flex;
+  justify-content:center;
+  height:15px;
   font-size:11px;
-  color:var(--month-label);
-  text-align:center
+  line-height:15px;
+  white-space:nowrap;
+  color:var(--month-label)
 }
 p.tile-note{
   margin:10px 0 0;

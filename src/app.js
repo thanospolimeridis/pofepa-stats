@@ -442,13 +442,14 @@ window.pofepaReady = (async () => {
   }
   function homeRanking(list,latest,previous){
     const rows=[...latest.rows].sort(byPosition),top=rows.slice(0,10),prevRows=previous?.rows?new Map(previous.rows.map(r=>[r[0],r])):null;
-    const most=Math.max(...top.map(r=>r[2]||0),1),short=p=>new Intl.DateTimeFormat(lang==='el'?'el-GR':'en-GB',{month:'short',timeZone:'UTC'}).format(new Date(p+'-01T12:00:00Z'));
+    // The bars span the gap between the first and the tenth: from zero the ten would look alike.
+    const most=Math.max(...top.map(r=>r[2]||0),1),least=Math.min(...top.map(r=>r[2]||0)),bar=v=>most>least?Math.round(20+80*((v||0)-least)/(most-least)):100,short=p=>new Intl.DateTimeFormat(lang==='el'?'el-GR':'en-GB',{month:'short',timeZone:'UTC'}).format(new Date(p+'-01T12:00:00Z'));
     const heads=['#',L('Αθλητής','Player'),L('Βαθμοί','Points'),...(prevRows?[E(short(previous.period)+' → '+short(latest.period))]:[]),L('Νίκες–ήττες','Won–lost')];
     return `<section class="panel lead-ranking" aria-labelledby="home-ranking-title"><h2 id="home-ranking-title" class="sr-only">${
       E(listName(list))}</h2>`+table(heads,top.map(r=>{const s=statsByPlayer.get(r[0]),p=players.get(r[0]);
       return `<tr><td class="rank-num ${r[1]!==null&&r[1]<=3?'rank-top':''}">${r[1]??'—'}</td><td class="player-cell">${
         pLink(r[0])}<span class="meta">${cLink(r[3])}${p.registration?' · '+L('ΔΑΙ','ID')+' '+E(p.registration):''}</span></td><td class="points-cell"><span class="pts-bar" aria-hidden="true"><i style="width:${
-        Math.max(0,Math.round((r[2]||0)/most*100))}%"></i></span><b>${num(r[2],3)}</b></td>${
+        bar(r[2])}%"></i></span><b>${num(r[2],3)}</b></td>${
         prevRows?`<td>${movement(r[1],prevRows.get(r[0])?.[1],prevRows.has(r[0]))}</td>`:''}<td class="number muted">${
         s?.played?num(s.wins)+'–'+num(s.losses):'—'}</td></tr>`;}).join(''))+`<a class="panel-foot" href="${
       E(href('rankings',rankingsParams(list)))}">${L('Ολόκληρος ο πίνακας','The full table')} · ${num(rows.length)} ${L('αθλητές','players')} →</a></section>`;
@@ -472,12 +473,13 @@ window.pofepaReady = (async () => {
     const months=[];let [y,m]=last.split('-').map(Number);
     for(let i=0;i<13;i++){months.unshift(`${y}-${String(m).padStart(2,'0')}`);if(--m===0){m=12;y--;}}
     const most=Math.max(...months.map(k=>counts.get(k)||0),1),peak=months.reduce((a,b)=>(counts.get(b)||0)>(counts.get(a)||0)?b:a);
-    const narrow=k=>new Intl.DateTimeFormat(lang==='el'?'el-GR':'en-GB',{month:'narrow',timeZone:'UTC'}).format(new Date(k+'-01T12:00:00Z'));
+    // Every third month is named, counting back from the newest: single letters cannot tell June from July.
+    const label=(k,i)=>(months.length-1-i)%3?'':new Intl.DateTimeFormat(lang==='el'?'el-GR':'en-GB',{month:'short',timeZone:'UTC'}).format(new Date(k+'-01T12:00:00Z'));
     return `<section class="panel tile tile-dark" aria-labelledby="home-months"><h2 id="home-months">${
       L('Αγώνες ανά μήνα','Matches per month')}</h2><p>${E(month(months[0]))} – ${E(month(last))}</p><div class="month-bars" role="img" aria-label="${
       E(L('Κορυφή','Peak')+': '+num(counts.get(peak)||0)+' '+L('αγώνες','matches')+', '+month(peak))}">${
-      months.map(k=>`<span class="${k===last?'partial':''}" title="${E(month(k)+': '+num(counts.get(k)||0))}"><i style="height:${
-        Math.round((counts.get(k)||0)/most*100)}%"></i><small>${E(narrow(k))}</small></span>`).join('')}</div><p class="tile-note">${
+      months.map((k,i)=>`<span class="${k===last?'partial':''}" title="${E(month(k)+': '+num(counts.get(k)||0))}"><i style="height:${
+        Math.round((counts.get(k)||0)/most*100)}%"></i><small>${E(label(k,i))}</small></span>`).join('')}</div><p class="tile-note">${
       L('Ο τελευταίος μήνας έχει αποτελέσματα έως','The last month has results through')} ${datefmt(db.coverage.match_date_max)}.</p></section>`;
   }
   function homeRegions(season){
