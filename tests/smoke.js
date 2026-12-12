@@ -121,6 +121,8 @@ for(const language of ['el','en']) for(const route of routes){
     assert(app.innerHTML.includes('id="competition-crete"'));
     assert(app.innerHTML.includes('id="competition-central-macedonia"'));
     assert(!app.innerHTML.includes('id="competition-unspecified"'));
+    for(const section of app.innerHTML.split('data-competition-type="').slice(1).filter(k=>!k.startsWith('cup')))
+      assert(!section.split('</table>')[0].includes('<td class="number">0</td>'),'Only a cup, for its draw, is listed with nothing archived');
   }
   if(route==='events?region=crete&season=2025-2026'){
     assert.equal((app.innerHTML.match(/class="competition-group"/g)||[]).length,1);
@@ -215,7 +217,13 @@ for(const language of ['el','en']){
   assert(women.includes('href="#rankings?class=WOMEN"')&&women.includes('aria-current="page">'+(language==='el'?'Γυναίκες':'Women')+'</a>'),'A chosen list is shown and marked current');
   assert.equal(rendered.get(language+':home?list=nonsense').match(/<section class="panel lead-ranking"[\s\S]*?<\/section>/)[0],lead,'An unknown list falls back to the overall ranking');
   const rankings=rendered.get(language+':rankings');
-  assert(rankings.includes('<span class="badge neutral">'),'Full ranking tables keep the category column');
+  assert(!rankings.includes('<span class="badge neutral">'),'A list of one category does not repeat it on every row');
+  assert(rendered.get(language+':rankings?class=GENERAL').includes('<span class="badge neutral">'),'The general list keeps each athlete’s category');
+  const el=language==='el';
+  assert(home.match(/<section class="panel tile" aria-labelledby="home-gainers">[\s\S]*?<\/section>/)[0].includes('<span class="meta">'+(el?'Θέση ':'Position ')),'Points gainers label their change of position');
+  assert(home.includes(el?'Πηγή · γραμμή ':'Source · row '),'A source link says its number is a row');
+  const team=rendered.get(language+':team/'+db.clubs[0].id);
+  assert(!team.includes(el?'Ομάδα στην πηγή':'Team in source'),'A team’s roster does not repeat the team on every row');
   // Match rows carry each player's games beside the name; score bars scale to the most frequent score.
   assert(count(home,/<td class="match-players">/g)>0,'Home lists recent matches');
   for(const html of [home,profile('')])assert.equal(count(html,/class="set-score"/g),2*count(html,/<td class="match-players">/g),'Every player in a match row carries their games');

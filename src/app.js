@@ -109,7 +109,7 @@ window.pofepaReady = (async () => {
     return /^https?:\/\//.test(url||'')?`<a class="${cls}" href="${E(url)}" target="_blank" rel="noopener noreferrer">${
       E(text)}</a>`:'—';
   }
-  const sourceLink=(id,row)=>external(sources.get(id)?.url,L('Πηγή','Source')+(row?' · '+row:''));
+  const sourceLink=(id,row)=>external(sources.get(id)?.url,L('Πηγή','Source')+(row?' · '+L('γραμμή','row')+' '+row:''));
   // The release this page was built from (VERSION, changed only by scripts/release.py),
   // linked to what each release changed. A copy built without the file names none.
   const CHANGELOG_URL='https://github.com/thanospolimeridis/pofepa-stats/blob/main/CHANGELOG.md';
@@ -398,13 +398,15 @@ window.pofepaReady = (async () => {
         E(labels[r.review_status]||r.review_status)}${
         r.review_issues?.length?'<span class="meta">'+r.review_issues.length+' '+L('σκορ εξαιρέθηκαν','scores omitted')+'</span>':''}</td></tr>`).join('')),'docpage',ABOUT_PAGE_SIZE,L('αρχεία','documents'));
     }
-  function rankingTable(rows){
-    return table(['#',L('Αθλητής','Player'),L('Ομάδα στην πηγή','Team in source'),L('Βαθμοί','Points'),L('Κατηγορία','Category')],rows.map(r=>`<tr><td class="rank-num ${
+  // A team page drops the team column; a list of one category drops the category column.
+  function rankingTable(rows,{team=true,category=true,rankLabel='#'}={}){
+    return table([rankLabel,L('Αθλητής','Player'),...(team?[L('Ομάδα στην πηγή','Team in source')]:[]),L('Βαθμοί','Points'),...(category?[L('Κατηγορία','Category')]:[])],rows.map(r=>`<tr><td class="rank-num ${
       r[1]!==null&&r[1]<=3?'rank-top':''}">${
       r[1]??'—'}</td><td class="player-cell">${
       pLink(r[0])}<span class="meta">${
-      players.get(r[0]).registration?L('ΔΑΙ','ID')+' '+E(players.get(r[0]).registration):L('Χωρίς ΔΑΙ στην πηγή','No source registration')}</span></td><td class="team-cell">${
-      cLink(r[3])}</td><td class="number"><b>${num(r[2],3)}</b></td><td><span class="badge neutral">${E(r[4])}</span></td></tr>`).join(''));
+      players.get(r[0]).registration?L('ΔΑΙ','ID')+' '+E(players.get(r[0]).registration):L('Χωρίς ΔΑΙ στην πηγή','No source registration')}</span></td>${
+      team?`<td class="team-cell">${cLink(r[3])}</td>`:''}<td class="number"><b>${num(r[2],3)}</b></td>${
+      category?`<td><span class="badge neutral">${E(r[4])}</span></td>`:''}</tr>`).join(''));
   }
   // Home leads with the latest national ranking. Lists offered are those the
   // newest national month publishes; the previous month is optional context.
@@ -450,8 +452,8 @@ window.pofepaReady = (async () => {
     if(!gains.length)return '';
     return `<section class="panel tile" aria-labelledby="home-gainers"><h2 id="home-gainers">${
       L('Οι περισσότεροι νέοι βαθμοί','Most points gained')}</h2><p class="muted">${E(month(previous.period))} → ${E(month(latest.period))}</p><ol class="tile-list">${
-      gains.map(([r,g])=>`<li><span class="gain">+${num(g,3)}</span><span class="grow">${pLink(r[0])}</span><span class="muted mono">${
-        before.get(r[0])[1]??'—'} → ${r[1]??'—'}</span></li>`).join('')}</ol></section>`;
+      gains.map(([r,g])=>`<li><span class="gain">+${num(g,3)}</span><span class="grow">${pLink(r[0])}<span class="meta">${
+        L('Θέση','Position')} ${before.get(r[0])[1]??'—'} → ${r[1]??'—'}</span></span></li>`).join('')}</ol></section>`;
   }
   // The last thirteen calendar months up to the newest result; the newest month is partial.
   function homeMonths(){
@@ -523,7 +525,7 @@ window.pofepaReady = (async () => {
 
       (snap?`<div class="section-title"><h2>${E(listName(snap.list))}</h2>${
         sourceLink(snap.source)}</div><p class="chart-note">${E(regionName(region))} · ${month(period)} · ${
-        L('Θέση εντός του επιλεγμένου πίνακα. Δεν υπολογίζεται ξανά μετά την αναζήτηση.','Rank within this list. Search does not renumber positions.')}</p>`+paged(rows,r=>rankingTable(r,snap)):empty());
+        L('Θέση εντός του επιλεγμένου πίνακα. Δεν υπολογίζεται ξανά μετά την αναζήτηση.','Rank within this list. Search does not renumber positions.')}</p>`+paged(rows,r=>rankingTable(r,{category:new Set(snap.rows.map(x=>x[4])).size>1})):empty());
   }
   function playerList(){
     const q=param('q'),category=param('category'),sort=param('sort','points'),snapshot=rosterSnapshot(category),ranks=new Map((snapshot?.rows||[]).map(r=>[r[0],r]));
@@ -547,7 +549,7 @@ window.pofepaReady = (async () => {
             E(p.name.split(' ').slice(0,2).map(n=>n[0]).join(''))}</span><span class="athlete-name"><strong>${
             E(p.name)}</strong><span>${E(clubs.get(p.club)?.name||'—')}${p.registration?' · ΔΑΙ '+E(p.registration):''}${
             p.provisional?' · '+L('Προσωρινή ταυτότητα','Provisional identity'):''}</span></span><span class="athlete-points"><strong>${
-            num(rank?.[2],1)}</strong><small>${
+            num(rank?.[2],3)}</strong><small>${
             E(p.category)||'—'}</small></span><span class="athlete-record" aria-label="${num(st.played)} ${
             L('αγώνες','matches')}, ${num(st.wins)} ${L('νίκες','wins')}, ${num(st.losses)} ${L('ήττες','losses')}">${
             st.played?`<span><b class="won">${num(st.wins)}</b> – <b class="lost">${
@@ -706,7 +708,7 @@ window.pofepaReady = (async () => {
       uncertain?L('Η σειρά των αγώνων μέσα στην ίδια ημέρα δεν καταγράφεται· όπου επηρεάζει ένα σερί, δίνεται το εύρος από τη λιγότερο ευνοϊκή έως την πιο ευνοϊκή σειρά. ',
         'The order of matches within a day is not recorded; where it affects a streak, the range runs from the least to the most favourable order. '):''}</p></section>`:'';
     const high=c.high,first=rows.at(-1);
-    const highValue=high?`<b>${num(high.points,1)}</b><small class="stat-context">${month(high.period)} · ${
+    const highValue=high?`<b>${num(high.points,3)}</b><small class="stat-context">${month(high.period)} · ${
       high.rows.map(h=>E(regionName(h.region))+(h.source?' · '+sourceLink(h.source):'')).join(' / ')}${
       high.months>1?' · '+L(`και σε ${num(high.months-1)} ακόμη ${high.months===2?'μήνα':'μήνες'}`,`also in ${num(high.months-1)} later ${high.months===2?'month':'months'}`):''}</small>`:'—';
     const ordinal=n=>L(num(n)+'ός αγώνας',num(n)+'th match');
@@ -739,7 +741,7 @@ window.pofepaReady = (async () => {
         p.registration?'ΔΑΙ '+E(p.registration):L('Προσωρινή ταυτότητα','Provisional identity')}</div><h1>${
         E(p.name)}</h1><div class="athlete-chips"><span>${cLink(p.club)} · ${month(p.period)}</span>${
         p.category?`<span>${E(p.category)}</span>`:''}${
-        latestPoints.length?`<span>${latestPoints.map(v=>num(v,1)).join(' / ')} ${L('βαθμοί','points')} · ${
+        latestPoints.length?`<span>${latestPoints.map(v=>num(v,3)).join(' / ')} ${L('βαθμοί','points')} · ${
           month(latest.period)}</span>`:''}</div></div></div><div class="profile-actions">${followButton('players',id)}<a class="button secondary" href="${
         E(href('h2h',{p1:id}))}">${L('Σύγκριση αθλητών','Compare players')}</a></div></div>`+
       `<nav class="profile-jumps" aria-label="${
@@ -809,7 +811,10 @@ window.pofepaReady = (async () => {
   function eventList(){
     const seasons=[...new Set(db.events.map(e=>e.season))].sort().reverse();
     const season=param('season',seasons[0]),kind=param('kind','fixtures'),region=param('region'),competition=param('competition');
-    const rows=db.events.filter(e=>(kind==='all'||e.kind===kind)&&(season==='all'||e.season===season)&&(!region||e.competition_region===region)&&(!competition||e.competition_type===competition)&&search(eventTitle(e)+' '+competitionRegionName(e.competition_region),param('q')));
+    // The hosted bootstrap carries match_count; the offline edition counts its archive once.
+    let counts;const matchCount=e=>e.match_count??(counts||=[...(db.matches||[]),...(db.fixtures||[])].reduce((c,m)=>c.set(m.event,(c.get(m.event)||0)+1),new Map())).get(e.id)??0;
+    // A competition with nothing archived stays off the list; a cup keeps its row for its draw.
+    const rows=db.events.filter(e=>(kind==='all'||e.kind===kind)&&(season==='all'||e.season===season)&&(!region||e.competition_region===region)&&(!competition||e.competition_type===competition)&&search(eventTitle(e)+' '+competitionRegionName(e.competition_region),param('q'))&&(e.competition_type==='cup'||matchCount(e)>0));
     const order=id=>{const n=competitionRegions.findIndex(r=>r.id===id);return n<0?competitionRegions.length:n;};
     rows.sort((a,b)=>order(a.competition_region)-order(b.competition_region)||b.season.localeCompare(a.season));
     const grouped=rs=>competitionRegions.map(region=>{
@@ -819,7 +824,7 @@ window.pofepaReady = (async () => {
         return `<div class="competition-kind" data-competition-type="${type}"><h3>${label}</h3>`+table([L('Διοργάνωση','Competition'),L('Περίοδος','Season'),L('Προβολή','View'),L('Συναντήσεις','Matches')],competitions.map(e=>`<tr><td class="player-cell">${
           link('event/'+e.id,eventTitle(e))}</td><td>${e.season}</td><td>${
           e.kind==='singles'?L('Ατομικά αποτελέσματα','Singles results'):e.competition_type==='cup'?L('Αποτελέσματα κυπέλλου','Cup results'):L('Ανά αγωνιστική','By matchday')}</td><td class="number">${
-          num(e.match_count??(e.kind==='singles'?db.matches:db.fixtures).filter(m=>m.event===e.id).length)}</td></tr>`).join(''))+'</div>';
+          num(matchCount(e))}</td></tr>`).join(''))+'</div>';
       }).join('');
       return `<section class="competition-group" aria-labelledby="competition-${E(region.id)}"><h2 id="competition-${
         E(region.id)}">${E(competitionRegionName(region.id))}</h2>${sections}</section>`;
@@ -908,7 +913,7 @@ window.pofepaReady = (async () => {
     const roster=latestGeneral.rows.filter(r=>r[3]===id),fixtures=db.fixtures.filter(f=>f.clubs.includes(id));
     return breadcrumb(L('Διοργανώσεις','Competitions'),'events')+pageHead(c.name,L('Η σύνθεση βασίζεται στην τελευταία πανελλαδική κατάταξη.','Roster follows the latest national ranking.'),followButton('clubs',id))+`<div class="section-title"><h2>${
       L('Αθλητές','Players')} · ${month(latestPeriod)}</h2></div><div class="panel">${
-      roster.length?rankingTable(roster,latestGeneral):empty()}</div>`+teamDue(id)+
+      roster.length?rankingTable(roster,{team:false,rankLabel:L('Θέση','Rank')}):empty()}</div>`+teamDue(id)+
       teamSeasonTable(id)+teamAthletes(id)+`<div class="section-title"><h2 id="team-fixtures-title" tabindex="-1">${
       L('Ομαδικές συναντήσεις','Team fixtures')}</h2></div>`+paged(fixtures,fixtureTable);
   }
@@ -1031,20 +1036,21 @@ window.pofepaReady = (async () => {
     // Meetings come from whichever archive arrived; both hold every meeting.
     const source=[a,b].find(p=>h2hReady(p.id)),failed=[a,b].filter(p=>!h2hReady(p.id));
     const rows=source?h2h(matchesByPlayer.get(source.id)||[],a.id,b.id).sort((x,y)=>y.date.localeCompare(x.date)||x.id.localeCompare(y.id)):[];
+    const noMeetings=source&&!rows.length;
     return form+(failed.length?`<div class="notice h2h-failed" role="alert">${
       E(L(`Δεν ήταν δυνατή η λήψη του αρχείου: ${failed.map(p=>p.name).join(', ')}. Φαίνονται μόνο τα συνολικά στοιχεία από την αρχική λήψη· το ιστορικό, ο πρώτος αγώνας και οι κοινοί αντίπαλοι λείπουν.`,
         `The archive could not be downloaded for ${failed.map(p=>p.name).join(', ')}. Only the totals from the initial download are shown; the ranking history, first match and common opponents are missing.`))} <button type="button" id="retry">${
       L('Επανάληψη','Retry')}</button></div>`:'')+`<div class="panel compare-score"><div><h2>${
-        pLink(a.id)}</h2><small>${E(a.category)}</small></div><div class="compare-tally"><strong>${stats(rows,a.id).wins} : ${
-        stats(rows,b.id).wins}</strong><small>${rows.length?L(`${num(rows.length)} ${rows.length===1?'συνάντηση':'συναντήσεις'} στο αρχείο · τελευταία ${datefmt(rows[0].date)}`,
+        pLink(a.id)}</h2><small>${E(a.category)}</small></div><div class="compare-tally">${rows.length?`<strong>${stats(rows,a.id).wins} : ${
+        stats(rows,b.id).wins}</strong>`:''}<small>${rows.length?L(`${num(rows.length)} ${rows.length===1?'συνάντηση':'συναντήσεις'} στο αρχείο · τελευταία ${datefmt(rows[0].date)}`,
           `${num(rows.length)} ${rows.length===1?'meeting':'meetings'} in the archive · last ${datefmt(rows[0].date)}`):L('Καμία συνάντηση στο αρχείο','No meetings in the archive')}</small></div><div><h2>${
         pLink(b.id)}</h2><small>${E(b.category)}</small></div></div><nav class="profile-jumps" aria-label="${
-        L('Ενότητες σύγκρισης','Comparison sections')}">${[['h2h-stats',L('Στοιχεία','Figures')],['h2h-meetings',L('Συναντήσεις','Meetings')],['athlete-rankings',L('Βαθμοί','Points')],
+        L('Ενότητες σύγκρισης','Comparison sections')}">${[['h2h-stats',L('Στοιχεία','Figures')],...(noMeetings?[]:[['h2h-meetings',L('Συναντήσεις','Meetings')]]),['athlete-rankings',L('Βαθμοί','Points')],
           ['h2h-opponents',L('Κοινοί αντίπαλοι','Common opponents')]].map(([id,label])=>`<button type="button" data-jump="${id}">${label}</button>`).join('')}</nav>`+
-      h2hStats(a,b)+`<section aria-labelledby="h2h-meetings"><div class="section-title"><h2 id="h2h-meetings" tabindex="-1">${
+      h2hStats(a,b)+(noMeetings?'':`<section aria-labelledby="h2h-meetings"><div class="section-title"><h2 id="h2h-meetings" tabindex="-1">${
         L('Μεταξύ τους αγώνες','Meetings')}</h2></div>${
         rows.length?paged(rows,rs=>matchTable(rs,a.id),'page',20,L('συναντήσεις','meetings')):empty(source?L('Δεν υπάρχουν μεταξύ τους αγώνες στο αρχείο.','No meetings in the archive.'):
-          L('Οι συναντήσεις χρειάζονται το αρχείο ενός από τους δύο.','Meetings need one of the two archives.'))}</section>`+
+          L('Οι συναντήσεις χρειάζονται το αρχείο ενός από τους δύο.','Meetings need one of the two archives.'))}</section>`)+
       `<section class="panel panel-pad athlete-chart-panel rank-pair" aria-labelledby="athlete-rankings">${h2hChart(a,b)}</section>`+
       h2hOpponents(a,b);
   }

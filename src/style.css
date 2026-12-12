@@ -383,7 +383,7 @@ tbody tr:hover{
 td a{
   font-weight:650
 }
-td .meta{
+td .meta,.tile-list .meta{
   font-size:13px;
   color:var(--muted);
   margin-top:4px;
@@ -2403,7 +2403,7 @@ main:focus,main h1:focus{
 .tile-list .grow{
   flex:1;
   min-width:0;
-  overflow-wrap:anywhere
+  overflow-wrap:break-word
 }
 .tile-list .mono{
   flex:none;
