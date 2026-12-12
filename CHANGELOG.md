@@ -5,6 +5,11 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.13.0 — 2026-12-12
+
+- Set the site in Inter, carried inside the pages, so every device shows the same letters
+- Stop the highest-points label on an athlete page collapsing to one letter per line on wide screens
+
 ## 0.12.2 — 2026-12-12
 
 - Drop the shared-rank line from Records and the filter explanation beside an athlete's season select
