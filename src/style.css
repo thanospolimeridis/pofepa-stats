@@ -493,7 +493,7 @@ td .meta,.tile-list .meta{
 }
 .page-head h1{
   font-size:34px;
-  margin:7px 0 12px;
+  margin:0 0 12px;
   overflow-wrap:anywhere
 }
 .page-head p{
@@ -501,12 +501,12 @@ td .meta,.tile-list .meta{
   margin-bottom:0
 }
 .breadcrumb{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 9px;
   font-size:14px;
-  margin-bottom:24px;
+  margin-bottom:20px;
   color:var(--muted)
-}
-.breadcrumb a{
-  margin-right:9px
 }
 .toolbar{
   display:flex;

@@ -189,10 +189,12 @@ window.pofepaReady = (async () => {
   }
   const all=L('Όλα','All');
   function pageHead(title,description='',actions=''){
-    return `<div class="page-head"><div><div class="eyebrow">POFEPA STATS</div><h1>${E(title)}</h1>${
+    return `<div class="page-head"><div><h1>${E(title)}</h1>${
       description?`<p>${E(description)}</p>`:''}</div>${actions}</div>`;
   }
-  function breadcrumb(label,path){return `<div class="breadcrumb">${link(path,label)} / ${L('Στοιχεία','Details')}</div>`;}
+  // The way back: each crumb is [label, path, params]; the page's own title is the heading below.
+  function breadcrumb(...crumbs){return `<nav class="breadcrumb" aria-label="${L('Διαδρομή','Breadcrumb')}"><span aria-hidden="true">‹</span>${
+    crumbs.map(([label,path,params])=>link(path,label,params)).join('<span aria-hidden="true">/</span>')}</nav>`;}
   function paged(rows,render,pageKey="page",pageSize=40,countLabel=L('εγγραφές','records')){
     const page=Math.min(Math.max(0,Number(param(pageKey))||0),Math.max(0,Math.ceil(rows.length/pageSize)-1));
     const start=page*pageSize;
@@ -735,7 +737,7 @@ window.pofepaReady = (async () => {
     const summary=PofepaAthleteStats.summarize(filtered,id,events,playerRankComparisons.get(id)||db.match_rankings||{}),s=summary.totals;
     const chartRows=combinedRankingHistory(id);
     const latest=chartRows.at(-1),latestPoints=[...new Set(chartRows.filter(h=>h.period===latest?.period&&h.row[2]!==null).map(h=>h.row[2]))];
-    return breadcrumb(L('Αθλητές','Players'),'players')+`<div class="athlete-profile">`+
+    return breadcrumb([L('Αθλητές','Players'),'players'])+`<div class="athlete-profile">`+
       `<div class="profile-head athlete-hero"><div class="profile-identity"><div class="avatar" aria-hidden="true">${
         E(p.name.split(' ').slice(0,2).map(n=>n[0]).join(''))}</div><div><div class="eyebrow">${
         p.registration?'ΔΑΙ '+E(p.registration):L('Προσωρινή ταυτότητα','Provisional identity')}</div><h1>${
@@ -837,7 +839,8 @@ window.pofepaReady = (async () => {
         kind!=='singles'?select('competition',L('Τύπος διοργάνωσης','Competition type'),[['',L('Πρωταθλήματα & κύπελλα','Leagues & cups')],['league',L('Πρωταθλήματα','Leagues')],['cup',L('Κύπελλα','Cups')]],competition):''}</div>`+paged(rows,grouped);
   }
   function eventDetail(id){const e=events.get(id);if(!e)return notFound();const rows=(e.kind==='singles'?db.matches:db.fixtures).filter(m=>m.event===id);
-    return breadcrumb(L('Διοργανώσεις','Competitions'),'events')+pageHead(eventTitle(e),e.season+(e.competition_region&&e.competition_region!=='unspecified'?' · '+competitionRegionName(e.competition_region):''),sourceLink(e.sources[0]))+(e.competition_type==='cup'?cupDraw(e,rows):(e.kind==='fixtures'?leagueTable(e,rows):'')+(e.kind==='fixtures'?fixturesByRound(rows):paged(rows,matchTable)));
+    const region=e.competition_region&&e.competition_region!=='unspecified'?e.competition_region:'';
+    return breadcrumb([L('Διοργανώσεις','Competitions'),'events'],...(region?[[competitionRegionName(region),'events',{region,season:e.season}]]:[]))+pageHead(eventTitle(e),e.season+(e.competition_region&&e.competition_region!=='unspecified'?' · '+competitionRegionName(e.competition_region):''),sourceLink(e.sources[0]))+(e.competition_type==='cup'?cupDraw(e,rows):(e.kind==='fixtures'?leagueTable(e,rows):'')+(e.kind==='fixtures'?fixturesByRound(rows):paged(rows,matchTable)));
   }
   // Team page history (Pofepa.team*): fixtures not yet reported in the newest
   // season, the record season by season, and the athletes who played for the
@@ -869,8 +872,7 @@ window.pofepaReady = (async () => {
               sourceText(f.deadline)}${sourceText(f.schedule_note)==='—'?'':`<span class="meta">${sourceText(f.schedule_note)}</span>`}</td></tr>`).join('')).join(''))}</section>`).join('');
       },'duepage',8,L('αγωνιστικές','rounds'))+'</section>';
   }
-  function teamSeasonTable(id){
-    const seasons=Pofepa.teamSeasons(db.fixtures,id,eid=>events.get(eid));
+  function teamSeasonTable(seasons){
     if(!seasons.length)return '';
     const draws=seasons.some(s=>s.competitions.some(c=>c.drawn));
     const standing=c=>{const s=c.standing;if(!s)return '—';
@@ -911,10 +913,13 @@ window.pofepaReady = (async () => {
     const c=clubs.get(id);
     if(!c)return notFound();
     const roster=latestGeneral.rows.filter(r=>r[3]===id),fixtures=db.fixtures.filter(f=>f.clubs.includes(id));
-    return breadcrumb(L('Διοργανώσεις','Competitions'),'events')+pageHead(c.name,L('Η σύνθεση βασίζεται στην τελευταία πανελλαδική κατάταξη.','Roster follows the latest national ranking.'),followButton('clubs',id))+`<div class="section-title"><h2>${
+    // The newest season's competition: its league when it plays one, for the way back and the header.
+    const seasons=Pofepa.teamSeasons(db.fixtures,id,eid=>events.get(eid)),now=seasons[0];
+    const current=now?.competitions.find(c=>c.standing)||now?.competitions.find(c=>events.get(c.event)?.competition_type==='league')||now?.competitions[0];
+    return breadcrumb([L('Διοργανώσεις','Competitions'),'events'],...(current&&events.has(current.event)?[[eventTitle(events.get(current.event)),'event/'+current.event]]:[]))+pageHead(c.name,L('Η σύνθεση βασίζεται στην τελευταία πανελλαδική κατάταξη.','Roster follows the latest national ranking.'),followButton('clubs',id))+`<div class="section-title"><h2>${
       L('Αθλητές','Players')} · ${month(latestPeriod)}</h2></div><div class="panel">${
       roster.length?rankingTable(roster,{team:false,rankLabel:L('Θέση','Rank')}):empty()}</div>`+teamDue(id)+
-      teamSeasonTable(id)+teamAthletes(id)+`<div class="section-title"><h2 id="team-fixtures-title" tabindex="-1">${
+      teamSeasonTable(seasons)+teamAthletes(id)+`<div class="section-title"><h2 id="team-fixtures-title" tabindex="-1">${
       L('Ομαδικές συναντήσεις','Team fixtures')}</h2></div>`+paged(fixtures,fixtureTable);
   }
   const playerOption=p=>p.name+' · '+(p.registration?'ΔΑΙ '+p.registration:p.id);
