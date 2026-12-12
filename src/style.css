@@ -703,7 +703,29 @@ select{
   white-space:nowrap
 }
 .compare-score small{
-  color:var(--muted)
+  color:var(--on-brand-muted)
+}
+/* The record opens the comparison in the athlete header's colours. */
+.panel.compare-score{
+  background:var(--brand);
+  border-color:var(--brand);
+  color:var(--on-brand);
+  border-radius:16px
+}
+.compare-score h2 a{
+  color:var(--on-brand)
+}
+.compare-score strong{
+  color:var(--mint)
+}
+.compare-score .avatar{
+  width:56px;
+  height:56px;
+  margin:0 auto 12px;
+  border-radius:50%;
+  background:var(--raised);
+  color:var(--mint);
+  font-size:19px
 }
 /* Head to head: the meetings tally, side-by-side figures, and both athletes on one
    ranking chart. The second line is dashed with diamond markers, so colour is never
@@ -2418,38 +2440,13 @@ main:focus,main h1:focus{
   align-items:start
 }
 /* Under the table (the board is narrower than table + gap + tiles, 1044px) the tiles
-   fill whole rows of equal height, however many there are: no tile is left beside a gap. */
+   pair up in rows of equal height, and an odd last tile takes the whole row: none sits beside a gap. */
 @container home-board (min-width:520px) and (max-width:1043.98px){
   .home-tiles{
     grid-template-columns:repeat(2,minmax(0,1fr));
     align-items:stretch
   }
   .home-tiles>:last-child:nth-child(odd){
-    grid-column:1/-1
-  }
-}
-@container home-board (min-width:900px) and (max-width:1043.98px){
-  .home-tiles{
-    grid-template-columns:repeat(12,minmax(0,1fr))
-  }
-  .home-tiles>*{
-    grid-column:span 3
-  }
-  .home-tiles>:last-child:nth-child(odd){
-    grid-column:span 3
-  }
-  .home-tiles>:first-child:nth-last-child(2),.home-tiles>:first-child:nth-last-child(2)~*{
-    grid-column:span 6
-  }
-  .home-tiles>:first-child:nth-last-child(3),.home-tiles>:first-child:nth-last-child(3)~*,
-  .home-tiles>:first-child:nth-last-child(5),.home-tiles>:first-child:nth-last-child(5)~*,
-  .home-tiles>:first-child:nth-last-child(6),.home-tiles>:first-child:nth-last-child(6)~*{
-    grid-column:span 4
-  }
-  .home-tiles>:first-child:nth-last-child(5)~:nth-child(n+4){
-    grid-column:span 6
-  }
-  .home-tiles>:only-child{
     grid-column:1/-1
   }
 }
