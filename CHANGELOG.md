@@ -5,6 +5,18 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.11.0 — 2026-12-12
+
+- Tidy small display issues across home, rankings, team, competitions and head to head
+- Fill whole rows with the home tiles and give Records cards equal heights
+- Drop the site name above every page title and make the breadcrumb a trail of links
+- Open team, competition and head-to-head pages with the athlete page's dark header
+- Line up the columns of tables stacked on the Competitions and What's new pages
+- Mark the winner of a match by weight, so blue is left to mean a link
+- Scale the home ranking bars to the gap between first and tenth, and name the months under the chart
+- Set names in tables a little lighter and wider apart
+- Add a dark theme that follows the device's setting
+
 ## 0.10.0 — 2026-12-11
 
 - Add veterans and independents views to the Records page
