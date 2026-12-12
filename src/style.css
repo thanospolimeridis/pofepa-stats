@@ -2309,7 +2309,8 @@ main:focus,main h1:focus{
   display:flex;
   flex-wrap:wrap;
   column-gap:24px;
-  align-items:flex-start
+  align-items:flex-start;
+  container:home-board/inline-size
 }
 .home-board>.lead-ranking{
   flex:2 1 720px;
@@ -2415,6 +2416,42 @@ main:focus,main h1:focus{
   grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
   column-gap:24px;
   align-items:start
+}
+/* Under the table (the board is narrower than table + gap + tiles, 1044px) the tiles
+   fill whole rows of equal height, however many there are: no tile is left beside a gap. */
+@container home-board (min-width:520px) and (max-width:1043.98px){
+  .home-tiles{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch
+  }
+  .home-tiles>:last-child:nth-child(odd){
+    grid-column:1/-1
+  }
+}
+@container home-board (min-width:900px) and (max-width:1043.98px){
+  .home-tiles{
+    grid-template-columns:repeat(12,minmax(0,1fr))
+  }
+  .home-tiles>*{
+    grid-column:span 3
+  }
+  .home-tiles>:last-child:nth-child(odd){
+    grid-column:span 3
+  }
+  .home-tiles>:first-child:nth-last-child(2),.home-tiles>:first-child:nth-last-child(2)~*{
+    grid-column:span 6
+  }
+  .home-tiles>:first-child:nth-last-child(3),.home-tiles>:first-child:nth-last-child(3)~*,
+  .home-tiles>:first-child:nth-last-child(5),.home-tiles>:first-child:nth-last-child(5)~*,
+  .home-tiles>:first-child:nth-last-child(6),.home-tiles>:first-child:nth-last-child(6)~*{
+    grid-column:span 4
+  }
+  .home-tiles>:first-child:nth-last-child(5)~:nth-child(n+4){
+    grid-column:span 6
+  }
+  .home-tiles>:only-child{
+    grid-column:1/-1
+  }
 }
 .tile-list .pts-bar{
   width:64px;
@@ -2797,7 +2834,7 @@ td.latest-team a{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
   gap:16px;
-  align-items:start;
+  align-items:stretch;
   margin-bottom:16px
 }
 .records-tile.panel{
