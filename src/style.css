@@ -437,16 +437,18 @@ td .meta,.tile-list .meta{
   gap:12px;
   align-items:center;
   padding:3px 0;
-  color:var(--ink);
-  font-weight:500;
+  color:var(--subtle);
+  font-weight:400;
   line-height:1.4;
   overflow-wrap:anywhere
 }
+/* Both names are links in the table's own ink; weight and the filled games chip mark the winner. */
 .match-players a.winner{
-  color:var(--win);
-  font-weight:750
+  color:var(--ink);
+  font-weight:700
 }
 .match-players a:hover{
+  color:var(--teal);
   text-decoration:none
 }
 .match-players a:hover>span:first-child{
