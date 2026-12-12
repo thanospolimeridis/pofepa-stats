@@ -147,6 +147,7 @@ for(const language of ['el','en']) for(const route of routes){
     labels.forEach(([from,to],i)=>{assert(from>=0&&to<=287,'Date labels stay inside the chart');
       if(i)assert(from>=labels[i-1][1]+6,'Date labels must not run into each other');});
   }
+  if(route.startsWith('player/p-')||route.split('?')[0]==='records')assert(!/career-scope|δεν καταγράφεται|not recorded|ενώνει αγώνες της ίδιας ημέρας|joins matches played|κατά κωδικό αγώνα|chosen by match ID|υψηλότερη τιμή που δημοσιεύθηκε|highest value published|φίλτρο περιόδου|season filter/.test(app.innerHTML),route+' explains no counting method on the page');
   const more=app.innerHTML.match(/<button type="button" class="nav-more"[^>]*>/)?.[0]||'';
   assert(more.includes('aria-expanded="false"')&&more.includes('aria-controls="site-nav"')&&/ hidden>$/.test(more),route+' offers the whole menu from a button that starts out of the page');
   assert(app.innerHTML.indexOf(more)<app.innerHTML.indexOf('<nav class="nav" id="site-nav"'),'The menu button comes before the menu it opens');

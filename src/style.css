@@ -2100,18 +2100,6 @@ main:focus,main h1:focus{
   scroll-margin-top:20px
 }
 /* Athlete form & career: career-wide, above the season filter. */
-.athlete-career .section-title{
-  flex-wrap:wrap;
-  gap:6px 16px
-}
-.career-scope{
-  font-size:13px;
-  font-weight:650;
-  color:var(--neutral-ink);
-  background:var(--neutral-bg);
-  border-radius:999px;
-  padding:5px 11px
-}
 .athlete-career-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));

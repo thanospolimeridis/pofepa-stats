@@ -706,7 +706,6 @@ window.pofepaReady = (async () => {
     const results=(n,won)=>won?L(n===1?'νίκη':'νίκες',n===1?'win':'wins'):L(n===1?'ήττα':'ήττες',n===1?'loss':'losses');
     const describe=r=>`${r.won?L('Νίκη','Win'):L('Ήττα','Loss')} ${r.score.join('–')} · ${L('αντίπαλος','opponent')}: ${
       players.get(r.opponent)?.name||r.opponent} · ${datefmt(r.date)} · ${events.get(r.match.event)?.name||''}`;
-    const sameDay=c.form.some((r,i)=>c.form[i+1]?.date===r.date);
     const strip=c.form.map((r,i)=>{
       const cls=['form-mark',r.won?'won':'lost',r.date===c.form[0].date?'latest':'',i&&c.form[i-1].date!==r.date?'day-start':'',
         c.form[i-1]?.date===r.date||c.form[i+1]?.date===r.date?'same-day':'',c.form[i+1]?.date===r.date?'day-joined':''].filter(Boolean).join(' ');
@@ -714,7 +713,7 @@ window.pofepaReady = (async () => {
         E(describe(r)+' · '+L('Εμφάνιση στο ιστορικό αγώνων','Show in match history'))}"><span aria-hidden="true">${
         r.won?L('Ν','W'):L('Η','L')}</span></a></li>`;
     }).join('');
-    const current=c.current,uncertain=current&&(current.result===null||current.min!==current.max)||c.longestWin.min!==c.longestWin.max;
+    const current=c.current;
     const currentValue=!current?'—':current.result===null?`<b>—</b><small class="stat-context">${
       L(`Τελευταία ημέρα (${datefmt(current.day.date)}): ${num(current.day.wins)} Ν, ${num(current.day.losses)} Η`,
         `Latest day (${datefmt(current.day.date)}): ${num(current.day.wins)} W, ${num(current.day.losses)} L`)}</small>`:
@@ -724,12 +723,7 @@ window.pofepaReady = (async () => {
       E(L(`Τελευταίοι ${c.form.length} αγώνες, πρώτα ο πιο πρόσφατος`,`Latest ${c.form.length} matches, newest first`))}">${strip}</ol>${
       row(L(`Τελευταίοι ${c.form.length} αγώνες`,`Last ${c.form.length} matches`),`<b>${num(c.formRecord.wins)}–${num(c.formRecord.losses)}</b>`)}${
       row(L('Τρέχον σερί','Current streak'),currentValue,current?.result===null?'best-win':'')}${
-      row(L('Μεγαλύτερο σερί νικών','Longest winning streak'),c.longestWin.max?`<b>${span(c.longestWin)}</b> ${results(c.longestWin.max,true)}`:'—')}<p class="chart-note">${
-      sameDay?L('Η γραμμή κάτω από τα σημάδια ενώνει αγώνες της ίδιας ημέρας. ','The line under the marks joins matches played on the same day. '):''}${
-      c.partialDay?L(`Από τους ${num(c.partialDay.total)} αγώνες της ${datefmt(c.partialDay.date)} φαίνονται ${num(c.partialDay.shown)}, επιλεγμένοι κατά κωδικό αγώνα, όπως και το ρεκόρ των τελευταίων ${c.form.length}. `,
-        `Only ${num(c.partialDay.shown)} of the ${num(c.partialDay.total)} matches on ${datefmt(c.partialDay.date)} fit, chosen by match ID; the last-${c.form.length} record follows the same choice. `):''}${
-      uncertain?L('Η σειρά των αγώνων μέσα στην ίδια ημέρα δεν καταγράφεται· όπου επηρεάζει ένα σερί, δίνεται το εύρος από τη λιγότερο ευνοϊκή έως την πιο ευνοϊκή σειρά. ',
-        'The order of matches within a day is not recorded; where it affects a streak, the range runs from the least to the most favourable order. '):''}</p></section>`:'';
+      row(L('Μεγαλύτερο σερί νικών','Longest winning streak'),c.longestWin.max?`<b>${span(c.longestWin)}</b> ${results(c.longestWin.max,true)}`:'—')}</section>`:'';
     const high=c.high,first=rows.at(-1);
     const highValue=high?`<b>${num(high.points,3)}</b><small class="stat-context">${month(high.period)} · ${
       high.rows.map(h=>E(regionName(h.region))+(h.source?' · '+sourceLink(h.source):'')).join(' / ')}${
@@ -742,12 +736,9 @@ window.pofepaReady = (async () => {
       row(L('Υψηλότεροι δημοσιευμένοι βαθμοί','Highest published points'),highValue,'best-win')}${
       c.played?row(L('Πρώτος αγώνας στο αρχείο','First archived match'),`<a href="${E(at(first))}">${datefmt(c.first)}</a>`)+
         row(L('Περίοδοι με αγώνες','Seasons with matches'),`<b>${num(c.seasons)}</b>`)+milestones:
-        `<p class="chart-note">${L('Δεν υπάρχουν αγώνες στο αρχείο.','No archived matches.')}</p>`}<p class="chart-note">${
-      L('Οι βαθμοί είναι η υψηλότερη τιμή που δημοσιεύθηκε στους γενικούς πίνακες του γραφήματος, όχι θέση κατάταξης.',
-        'Points are the highest value published in the general lists shown in the chart, not a ranking position.')}</p></section>`;
+        `<p class="chart-note">${L('Δεν υπάρχουν αγώνες στο αρχείο.','No archived matches.')}</p>`}</section>`;
     return `<section class="athlete-career" aria-labelledby="athlete-form"><div class="section-title"><h2 id="athlete-form" tabindex="-1">${
-      L('Φόρμα & πορεία','Form & career')}</h2><span class="career-scope">${
-      L('Όλες οι περίοδοι · δεν αλλάζει με το φίλτρο περιόδου','All seasons · not affected by the season filter')}</span></div><div class="athlete-career-grid">${
+      L('Φόρμα & πορεία','Form & career')}</h2></div><div class="athlete-career-grid">${
       form}${careerPanel}</div></section>`;
   }
   function playerDetail(id) {
@@ -1313,9 +1304,7 @@ window.pofepaReady = (async () => {
       season?L(`Μόνο οι ${num(scope.matches)} αγώνες της περιόδου ${short(page.season)}, της νεότερης στο αρχείο.`,`Only the ${num(scope.matches)} matches of the ${short(page.season)} season, the newest in the archive.`):
         L(`Όλοι οι ${num(scope.matches)} ατομικοί αγώνες του αρχείου.`,`All ${num(scope.matches)} singles matches in the archive.`)} ${
       division?typeName(division)+': '+plural(scope.athletes,'αθλητής','αθλητές','athlete','athletes')+'. ':''}${
-      L('Ίδια τιμή, ίδια θέση. ','Equal figures share a rank. ')}${
-      L('Η σειρά των αγώνων μέσα στην ίδια ημέρα δεν καταγράφεται· όπου επηρεάζει ένα σερί, δίνεται το εύρος από τη λιγότερο ευνοϊκή έως την πιο ευνοϊκή σειρά, και η κατάταξη γίνεται με τον μικρότερο αριθμό.',
-        'The order of matches within a day is not recorded; where it affects a streak, the range runs from the least to the most favourable order, and the list is ranked by the lower figure.')}</p><div class="records-grid">${
+      L('Ίδια τιμή, ίδια θέση.','Equal figures share a rank.')}</p><div class="records-grid">${
       tiles.join('')}</div>${recordUpsets(lists.upsets,season)}`;
   }
   const followLabel=on=>on?`<span aria-hidden="true">★</span> ${L('Ακολουθείτε','Following')}`:`<span aria-hidden="true">☆</span> ${L('Ακολούθηση','Follow')}`;
