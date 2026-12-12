@@ -5,6 +5,13 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.12.0 — 2026-12-12
+
+- Keep the date labels under an athlete's ranking chart from running together on a phone
+- Add a button on narrow screens that opens the whole menu
+- Shorten the athlete header on a phone, with its chips across the full width and its two buttons side by side
+- Make each match in a list shorter on a phone, with its source link beside the date
+
 ## 0.11.0 — 2026-12-12
 
 - Tidy small display issues across home, rankings, team, competitions and head to head
