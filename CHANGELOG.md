@@ -5,6 +5,10 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.12.1 — 2026-12-12
+
+- Take the remaining how-it-is-counted notes off the athlete and Records pages
+
 ## 0.12.0 — 2026-12-12
 
 - Keep the date labels under an athlete's ranking chart from running together on a phone
