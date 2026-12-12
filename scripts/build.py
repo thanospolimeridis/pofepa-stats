@@ -180,6 +180,18 @@ def attach_unaligned_rounds(data):
                 {'round': item['label'].split(' · ', 1)[-1], 'printed_results': item.get('printed_results')})
 
 
+def embed_fonts(css, root=ROOT):
+    """Put each bundled font file into the stylesheet as a data URI.
+
+    Both editions carry the typeface inside the page: the offline edition is one
+    file, and the hosted page asks no other host for a font.
+    """
+    def data_uri(match):
+        font = (root / 'src' / 'fonts' / match.group(1)).read_bytes()
+        return f'url("data:font/woff2;base64,{base64.b64encode(font).decode()}")'
+    return re.sub(r'url\("fonts/([a-z0-9-]+\.woff2)"\)', data_uri, css)
+
+
 def build():
     data = load()
     validate(data)
@@ -199,7 +211,8 @@ def build():
     data['records'] = records_page(data, data['match_rankings'])
     html =(ROOT / 'src/template.html').read_text()
     for marker, filename in [('STYLE', 'style.css'), ('CORE', 'core.js'), ('EVIDENCE', 'evidence.js'), ('ATHLETES', 'athlete-stats.js'), ('APP', 'app.js')]:
-        html = html.replace(f'/*{marker}*/', (ROOT / 'src' / filename).read_text())
+        text = (ROOT / 'src' / filename).read_text()
+        html = html.replace(f'/*{marker}*/', embed_fonts(text) if marker == 'STYLE' else text)
     dist = ROOT / 'dist'
     if dist.exists():
         shutil.rmtree(dist)

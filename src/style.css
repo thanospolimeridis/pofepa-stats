@@ -1,4 +1,23 @@
 /* Aegean visual language: the national blue and white, with a sun-yellow highlight. */
+/* Inter, bundled: the build embeds the two files in src/fonts, so no other host is asked for a font.
+   Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter).
+   Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org */
+@font-face{
+  font-family:Inter;
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+  src:url("fonts/inter-greek-wght-normal.woff2") format("woff2");
+  unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF
+}
+@font-face{
+  font-family:Inter;
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+  src:url("fonts/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD
+}
 :root{
   --bg:#f3f6fa;
   --paper:#fff;
@@ -398,6 +417,11 @@ small{
   justify-content:space-between;
   gap:16px;
   margin:9px 0 18px
+}
+/* A title whose second part is a line of text: that part drops below the heading when the two do not fit side by side. */
+.section-title.wraps{
+  flex-wrap:wrap;
+  gap:6px 16px
 }
 .section-title h2{
   margin:0
@@ -2342,8 +2366,9 @@ main:focus,main h1:focus{
   .athlete-hero .profile-actions .button.secondary{
     margin-left:0;
     justify-content:center;
-    padding-inline:10px;
-    font-size:14px;
+    /* Sized so «Σύγκριση αθλητών» stays on one line beside the follow button down to 360px. */
+    padding-inline:8px;
+    font-size:13px;
     text-align:center
   }
   .athlete-chips>span{

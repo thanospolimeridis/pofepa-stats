@@ -553,7 +553,7 @@ window.pofepaReady = (async () => {
         field('q',L('Αναζήτηση αθλητή','Search players'),q,L('Όνομα, ΔΑΙ ή ομάδα','Name, ID or team'))}${
         select('category',L('Κατηγορία','Category'),[['',L('Όλοι οι αθλητές','All players')],...[...new Set(db.players.map(p=>p.category).filter(Boolean))].sort().map(c=>[c,c])],category)}${
         select('sort',L('Ταξινόμηση','Sort by'),[['points',L('Θέση κατάταξης','Ranking position')],['played',L('Περισσότεροι αγώνες','Most matches')],['wins',L('Περισσότερες νίκες','Most wins')],['name',L('Αλφαβητικά','Alphabetical')]],sort)}</div></div>`+
-      `<div class="section-title"><h2>${L('Λίστα αθλητών','Player list')}</h2><span class="chart-note">${
+      `<div class="section-title wraps"><h2>${L('Λίστα αθλητών','Player list')}</h2><span class="chart-note">${
         snapshot?E(listName(snapshot.list))+' · '+month(snapshot.period):''}</span></div>`+
       paged(rows,rs=>`<div class="athlete-directory"><div class="athlete-list-head" aria-hidden="true"><span>#</span><span></span><span>${
         L('Αθλητής','Player')}</span><span>${L('Βαθμοί','Points')}</span><span>${
@@ -1675,6 +1675,8 @@ window.pofepaReady = (async () => {
     if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}
   window.addEventListener('hashchange',()=>{clearTimeout(searchTimer);currentEntry=historyEntry();const top=scrollPositions.get(currentEntry)||0;
     if(!top)window.scrollTo(0,0);render().then(()=>{window.scrollTo(0,top);focusPage();});});
+  // The bundled typeface is wider than a fallback: measure the menu again once it is in.
+  document.fonts?.ready?.then?.(syncNav);
   let chartResizeTimer,chartWidth=window.innerWidth;
   window.addEventListener('resize',()=>{
     if(window.innerWidth===chartWidth)return;chartWidth=window.innerWidth;clearTimeout(chartResizeTimer);

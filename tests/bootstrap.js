@@ -54,6 +54,22 @@ for(const list of ['ΓΕΝΙΚΟΣ','BET 40-49']){
   const original=full.snapshots.find(s=>s.region==='national'&&s.period===latest&&s.list===list);
   assert.deepEqual(bootstrap.snapshots.find(s=>s.id===original.id).rows,original.rows,'home ranking and latest team roster must stay inline');
 }
+// Both editions carry the typeface themselves: the committed files, byte for byte, and no font from another host.
+const fontDir=path.resolve(__dirname,'../src/fonts'),fontFiles=fs.readdirSync(fontDir).filter(f=>f.endsWith('.woff2')).sort();
+assert.deepEqual(fontFiles,['inter-greek-wght-normal.woff2','inter-latin-wght-normal.woff2'],'the bundled typeface is the Greek and Latin files');
+assert(fs.readFileSync(path.join(fontDir,'OFL.txt'),'utf8').includes('SIL OPEN FONT LICENSE Version 1.1'),'the typeface ships with its licence');
+for(const page of ['index.html','offline.html']) {
+  const css=bytes(page).toString().match(/<style>(.*?)<\/style>/s)[1],faces=css.match(/@font-face\{[^}]*\}/g)||[];
+  assert.equal(faces.length,fontFiles.length,page+' declares one face per bundled file');
+  const embeddedFonts=faces.map(face=>{
+    assert(/font-family:Inter;/.test(face)&&/font-weight:100 900;/.test(face)&&/unicode-range:U\+/.test(face),page+' font faces are the variable Inter, limited to a range');
+    return createHash('sha256').update(Buffer.from(face.match(/url\("data:font\/woff2;base64,([A-Za-z0-9+\/=]+)"\) format\("woff2"\)/)[1],'base64')).digest('hex');
+  }).sort();
+  assert.deepEqual(embeddedFonts,fontFiles.map(f=>createHash('sha256').update(fs.readFileSync(path.join(fontDir,f))).digest('hex')).sort(),page+' embeds the committed font files unchanged');
+  assert(!/url\((?!"data:)/.test(css),page+' stylesheet loads nothing by URL');
+  assert(/--font:Inter,/.test(css),page+' names the bundled face first');
+  assert(css.includes('Copyright 2016 The Inter Project Authors')&&css.includes('SIL Open Font License, Version 1.1'),page+' carries the typeface copyright and licence notice');
+}
 const legacy={...bootstrap,fixtures:full.fixtures,sources:full.sources,coverage:full.coverage};
 delete legacy.archives;delete legacy.bootstrap_schema;
 const priorBytes=gzipSync(JSON.stringify(legacy),{level:9}).length,currentBytes=bytes(manifest.bootstrap).length;
