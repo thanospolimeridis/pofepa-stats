@@ -209,7 +209,7 @@ window.pofepaReady = (async () => {
   // The dark header athlete pages open with, for team and competition pages too.
   // Chips and actions are HTML; the title, eyebrow and avatar are text.
   function hero({avatar='',eyebrow='',title,chips=[],actions=''}){
-    return `<div class="profile-head athlete-hero"><div class="profile-identity">${
+    return `<div class="profile-head athlete-hero"><div class="profile-identity${avatar?' has-avatar':''}">${
       avatar?`<div class="avatar" aria-hidden="true">${E(avatar)}</div>`:''}<div>${eyebrow?`<div class="eyebrow">${E(eyebrow)}</div>`:''}<h1>${
       E(title)}</h1>${chips.length?`<div class="athlete-chips">${chips.map(c=>`<span>${c}</span>`).join('')}</div>`:''}</div></div>${
       actions?`<div class="profile-actions">${actions}</div>`:''}</div>`;
@@ -755,7 +755,7 @@ window.pofepaReady = (async () => {
     const chartRows=combinedRankingHistory(id);
     const latest=chartRows.at(-1),latestPoints=[...new Set(chartRows.filter(h=>h.period===latest?.period&&h.row[2]!==null).map(h=>h.row[2]))];
     return breadcrumb([L('Αθλητές','Players'),'players'])+`<div class="athlete-profile">`+
-      `<div class="profile-head athlete-hero"><div class="profile-identity"><div class="avatar" aria-hidden="true">${
+      `<div class="profile-head athlete-hero"><div class="profile-identity has-avatar"><div class="avatar" aria-hidden="true">${
         E(p.name.split(' ').slice(0,2).map(n=>n[0]).join(''))}</div><div><div class="eyebrow">${
         p.registration?'ΔΑΙ '+E(p.registration):L('Προσωρινή ταυτότητα','Provisional identity')}</div><h1>${
         E(p.name)}</h1><div class="athlete-chips"><span>${cLink(p.club)} · ${month(p.period)}</span>${

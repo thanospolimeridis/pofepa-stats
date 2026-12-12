@@ -2251,8 +2251,8 @@ main:focus,main h1:focus{
     width:72px
   }
   .athlete-hero{
-    padding:22px 18px;
-    gap:18px
+    padding:18px 16px;
+    gap:14px
   }
   .athlete-hero .avatar{
     width:48px;
@@ -2260,27 +2260,57 @@ main:focus,main h1:focus{
     flex-shrink:0;
     font-size:20px
   }
-  .athlete-hero .profile-identity{
-    align-items:flex-start;
-    gap:13px
+  /* Beside an avatar the chips would be squeezed, so they run the full width under it and the name. */
+  .athlete-hero .profile-identity.has-avatar{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr);
+    align-items:center;
+    column-gap:13px
   }
-  .athlete-hero .button.secondary{
-    margin-left:0;
-    flex:1 1 100%
+  .athlete-hero .profile-identity.has-avatar>div:last-child{
+    display:contents
   }
-  .athlete-hero .profile-actions,.athlete-hero .follow-control{
-    flex:1 1 100%;
-    align-items:stretch
+  .athlete-hero .profile-identity>.avatar{
+    grid-row:1 / span 2
+  }
+  .athlete-hero .profile-identity.has-avatar .eyebrow{
+    grid-column:2;
+    align-self:end;
+    margin-bottom:4px
+  }
+  .athlete-hero .profile-identity.has-avatar h1{
+    grid-column:2;
+    align-self:start;
+    margin-bottom:0
+  }
+  .athlete-hero .profile-identity.has-avatar .athlete-chips{
+    grid-column:1 / -1;
+    margin-top:12px
+  }
+  .athlete-hero .athlete-chips{
+    gap:6px
   }
   .athlete-hero .profile-actions{
-    flex-direction:column
-  }
-  .athlete-hero .profile-actions .button.secondary{
-    flex:0 0 auto;
+    flex:1 1 100%;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(138px,1fr));
+    align-items:start;
+    gap:8px;
     align-self:stretch
   }
-  .athlete-chips{
-    gap:6px
+  .athlete-hero .follow-control{
+    display:flex;
+    align-items:stretch
+  }
+  .athlete-hero .follow-control .button.secondary{
+    align-self:stretch
+  }
+  .athlete-hero .profile-actions .button.secondary{
+    margin-left:0;
+    justify-content:center;
+    padding-inline:10px;
+    font-size:14px;
+    text-align:center
   }
   .athlete-chips>span{
     padding:5px 8px;
@@ -2308,6 +2338,7 @@ main:focus,main h1:focus{
     font-size:13px
   }
   .athlete-insight-grid{
+  /* Two actions sit side by side; a header too narrow for the pair stacks them. */
     grid-template-columns:minmax(0,1fr)
   }
   .athlete-stat-row{
@@ -2696,6 +2727,9 @@ p.tile-note{
   }
 }
 .athlete-ranking-chart .rank-line{
+  .nav-more{
+    display:none
+  }
   stroke:var(--chart-line)
 }
 /* What's new page and its home tile. */
@@ -2709,7 +2743,11 @@ h2.latest-sub{
   column-gap:24px;
   align-items:start
 }
+  .nav.open{
+    flex-wrap:nowrap
+  }
 .tile h3,.card-head h3{
+    order:0;
   margin:0 0 2px;
   font-size:17px
 }
@@ -2727,9 +2765,6 @@ p.latest-teaser{
 }
 td.upset{
   min-width:0
-  .nav-more{
-    display:none
-  }
 }
 td.upset+td.number{
   white-space:normal
@@ -2743,11 +2778,7 @@ td.upset small{
   font-variant-numeric:tabular-nums
 }
 td.upset .score{
-  .nav.open{
-    flex-wrap:nowrap
-  }
   display:inline-block;
-    order:0;
   margin:0 10px
 }
 td.latest-team a{
