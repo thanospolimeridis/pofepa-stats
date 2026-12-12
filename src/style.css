@@ -1367,9 +1367,12 @@ main:focus,main h1:focus{
     clip-path:inset(50%);
     white-space:nowrap
   }
+  /* One match: the date and place with the source link beside them, the two players, then the competition. */
   .match-table tbody tr{
-    display:block;
-    padding:14px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    column-gap:10px;
+    padding:11px 14px;
     border-bottom:1px solid var(--line)
   }
   .match-table tbody tr:last-child{
@@ -1377,20 +1380,62 @@ main:focus,main h1:focus{
   }
   .match-table td{
     display:block;
-    padding:4px 0;
+    grid-column:1 / -1;
+    padding:2px 0;
     border:0;
     min-width:0
   }
-  .match-table td:first-child .meta{
-    display:inline;
-    margin-left:8px
+  /* A place too long for the date's line moves under it whole. */
+  .match-table td:first-child{
+    grid-column:1;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    column-gap:8px;
+    font-size:13px;
+    line-height:1.4
+  }
+  .match-table td.match-players{
+    padding:4px 0
   }
   .match-table td:nth-child(3){
     font-size:13px;
-    padding-top:9px
+    padding-top:3px
   }
-  .match-table td:last-child{
-    padding-top:8px
+  .match-table td:nth-child(3) .meta{
+    display:inline;
+    margin-left:8px;
+    white-space:nowrap
+  }
+  .match-table td:nth-child(3) .meta.repeat{
+    display:none
+  }
+  .match-table td.match-source{
+    padding-top:6px
+  }
+  .match-table td.match-source>br{
+    display:none
+  }
+  .match-table td.match-source>.source-link{
+    margin-right:14px
+  }
+  .match-table td.match-source.single>.source-link{
+    margin-right:0
+  }
+  /* A lone source link moves up beside the date; several, or a correction, keep a row of their own. */
+  .match-table td.match-source.single{
+    grid-area:1 / 2;
+    padding-top:2px;
+    text-align:right
+  }
+  /* There the link reads "Source" alone, leaving the line to the date and place; the row number stays for screen readers. */
+  .match-table td.match-source.single .source-row{
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap
   }
   .correction-evidence{
     width:auto;
@@ -2290,6 +2335,7 @@ main:focus,main h1:focus{
   .athlete-hero .athlete-chips{
     gap:6px
   }
+  /* Two actions sit side by side; a header too narrow for the pair stacks them. */
   .athlete-hero .profile-actions{
     flex:1 1 100%;
     display:grid;
@@ -2338,7 +2384,6 @@ main:focus,main h1:focus{
     font-size:13px
   }
   .athlete-insight-grid{
-  /* Two actions sit side by side; a header too narrow for the pair stacks them. */
     grid-template-columns:minmax(0,1fr)
   }
   .athlete-stat-row{
@@ -2691,6 +2736,9 @@ p.tile-note{
   .brand{
     margin:0 8px 20px
   }
+  .nav-more{
+    display:none
+  }
   .nav,.nav.fade-start,.nav.fade-end,.nav.fade-start.fade-end{
     flex:0 0 auto;
     flex-direction:column;
@@ -2704,7 +2752,11 @@ p.tile-note{
     border-radius:10px;
     padding:0 14px
   }
+  .nav.open{
+    flex-wrap:nowrap
+  }
   .lang{
+    order:0;
     align-self:flex-start;
     margin:16px 8px 0
   }
@@ -2727,9 +2779,6 @@ p.tile-note{
   }
 }
 .athlete-ranking-chart .rank-line{
-  .nav-more{
-    display:none
-  }
   stroke:var(--chart-line)
 }
 /* What's new page and its home tile. */
@@ -2743,11 +2792,7 @@ h2.latest-sub{
   column-gap:24px;
   align-items:start
 }
-  .nav.open{
-    flex-wrap:nowrap
-  }
 .tile h3,.card-head h3{
-    order:0;
   margin:0 0 2px;
   font-size:17px
 }

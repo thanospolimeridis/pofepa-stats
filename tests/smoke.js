@@ -51,10 +51,13 @@ const fullMatches=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync('di
 const eventSeason=new Map(db.events.map(e=>[e.id,e.season]));
 const fixtures=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync('dist/data/fixtures.json.gz')));
 const rendered=new Map();
+// Rendered at a phone's width: an athlete ranked since 2012, whose chart once ran its date labels together.
+const phoneRoutes=new Set(['player/p-268']);
+routes.push(...phoneRoutes);
 (async()=>{
 for(const language of ['el','en']) for(const route of routes){
   const app={innerHTML:'',addEventListener(){}},skip={addEventListener(){}},requests=[];
-  const context={Pofepa:C,PofepaEvidence:Evidence,PofepaAthleteStats:AthleteStats,document:{getElementById:id=>id==='site-data'?{textContent:JSON.stringify(manifest)}:app,documentElement:{},querySelector:()=>skip},location:{hash:'#'+route},window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:()=>language},URLSearchParams,Intl,console,setTimeout,clearTimeout,Blob,Response,DecompressionStream,Uint8Array,atob,fetch:async path=>new Response(fs.readFileSync('dist/'+path.split('?')[0]))};
+  const context={Pofepa:C,PofepaEvidence:Evidence,PofepaAthleteStats:AthleteStats,document:{getElementById:id=>id==='site-data'?{textContent:JSON.stringify(manifest)}:app,documentElement:{},querySelector:()=>skip},location:{hash:'#'+route},window:{addEventListener(){},scrollTo(){},innerWidth:phoneRoutes.has(route)?375:undefined},localStorage:{getItem:()=>language},URLSearchParams,Intl,console,setTimeout,clearTimeout,Blob,Response,DecompressionStream,Uint8Array,atob,fetch:async path=>new Response(fs.readFileSync('dist/'+path.split('?')[0]))};
   const fetchArchive=context.fetch;context.fetch=async path=>{requests.push(path.split('?')[0]);return fetchArchive(path);};
   vm.runInNewContext(fs.readFileSync('src/app.js','utf8'),context,require('./lib/source.js')('app.js',{timeout:10000}));
   await context.window.pofepaReady;
@@ -135,6 +138,18 @@ for(const language of ['el','en']) for(const route of routes){
   if(['player/missing','nonexistent','event/missing'].includes(route))assert(showsNotFound,route+' must render the not-found page');
   assert.equal(title.startsWith(notFoundTitle),showsNotFound,route+' title must match the page shown, got '+title);
   if(route==='about')assert(title.startsWith(language==='el'?'Κάλυψη & πηγές':'Coverage & sources'),'About title');
+  if(route.startsWith('player/p-')||route.startsWith('team/c-'))assert(app.innerHTML.includes('<div class="profile-identity has-avatar"><div class="avatar"'),route+' marks a header that has an avatar');
+  if(route==='player/p-268'){
+    const chart=app.innerHTML.match(/<svg class="chart athlete-ranking-chart" viewBox="0 0 (\d+) 330"[\s\S]*?<\/svg>/);
+    assert.equal(chart[1],'287','The chart is drawn for the phone width');
+    const labels=[...chart[0].matchAll(/<text x="([\d.]+)" y="312" text-anchor="(end|middle)">([^<]+)<\/text>/g)].map(m=>m[2]==='end'?[+m[1]-60,+m[1]]:[+m[1]-30,+m[1]+30]);
+    assert(labels.length>=2&&labels.length<=3,'A phone-width chart names two or three dates, got '+labels.length);
+    labels.forEach(([from,to],i)=>{assert(from>=0&&to<=287,'Date labels stay inside the chart');
+      if(i)assert(from>=labels[i-1][1]+6,'Date labels must not run into each other');});
+  }
+  const more=app.innerHTML.match(/<button type="button" class="nav-more"[^>]*>/)?.[0]||'';
+  assert(more.includes('aria-expanded="false"')&&more.includes('aria-controls="site-nav"')&&/ hidden>$/.test(more),route+' offers the whole menu from a button that starts out of the page');
+  assert(app.innerHTML.indexOf(more)<app.innerHTML.indexOf('<nav class="nav" id="site-nav"'),'The menu button comes before the menu it opens');
   const nav=app.innerHTML.match(/<nav class="nav"[\s\S]*?<\/nav>/)[0];
   assert(!nav.includes('id="lang"')&&app.innerHTML.includes('</nav><button class="lang" id="lang"'),'Language toggle must sit outside the scrolling nav');
   if(route==='about'){
@@ -147,6 +162,12 @@ for(const language of ['el','en']) for(const route of routes){
     assert(html.indexOf('id="about-sheet-list"')<html.indexOf('id="about-sources"'),'Source inventory comes last');
     assert.equal((html.match(/<td class="source-cell">/g)||[]).length,Math.min(size,about.sources.length),'Source inventory is paginated');
     assert(html.includes('data-page-key="sheetpage"')&&html.includes('data-page-key="sourcepage"'),'Long audit lists have pagers');
+  }
+  if(route==='matches?season=2025-2026'){
+    const cells=app.innerHTML.match(/<td class="match-source[^"]*">[\s\S]*?<\/td>/g)||[];
+    assert.equal(cells.length,(app.innerHTML.match(/<td class="match-players">/g)||[]).length,'Every match row has a source cell');
+    for(const cell of cells)assert.equal(cell.startsWith('<td class="match-source single">'),(cell.match(/class="source-link"/g)||[]).length===1&&!cell.includes('correction-evidence'),'Only a lone source link is marked to sit beside the date');
+    assert(cells.some(cell=>cell.startsWith('<td class="match-source single">')),'The fixture includes rows with one source');
   }
   if(route.startsWith('home?list=BET')){
     const latest=db.coverage.ranking_periods.at(-1),snaps=db.snapshots.filter(s=>s.region==='national'&&s.list==='BET 50-59'&&s.period<=latest).sort((a,b)=>a.period<b.period?-1:1);
@@ -221,7 +242,7 @@ for(const language of ['el','en']){
   assert(rendered.get(language+':rankings?class=GENERAL').includes('<span class="badge neutral">'),'The general list keeps each athlete’s category');
   const el=language==='el';
   assert(home.match(/<section class="panel tile" aria-labelledby="home-gainers">[\s\S]*?<\/section>/)[0].includes('<span class="meta">'+(el?'Θέση ':'Position ')),'Points gainers label their change of position');
-  assert(home.includes(el?'Πηγή · γραμμή ':'Source · row '),'A source link says its number is a row');
+  assert(home.includes(el?'Πηγή<span class="source-row"> · γραμμή ':'Source<span class="source-row"> · row '),'A source link says its number is a row');
   const team=rendered.get(language+':team/'+db.clubs[0].id);
   assert(!team.includes(el?'Ομάδα στην πηγή':'Team in source'),'A team’s roster does not repeat the team on every row');
   // Page headers: no page repeats the site name above its title; team and competition pages open with the dark header and a trail of links.

@@ -109,7 +109,10 @@ window.pofepaReady = (async () => {
     return /^https?:\/\//.test(url||'')?`<a class="${cls}" href="${E(url)}" target="_blank" rel="noopener noreferrer">${
       E(text)}</a>`:'—';
   }
-  const sourceLink=(id,row)=>external(sources.get(id)?.url,L('Πηγή','Source')+(row?' · '+L('γραμμή','row')+' '+row:''));
+  // The row number is its own span, so a phone's match card can keep it for screen readers only.
+  const sourceLink=(id,row)=>{const url=sources.get(id)?.url;
+    return /^https?:\/\//.test(url||'')?`<a class="source-link" href="${E(url)}" target="_blank" rel="noopener noreferrer">${
+      L('Πηγή','Source')}${row?`<span class="source-row"> · ${L('γραμμή','row')} ${E(row)}</span>`:''}</a>`:'—';};
   // The release this page was built from (VERSION, changed only by scripts/release.py),
   // linked to what each release changed. A copy built without the file names none.
   const CHANGELOG_URL='https://github.com/thanospolimeridis/pofepa-stats/blob/main/CHANGELOG.md';
@@ -225,13 +228,14 @@ window.pofepaReady = (async () => {
     return '<div class="match-table">'+table([L('Ημερομηνία','Date'),L('Αθλητές','Players')+' · '+L('Σετ','Games'),L('Διοργάνωση','Competition'),L('Τεκμηρίωση','Evidence')],rows.map(m=>{
     const ids=player&&m.p2===player?[m.p2,m.p1]:[m.p1,m.p2];const scores=ids[0]===m.p1?m.score:[...m.score].reverse();
     const event=events.get(m.event);
+    const proof=[...(m.evidence||[{source:m.source,row:m.row}]),...(m.document_evidence||[])];
+    const notes=Evidence.render(m,{lang,escape:E,playerName:id=>players.get(id)?.name||id,sourceLink,datefmt});
     return `<tr><td>${datefmt(m.date)}<span class="meta">${
       E(eventPlace(event,(m.regions||[m.region]).map(regionName).join(" · ")))}</span></td><td class="match-players">${
       ids.map((id,i)=>`<a class="${scores[i]>scores[1-i]?'winner':''}" href="#player/${E(id)}"><span>${
         E(players.get(id)?.name||id)}</span><span class="set-score">${scores[i]}</span></a>`).join('')}</td><td>${
-      link('event/'+m.event,event.name)}<span class="meta">${event.season}</span></td><td>${
-      [...(m.evidence||[{source:m.source,row:m.row}]),...(m.document_evidence||[])].map(e=>sourceLink(e.source,e.row)).join("<br>")}${
-      Evidence.render(m,{lang,escape:E,playerName:id=>players.get(id)?.name||id,sourceLink,datefmt})}</td></tr>`;
+      link('event/'+m.event,event.name)}<span class="meta${String(event.name).includes(event.season)?' repeat':''}">${event.season}</span></td><td class="match-source${
+      proof.length===1&&!notes?' single':''}">${proof.map(e=>sourceLink(e.source,e.row)).join("<br>")}${notes}</td></tr>`;
   }).join(''))+'</div>';
   }
   // The walkover or zeroing note the source prints beside a score ("α.α.", "μηδενισμός …"), without the score.
@@ -609,11 +613,11 @@ window.pofepaReady = (async () => {
     // the listed steps takes whole years. A label past the right edge is set back to end there.
     const monthStep=[1,2,3,6,12,24,36].find(n=>total/n<=most)||Math.ceil(total/most/12)*12;
     for(let i=0;i<=total;i+=monthStep){const t=Date.UTC(start.getUTCFullYear(),start.getUTCMonth()+i,1);if(t>=t0&&t<=t1)xticks.push(t);}
-    const label=h=>(pair?lines[h.line].name+' · ':'')+month(h.period)+': '+num(h.row[2],3)+' '+L('βαθμοί','points');
     const labelWidth=60,atEnd=t=>x(t)+labelWidth/2>width;
     let labelled=-Infinity;
     const dated=new Set(xticks.filter(t=>{const from=atEnd(t)?x(t)-labelWidth:x(t)-labelWidth/2;
       if(from<labelled+6)return false;labelled=from+labelWidth;return true;}));
+    const label=h=>(pair?lines[h.line].name+' · ':'')+month(h.period)+': '+num(h.row[2],3)+' '+L('βαθμοί','points');
     // Line 0 keeps the athlete chart's circles; line 1 has diamonds and a dashed line.
     const marker=(cx,cy,i,extra='')=>i?`<rect x="${cx-4.5}" y="${cy-4.5}" width="9" height="9" transform="rotate(45 ${cx} ${cy})" class="rank-mark-1"${extra}/>`:
       `<circle cx="${cx}" cy="${cy}" r="3.5"${extra?' class="rank-mark-0"':''}${extra}/>`;
@@ -1421,9 +1425,9 @@ window.pofepaReady = (async () => {
   const shell=(body,withFooter=true)=>`<div class="shell">${header()}<div class="shell-main"><main id="main" class="wrap main">${body}</main>${withFooter?footer():''}</div></div>`;
   // The language button sits outside the scrolling nav so it stays visible on
   // narrow screens. Keep the active section in view and fade clipped edges.
-  function navEdges(nav){
   // A row too narrow for every section also gets a button that opens the whole
   // list in place; it is in the page only while something is out of sight.
+  function navEdges(nav){
     const hidden=nav.scrollWidth-nav.clientWidth,open=nav.classList.contains('open');
     const more=nav.parentElement?.querySelector?.('.nav-more');
     if(more)more.hidden=!open&&hidden<=1;
@@ -1437,8 +1441,8 @@ window.pofepaReady = (async () => {
     if(open)navEdges(nav);else syncNav();
   }
   function syncNav(){const nav=app.querySelector?.('.nav');if(!nav)return;const active=nav.querySelector('[aria-current]');
-    if(active&&nav.scrollWidth>nav.clientWidth){
     navEdges(nav);
+    if(active&&nav.scrollWidth>nav.clientWidth){
       const a=active.getBoundingClientRect(),n=nav.getBoundingClientRect();
       if(a.left<n.left||a.right>n.right)nav.scrollLeft+=a.left-n.left-(n.width-a.width)/2;
     }
@@ -1607,8 +1611,8 @@ window.pofepaReady = (async () => {
       return;
     }
     if(button.dataset.jump){jumpToSection(button.dataset.jump);return;}
-    if(button.id==='retry')render();
     if(button.classList?.contains('nav-more')){toggleNav(button);return;}
+    if(button.id==='retry')render();
     if(button.id==='reload')location.reload();
     if(button.id==='lang'){lang=lang==='el'?'en':'el';try{localStorage.setItem('pofepa-lang',lang);}catch{}render();}
     if(button.dataset.page!==undefined){
