@@ -733,7 +733,7 @@ window.pofepaReady = (async () => {
       m.season?`<small class="stat-context">${E(m.season)}</small>`:''}`)).join('')+(c.next&&c.played?row(`<span class="muted">${ordinal(c.next.count)}</span>`,`<small>${
       L(`απομένουν ${num(c.next.remaining)}`,`${num(c.next.remaining)} to go`)}</small>`):'');
     const careerPanel=`<section class="panel panel-pad"><h3>${L('Πορεία στο αρχείο','Career in the archive')}</h3>${
-      row(L('Υψηλότεροι δημοσιευμένοι βαθμοί','Highest published points'),highValue,'best-win')}${
+      row(L('Υψηλότεροι δημοσιευμένοι βαθμοί','Highest published points'),highValue,'best-win high-points')}${
       c.played?row(L('Πρώτος αγώνας στο αρχείο','First archived match'),`<a href="${E(at(first))}">${datefmt(c.first)}</a>`)+
         row(L('Περίοδοι με αγώνες','Seasons with matches'),`<b>${num(c.seasons)}</b>`)+milestones:
         `<p class="chart-note">${L('Δεν υπάρχουν αγώνες στο αρχείο.','No archived matches.')}</p>`}</section>`;

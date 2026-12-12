@@ -2154,6 +2154,22 @@ main:focus,main h1:focus{
   text-decoration-color:var(--rank-ink);
   text-underline-offset:3px
 }
+/* The highest-points row carries a long line of context, so at every width its label sits above the figure. */
+.athlete-stat-row.high-points{
+  flex-wrap:wrap;
+  gap:6px 12px
+}
+.athlete-stat-row.high-points>span:last-child{
+  width:100%;
+  flex-shrink:1;
+  text-align:left;
+  display:flex;
+  align-items:baseline;
+  gap:12px
+}
+.athlete-stat-row.high-points .stat-context{
+  margin:0
+}
 .form-axis{
   display:flex;
   justify-content:space-between;
