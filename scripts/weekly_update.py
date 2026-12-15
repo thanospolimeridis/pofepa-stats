@@ -141,6 +141,8 @@ class Run:
         self.log_file = open(self.log_path, 'a', encoding='utf-8')
         self.env = {**os.environ, 'PATH': PATH + ':' + os.environ.get('PATH', ''), 'PYTHONUTF8': '1',
                     'LANG': 'en_US.UTF-8', 'PYTHON': sys.executable, 'GIT_TERMINAL_PROMPT': '0'}
+        # The restart marker is this process's own: the tests and update.py it runs must not see it.
+        self.env.pop(RESTARTED, None)
 
     def log(self, *parts):
         text = ' '.join(str(p) for p in parts)

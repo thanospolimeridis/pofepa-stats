@@ -514,11 +514,16 @@ class RecoveryTests(RunTests):
             self.run_job()
 
     def test_a_newer_version_of_the_job_restarts_the_run(self):
-        with mock.patch.object(weekly_update, 'SCRIPT_BYTES', b'an older version'):
+        with mock.patch.object(weekly_update, 'SCRIPT_BYTES', b'an older version'), \
+                mock.patch.dict(os.environ, {weekly_update.RESTARTED: ''}):  # not left over from a job running these tests
             with self.assertRaises(weekly_update.Restart):
                 weekly_update.ready(self.job())
             with mock.patch.dict(os.environ, {weekly_update.RESTARTED: '1'}):
                 weekly_update.ready(self.job())  # already restarted once: go on
+
+    def test_commands_the_job_runs_do_not_inherit_its_restart_marker(self):
+        with mock.patch.dict(os.environ, {weekly_update.RESTARTED: '1'}):
+            self.assertNotIn(weekly_update.RESTARTED, weekly_update.Run(self.clone, self.main).env)
 
     def test_the_restart_runs_the_new_script_in_place(self):
         args = argparse.Namespace(main=self.main, dry_run=False, no_push=False, cache=None)
