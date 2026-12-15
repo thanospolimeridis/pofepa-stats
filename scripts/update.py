@@ -208,8 +208,10 @@ def check(cache_dir, staging, newest_seasons=2, deep=False, catalog=None):
             discard(new)
             return
         # A reviewed document is pinned to its bytes: a new version is held
-        # for a fresh visual review instead of stopping the whole update.
-        held = kind == 'document' and old is not None and url in reviewed
+        # for a fresh visual review instead of stopping the whole update. A new
+        # document no one has reviewed is held too: its machine reading of the
+        # results is not published unchecked.
+        held = kind == 'document' and (url in reviewed) == (old is not None)
         change(kind, url, label, old, **detail, **({'held': new.name} if held else {}))
 
     old_index, new_index = cached(RANKINGS, 'rankings.html'), fetch(RANKINGS, 'rankings.html')
@@ -395,7 +397,7 @@ def describe(report):
             extra = [f'{len(v)} {k.replace("_", " ")}' for k, v in item.items() if k.endswith('_links') and v]
             lines.append(f'  Season page {item["label"]} ({state}): {", ".join(extra) or "regional headings changed"}')
         elif item.get('held'):
-            lines.append(f'  Document {item["label"]} (changed; held for a new visual review)')
+            lines.append(f'  Document {item["label"]} ({state}; held for a {"new " if state == "changed" else ""}visual review)')
         else:
             lines.append(f'  {item["kind"].title()} {item["label"]} ({state})')
     for item in report['unavailable']:
@@ -604,7 +606,10 @@ def apply(report, cache_dir, staging, as_of, run_tests=True):
     catalog = load()
     preflight(catalog, report, cache_dir)
     before = recorded_unavailable(catalog)
-    unavailable = sorted({u['url'] for u in report['unavailable']} | set(before))
+    # A new document held for review is not in capture/: the collection defers it, as it
+    # does a source it could not fetch, and the next run holds it again.
+    held_new = {c['url'] for c in report['changes'] if c.get('held') and c['new'] and c['kind'] == 'document'}
+    unavailable = sorted({u['url'] for u in report['unavailable']} | set(before) | held_new)
     log(f'Collecting twice (from {catalog["coverage"]["as_of"]} sources, and with the new ones), about two minutes...')
     with ProcessPoolExecutor(2) as pool:
         # The earlier collection reads capture/ alone, deferring what the catalog deferred.

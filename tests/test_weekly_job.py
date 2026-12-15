@@ -336,6 +336,10 @@ class RunTests(Repositories):
         self.updates(code=1, commit_data=False, output='')
         with self.assertRaisesRegex(Stop, 'update.py stopped: exit 1'):
             self.run_job()
+        self.updates(code=1, commit_data=False, output='Stopped: The unit tests fail with the updated data\n'
+                                                       '<sys>:0: DeprecationWarning: builtin type swigvarlink\n')
+        with self.assertRaisesRegex(Stop, 'update.py stopped: Stopped: The unit tests fail'):
+            self.run_job()
 
     def test_failing_or_untidy_checks_push_nothing(self):
         before = self.origin_head()

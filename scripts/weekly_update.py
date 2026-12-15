@@ -121,7 +121,7 @@ def removed_lines(body):
 
 def held_documents(output):
     """Labels of what update.py held for a person: reviewed documents and pages whose rows moved."""
-    return re.findall(r'^  (?:Document )?(.+?) \(changed; held', output, re.M)
+    return re.findall(r'^  (?:Document )?(.+?) \((?:changed|new); held', output, re.M)
 
 
 def fixture_line(output):
@@ -360,7 +360,9 @@ def run(job, status):
     status.update(held=held_documents(output), fixtures=fixtures)
     if result.returncode not in ((0, 3) if job.dry_run else (0,)):
         lines = [line for line in output.splitlines() if line.strip()]
-        raise Stop(f'update.py stopped: {lines[-1] if lines else "exit " + str(result.returncode)}')
+        # Its own reason, not a warning some library printed after it.
+        reason = next((line for line in reversed(lines) if line.startswith('Stopped: ')), lines[-1] if lines else None)
+        raise Stop(f'update.py stopped: {reason or "exit " + str(result.returncode)}')
     if job.dry_run:
         # The final check sees develop as it is: a dry run applies nothing.
         publish_ok, reason, _ = decide(job, [(DATA_SUBJECT + 'dry run)', output)] if result.returncode == 3 else [])

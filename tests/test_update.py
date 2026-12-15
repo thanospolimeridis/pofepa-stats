@@ -202,6 +202,24 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(len(self.staged()), 1)
         self.assertEqual(json.loads((self.staging / 'report.json').read_text())['requests'], report['requests'])
 
+    def test_a_new_document_no_one_has_reviewed_is_held_and_deferred(self):
+        new_cup = 'http://files.ping-pong.gr/2026-2027/CUP-NEW-2026-27.pdf'
+        self.site[SEASON] = season_page([(LEAGUE, 'Α1'), (CUP, 'Κύπελλο'), (new_cup, 'Νέο Κύπελλο')])
+        self.site[new_cup] = b'%PDF unreviewed'
+        report = self.check()
+        cup = next(c for c in report['changes'] if c['kind'] == 'document')
+        self.assertEqual((cup['url'], cup['new']), (new_cup, True))
+        self.assertTrue(cup['held'])
+        self.assertNotIn(cup, update.applicable(report))
+        self.assertIn('Document 2026-2027 · Νέο Κύπελλο (new; held for a visual review)', update.describe(report))
+        update.hold(report, self.staging, self.cache)
+        self.assertEqual((self.cache / 'held' / Path(cup['held']).name).read_bytes(), b'%PDF unreviewed')
+        self.assertFalse(any((self.staging / 'sources').glob('*.pdf')))
+        # Once reviewed, the same new document goes ahead.
+        (self.dir / 'data/document-reviews.json').write_text(json.dumps([{'url': CUP}, {'url': new_cup}]))
+        cup = next(c for c in self.check()['changes'] if c['kind'] == 'document')
+        self.assertFalse(cup.get('held'))
+
     def test_a_new_workbook_and_competition_are_found(self):
         new_book = BASE + 'uploads/5/7/2/5/5725823/rl_be_11-2026.xlsx'
         new_league = BASE + '2026-2027-a2.html'
