@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-07",
+ "as_of": "2026-12-15",
  "ranking_periods": [
   "2011-10",
   "2011-11",
@@ -144,7 +144,7 @@
  "ranked_players": 3851,
  "provisional_players": 5278,
  "fixtures": 20444,
- "reported_fixtures": 17275,
+ "reported_fixtures": 17354,
  "ranking_rows": 742275,
  "events": 943,
  "match_date_min": "2011-10-26",
@@ -359,7 +359,7 @@
   {
    "season": "2026-2027",
    "url": "https://www.pofepa.gr/2026-2027.html",
-   "linked_sources": 33
+   "linked_sources": 34
   },
   {
    "season": "2025-2026",
@@ -453,6 +453,12 @@
   }
  ],
  "deferred": [
+  {
+   "label": "Δυτική Μακεδονία - Ήπειρος - Ιόνια Νησιά",
+   "url": "http://files.ping-pong.gr/2026-2027/CUP-DMAK-2026-27.pdf",
+   "reason": "source_unavailable",
+   "detail": "http://files.ping-pong.gr/2026-2027/CUP-DMAK-2026-27.pdf: not fetched"
+  },
   {
    "label": "2012-13 K-MAKP",
    "url": "https://www.pofepa.gr/2012-13-k-makp.html",
@@ -6069,11 +6075,11 @@
   }
  ],
  "match_sheets": {
-  "linked": 13651,
+  "linked": 13727,
   "reviewed": 1992,
   "imported_sheets": 1689,
   "held": 303,
-  "pending": 11658,
+  "pending": 11734,
   "issues": [
    {
     "source": "s-0233d63549960870",
@@ -9119,12 +9125,12 @@
   ],
   "seasons": {
    "2026-2027": {
-    "linked": 485,
+    "linked": 561,
     "reviewed": 396,
     "accepted": 326,
     "held": 70,
     "unavailable": 0,
-    "pending": 89
+    "pending": 165
    },
    "2025-2026": {
     "linked": 1604,
