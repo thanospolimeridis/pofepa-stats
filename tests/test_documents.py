@@ -12,6 +12,7 @@ sys.path.insert(0,str(ROOT/'scripts'))
 from collect import uid
 from dataset import load
 from pdf_results import extract_pdf, team_name
+from refresh_documents import deferred_documents
 from reviewed_documents import extract_document, fixture_digest
 
 
@@ -118,6 +119,36 @@ class ReviewedArchiveTests(unittest.TestCase):
             self.assertEqual(match['date'],fixture['date'])
             self.assertEqual(match['score'],rubber['score'])
             self.assertEqual(match['document_evidence'][0]['source'],fixture['source'])
+
+
+
+class DeferredDocumentTests(unittest.TestCase):
+    """refresh_documents defers documents exactly as the collection does, in place."""
+    NEW = 'http://files.example/CUP-NEW.pdf'
+    OLD = 'http://files.example/CUP-OLD.pdf'
+    DONE = 'http://files.example/CUP-DONE.pdf'
+
+    def deferred(self, deferred, reviews):
+        visited = {r['url'] for r in reviews}
+        return deferred_documents(deferred, visited, reviews, lambda url: 'name of ' + url[-11:])
+
+    def test_a_document_waiting_for_review_stays_deferred_where_the_collection_put_it(self):
+        listed = [{'label': 'name of CUP-NEW.pdf', 'url': self.NEW, 'reason': 'document_pending', 'detail': []},
+                  {'label': 'Empty', 'url': 'https://example/empty.html', 'reason': 'empty_source'}]
+        self.assertEqual(self.deferred(listed, [{'url': self.NEW, 'review_status': 'pending'}]), listed)
+
+    def test_new_waiting_documents_go_last_and_reviewed_ones_leave(self):
+        listed = [{'label': 'x', 'url': self.DONE, 'reason': 'document_pending', 'detail': []},
+                  {'label': 'Season', 'url': 'https://example/s.html', 'reason': 'no_linked_results'},
+                  {'label': 'Empty', 'url': 'https://example/empty.html', 'reason': 'empty_source'}]
+        reviews = [{'url': self.DONE, 'review_status': 'reviewed'},
+                   {'url': self.OLD, 'review_status': 'source_conflict', 'review_issues': ['page 2 differs']},
+                   {'url': self.NEW, 'review_status': 'pending'}]
+        self.assertEqual(self.deferred(listed, reviews), [
+            {'label': 'Empty', 'url': 'https://example/empty.html', 'reason': 'empty_source'},
+            {'label': 'name of CUP-OLD.pdf', 'url': self.OLD, 'reason': 'document_source_conflict',
+             'detail': ['page 2 differs']},
+            {'label': 'name of CUP-NEW.pdf', 'url': self.NEW, 'reason': 'document_pending', 'detail': []}])
 
 
 if __name__=='__main__':unittest.main()

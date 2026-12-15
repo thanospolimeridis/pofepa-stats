@@ -28,6 +28,28 @@ def corroborate_singles(data):
             rubber['players']=[match['p1'],match['p2']]
 
 
+def deferred_documents(deferred, visited, reviews, name):
+    """The deferred list with the documents just read deferred as the collection defers them.
+
+    A document waiting for its visual review, or at odds with its source, is deferred; any
+    other entry for a document that was read is dropped. An entry already listed keeps its
+    place and a new one goes last, so refreshing a merged catalog changes nothing.
+    """
+    waiting={r['url']:{'label':name(r['url']),'url':r['url'],'reason':'document_'+r['review_status'],
+                       'detail':r.get('review_issues',[])}
+             for r in reviews if r['review_status'] in ('pending','source_conflict')}
+    kept=[]
+    for d in deferred:
+        if d['reason']=='no_linked_results':
+            continue
+        if d['url'] in visited:
+            if d['url'] in waiting:
+                kept.append(waiting.pop(d['url']))
+            continue
+        kept.append(d)
+    return kept+list(waiting.values())
+
+
 def refresh(data, cache):
     from collect import BASE, RANKINGS, SourceUnavailable, uid, clean, order_deferred
     reviews, new_fixtures, visited, inventory = [], [], set(), []
@@ -68,12 +90,10 @@ def refresh(data, cache):
     data['sources']=list(sources.values());data['clubs']=list(clubs.values());data['events']=list(events.values())
     coverage=data['coverage']
     coverage.update(fixtures=len(data['fixtures']),reported_fixtures=sum(f['status']=='reported' for f in data['fixtures']),events=len(data['events']),document_reviews=reviews,season_inventory=inventory)
-    coverage['deferred']=[d for d in coverage['deferred'] if d['url'] not in visited and d['reason']!='no_linked_results']
+    coverage['deferred']=deferred_documents(coverage['deferred'],visited,reviews,lambda url:events[uid('e-',url)]['name'])
     for d in coverage['deferred']:
         if d['url']==BASE:d['reason']='invalid_result_link'
         if '2012-13-k-makp.html' in d['url']:d['reason']='empty_source'
-    for r in reviews:
-        if r['review_status']=='source_conflict':coverage['deferred'].append({'label':events[uid('e-',r['url'])]['name'],'url':r['url'],'reason':'document_source_conflict','detail':r['review_issues']})
     coverage['deferred']=order_deferred(coverage['deferred'])
     corroborate_singles(data)
     validate(data)
