@@ -80,6 +80,8 @@ it starts). To test under launchd, bootstrap a one-off plist with `RunAtLoad` an
   week until dealt with, and the rest of the update still goes ahead.
 - **Needs a look: update.py stopped: …** — nothing was applied. Read the run's log:
   - *capture/ does not hold the sources data/catalog records* → `update.py --repair`;
+  - *The unit tests fail with the updated data* → read the FAIL lines in the run's log
+    and the merged catalog in the job clone's `.update/`; never edit a pinned count to pass;
   - *An interrupted update is waiting* → run `update.py` (it finishes or sets it
     aside in `.update-discarded-<time>/`);
   - *Merge conflict* / *changed although no workbook did* / *fixtures … changed score*
@@ -121,6 +123,16 @@ change is a real insertion or deletion, apply the page by the delta method with
 `refresh_html_fixtures.py --offline` semantics, check that no reported team result
 is lost (`data_guard.py`), and keep reviewed or unavailable match sheets pointing at
 the right fixtures. Work it out in a scratch clone first and record the steps here.
+
+### New document held for its first review (seen 2026-12-15, `CUP-DMAK-2026-27.pdf`)
+
+A document no one has reviewed is never imported on its machine reading. `update.py`
+lists it as "(new; held for a visual review)", keeps its copy in `capture/held/`, and the
+catalog defers its link as `source_unavailable`; every run holds it again. To bring it in,
+review it with the user, add its entry to `data/document-reviews.json` (and a draw file
+under `data/cup-draws/` for a cup, via `cup_draws.py`), move the bytes into `capture/`
+with the data commit, and expect the tests pinning document and cup counts to change:
+that is a new competition, so a minor release.
 
 ### Reviewed PDF or image held (not yet exercised)
 
