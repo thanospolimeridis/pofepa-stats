@@ -288,8 +288,7 @@
         "score": [
           3,
           0
-        ],
-        "status": "walkover"
+        ]
       },
       {
         "row": 3,
@@ -325,7 +324,7 @@
         ]
       }
     ],
-    "notes": "Row 2 has dashes in every game cell: administrative 3–0, excluded from played singles."
+    "notes": "Row 2 has dashes in every game cell: an administrative 3–0. The federation's November 2026 ranking workbook counts it as a 3–0 result with ranking points, so the row corroborates that result (decided 2026-12-18)."
   },
   "http://files.ping-pong.gr/FA26-27/V3V-AMZ.jpg": {
     "sha256": "6bb7b233be98ef626d0fcfc78a47eb8695234fba724a02084467bc54e9ec1799",
@@ -2535,9 +2534,9 @@
         "label": "ΜΠΟΡΜΠΟΛΗΣ ΗΛΙΑΣ ΜΑΡΚΟΣ"
       },
       "X2": {
-        "id": "u-508db9f8f08b9f6c",
+        "id": "u-8d0c7fea5a62c2ed",
         "label": "ΤΑΡΑΜΠΟΥΛΟΥΣ Ζ.",
-        "identity_match": "m-78e9f15999e6fef5"
+        "identity_match": "m-7ff82c36cfc08d92"
       }
     },
     "rows": [
@@ -4380,8 +4379,7 @@
         "score": [
           0,
           3
-        ],
-        "status": "walkover"
+        ]
       },
       {
         "row": 8,
@@ -4406,7 +4404,7 @@
         ]
       }
     ],
-    "notes": "ΓΡΙΜΜΑΣ withdrew with an injury; row 7 has no played games and is excluded. Row 6 names ΝΟΜΙΚΟΣ but repeats ΚΥΡΙΑΚΟΥ’s registration: use the named player and established Y position."
+    "notes": "ΓΡΙΜΜΑΣ withdrew with an injury; row 7 has no played games. The federation's November 2026 ranking workbook counts it as a 0–3 result with ranking points, so the row corroborates that result (decided 2026-12-18). Row 6 names ΝΟΜΙΚΟΣ but repeats ΚΥΡΙΑΚΟΥ’s registration: use the named player and established Y position."
   },
   "http://files.ping-pong.gr/FA26-27/RL2-MHL.jpg": {
     "sha256": "4a24c7ff95dc64da4461f054be713598195af851f0f21c41fd3ca00a56edd3f8",

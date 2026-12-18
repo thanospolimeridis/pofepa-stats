@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-15",
+ "as_of": "2026-12-18",
  "ranking_periods": [
   "2011-10",
   "2011-11",
@@ -137,37 +137,38 @@
   "2026-05",
   "2026-06",
   "2026-09",
-  "2026-10"
+  "2026-10",
+  "2026-11"
  ],
- "matches": 136145,
- "players": 9129,
- "ranked_players": 3851,
- "provisional_players": 5278,
+ "matches": 137714,
+ "players": 9170,
+ "ranked_players": 3891,
+ "provisional_players": 5279,
  "fixtures": 20444,
  "reported_fixtures": 17354,
- "ranking_rows": 742275,
- "events": 943,
+ "ranking_rows": 751602,
+ "events": 931,
  "match_date_min": "2011-10-26",
- "match_date_max": "2026-11-24",
+ "match_date_max": "2026-11-30",
  "excluded_rows": {
   "repeated_source_ranking": 56,
-  "nonstandard_score": 2578,
+  "nonstandard_score": 2581,
   "overlapping_source_result": 5436,
   "no_opponent": 1044,
   "walkover_mark": 239,
   "invalid_date": 26,
   "future_result": 31,
-  "invalid_participants": 159,
+  "invalid_participants": 188,
   "date_outside_workbook_year": 27,
-  "bonus": 1807
+  "bonus": 1839
  },
  "identity_methods": {
-  "sheet_registration": 1276,
-  "reviewed_sheet_name_and_team": 597,
-  "unique_name_in_month": 50396,
-  "exact_name_and_team": 182097,
-  "unique_name_team_differs": 25860,
-  "name_not_found": 10985,
+  "exact_name_and_team": 185926,
+  "unique_name_team_differs": 26000,
+  "name_not_found": 10992,
+  "unique_name_in_month": 51266,
+  "sheet_registration": 129,
+  "reviewed_sheet_name_and_team": 36,
   "ambiguous_name": 308,
   "team_mismatch": 771
  },
@@ -990,15 +991,26 @@
  ],
  "workbook_inventory": [
   {
-   "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/rl_10_2026v2.xlsx",
-   "filename": "rl_10_2026v2.xlsx",
+   "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/rl_11_2026v2.xlsx",
+   "filename": "rl_11_2026v2.xlsx",
+   "period": "2026-11",
+   "region": "national",
+   "labels": [
+    "ΝΟΕ/2026 -"
+   ],
+   "imported": true,
+   "source": "s-89f23578e1e5dd4f"
+  },
+  {
+   "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/rl_10_2026v3.xlsx",
+   "filename": "rl_10_2026v3.xlsx",
    "period": "2026-10",
    "region": "national",
    "labels": [
-    "ΟΚΤ/2026"
+    "ΟΚΤ/2026 -"
    ],
    "imported": true,
-   "source": "s-de4f8c443522010c"
+   "source": "s-6683e97d20aefb68"
   },
   {
    "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/rl_9_2026.xlsx",
@@ -6608,7 +6620,7 @@
     "sha256": "29e032463ec56e4e26a1e0b98c9f35d48f5efe174f4fccfc83644d0a1203fd3d",
     "reviewed_at": "2026-11-26",
     "reason": "unresolved_identity",
-    "details": "The sheet identifies ΤΑΡΑΜΠΟΥΛΟΥΣ ΖΑΚ with registration 2662, but that registration has no resolved athlete profile. The same-day workbook uses provisional u-508db9f8f08b9f6c without a contemporary ranking or earlier match identity proof. Preserve the seven existing workbook results and hold this source until the identity can be independently resolved.",
+    "details": "The sheet identifies ΤΑΡΑΜΠΟΥΛΟΥΣ ΖΑΚ with registration 2662, but that registration has no resolved athlete profile. The same-day workbook uses provisional u-8d0c7fea5a62c2ed without a contemporary ranking or earlier match identity proof. Preserve the seven existing workbook results and hold this source until the identity can be independently resolved.",
     "details_el": "Ο ΤΑΡΑΜΠΟΥΛΟΥΣ ΖΑΚ αναγράφεται με ΔΑΙ 2662 χωρίς αντίστοιχο ταυτοποιημένο προφίλ ή προγενέστερη τεκμηρίωση. Οι επτά υπάρχοντες αγώνες του αρχείου διατηρούνται· το φύλλο αναμένει επιβεβαίωση ταυτότητας."
    },
    {
@@ -9237,10 +9249,10 @@
     "pending": 277
    }
   },
-  "imported": 933,
-  "corroborated": 10089,
+  "imported": 79,
+  "corroborated": 10945,
   "excluded_team_walkovers": 11,
-  "excluded_walkovers": 329,
+  "excluded_walkovers": 327,
   "reviews": [
    {
     "source": "s-adfb32f236e751d3",
@@ -9248,7 +9260,7 @@
     "fixture": "f-278663735b0f9a91",
     "date": "2026-11-02",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": "Row 5 substitution: ΚΑΠΙΡΗΣ ΕΜ (84), also named in the substitutes box."
    },
    {
@@ -9257,7 +9269,7 @@
     "fixture": "f-d35cf32706b784d9",
     "date": "2026-11-17",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": ""
    },
    {
@@ -9266,9 +9278,8 @@
     "fixture": "f-b9ad86e33b835d1b",
     "date": "2026-11-24",
     "season": "2026-2027",
-    "imported": 4,
-    "walkover": 1,
-    "notes": "Row 2 has dashes in every game cell: administrative 3–0, excluded from played singles."
+    "corroborated": 5,
+    "notes": "Row 2 has dashes in every game cell: an administrative 3–0. The federation's November 2026 ranking workbook counts it as a 3–0 result with ranking points, so the row corroborates that result (decided 2026-12-18)."
    },
    {
     "source": "s-6ab020130b8d3919",
@@ -9276,7 +9287,7 @@
     "fixture": "f-5e61a926319d530b",
     "date": "2026-11-13",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": "Both row 5 substitutions are written in the table and substitutes box."
    },
    {
@@ -9285,7 +9296,7 @@
     "fixture": "f-37e4e1897de86a78",
     "date": "2026-11-23",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 8,
     "notes": "Printed registrations for ΤΖΑΡΑΣ and ΜΙΧΑΛΑΡΟΣ are inconsistent with the roster; identified by unique surname in the named team."
    },
    {
@@ -9294,7 +9305,7 @@
     "fixture": "f-b1b37a25184aef4e",
     "date": "2026-11-24",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": "Row 6 substitute ΓΑΜΠΡΟΥΔΗΣ, DAI 2044. DAI 1529 uses the active October 2026 roster variant."
    },
    {
@@ -9303,7 +9314,7 @@
     "fixture": "f-898c102cb890d901",
     "date": "2026-11-19",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": "Row 5 substitute ΜΠΑΛΑΟΥΡΑΣ (1322) from substitutes box."
    },
    {
@@ -9312,7 +9323,7 @@
     "fixture": "f-986172a928491ac1",
     "date": "2026-11-20",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": ""
    },
    {
@@ -9321,7 +9332,7 @@
     "fixture": "f-894f919f37dceb83",
     "date": "2026-11-17",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": "Row 5 substitute ΔΑΛΑΚΗΣ (1484)."
    },
    {
@@ -9330,7 +9341,7 @@
     "fixture": "f-382bfd51ab25d034",
     "date": "2026-11-18",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": ""
    },
    {
@@ -9339,7 +9350,7 @@
     "fixture": "f-8ed906d779f5d76e",
     "date": "2026-11-23",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9348,7 +9359,7 @@
     "fixture": "f-f3a57e819270d81f",
     "date": "2026-11-22",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9357,7 +9368,7 @@
     "fixture": "f-10bf6fe0941885f7",
     "date": "2026-11-10",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": ""
    },
    {
@@ -9366,7 +9377,7 @@
     "fixture": "f-556921e9373aa4b6",
     "date": "2026-11-18",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9375,7 +9386,7 @@
     "fixture": "f-bc898df92ff18d17",
     "date": "2026-11-23",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": ""
    },
    {
@@ -9384,7 +9395,7 @@
     "fixture": "f-13b7fc82e8ed4639",
     "date": "2026-11-24",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9393,7 +9404,7 @@
     "fixture": "f-6e04a05775484f58",
     "date": "2026-11-19",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": ""
    },
    {
@@ -9402,7 +9413,7 @@
     "fixture": "f-b03fbf8b916c1dbb",
     "date": "2026-11-17",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": ""
    },
    {
@@ -9411,7 +9422,7 @@
     "fixture": "f-ee52cf9797df2c7b",
     "date": "2026-11-16",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 8,
     "notes": "Printed individual scores sum to 18–17 games, while the footer says 19–17. The individual row scores and 5–3 match total are retained."
    },
    {
@@ -9420,7 +9431,7 @@
     "fixture": "f-d16fe581e33077c3",
     "date": "2026-11-19",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": ""
    },
    {
@@ -9429,7 +9440,7 @@
     "fixture": "f-fb20df03af6e29b5",
     "date": "2026-11-24",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": ""
    },
    {
@@ -9438,7 +9449,8 @@
     "fixture": "f-2070ec816e0e98f6",
     "date": "2026-11-17",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 5,
+    "imported": 3,
     "notes": "ΤΑΡΑΜΠΟΥΛΟΥΣ ΖΑΚ is absent from ranking lists but appears for ΜΑΚΑΜΠΗ 2 in the October results. Keep that existing provisional profile; do not merge historical same-name profiles or promote the handwritten 2662 to a verified registration."
    },
    {
@@ -9447,7 +9459,8 @@
     "fixture": "f-51fcb5fb62becdf4",
     "date": "2026-11-14",
     "season": "2026-2027",
-    "imported": 8,
+    "imported": 3,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9456,7 +9469,7 @@
     "fixture": "f-7f51d9ba822e9435",
     "date": "2026-11-24",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": ""
    },
    {
@@ -9465,7 +9478,7 @@
     "fixture": "f-5b76d23a2db26aa3",
     "date": "2026-11-18",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": ""
    },
    {
@@ -9474,7 +9487,7 @@
     "fixture": "f-c820dc61c32eac81",
     "date": "2026-11-16",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 8,
     "notes": ""
    },
    {
@@ -9483,7 +9496,7 @@
     "fixture": "f-5a7cc9517cceb51d",
     "date": "2026-11-17",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": "ΠΑΠΑΛΟΗΣ and ΛΑΠΠΑΣ resolved against the TOP TEN roster by surname; handwritten registrations differ from ranking IDs."
    },
    {
@@ -9492,7 +9505,7 @@
     "fixture": "f-cd1ad9eda25c2883",
     "date": "2026-11-09",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": "Handwritten registrations are indistinct. Names checked against the contemporary DAFNI SILVER BLADES and ESPEROS rosters."
    },
    {
@@ -9501,7 +9514,7 @@
     "fixture": "f-e0fc5a3835483557",
     "date": "2026-11-23",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": ""
    },
    {
@@ -9510,7 +9523,7 @@
     "fixture": "f-ea63c254619dba4e",
     "date": "2026-11-14",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": "ΚΟΝΤΙΖΑΣ replaces ΖΕΕΡΗΣ in rows 6 and 8. Row 7 fifth-game correction is written below the table."
    },
    {
@@ -9528,7 +9541,7 @@
     "fixture": "f-055f1e7e46fbb5b6",
     "date": "2026-11-11",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": ""
    },
    {
@@ -9537,7 +9550,7 @@
     "fixture": "f-d350a77f9270501d",
     "date": "2026-11-22",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": ""
    },
    {
@@ -9546,7 +9559,7 @@
     "fixture": "f-747bd4c2209647fc",
     "date": "2026-11-14",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": ""
    },
    {
@@ -9555,7 +9568,7 @@
     "fixture": "f-d0ef71ee182fc8a5",
     "date": "2026-11-20",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9564,9 +9577,8 @@
     "fixture": "f-718dad8ad5db34dd",
     "date": "2026-11-14",
     "season": "2026-2027",
-    "imported": 8,
-    "walkover": 1,
-    "notes": "ΓΡΙΜΜΑΣ withdrew with an injury; row 7 has no played games and is excluded. Row 6 names ΝΟΜΙΚΟΣ but repeats ΚΥΡΙΑΚΟΥ’s registration: use the named player and established Y position."
+    "corroborated": 9,
+    "notes": "ΓΡΙΜΜΑΣ withdrew with an injury; row 7 has no played games. The federation's November 2026 ranking workbook counts it as a 0–3 result with ranking points, so the row corroborates that result (decided 2026-12-18). Row 6 names ΝΟΜΙΚΟΣ but repeats ΚΥΡΙΑΚΟΥ’s registration: use the named player and established Y position."
    },
    {
     "source": "s-b1f75a0172929c4c",
@@ -9574,7 +9586,7 @@
     "fixture": "f-2ce47ddbbe179f54",
     "date": "2026-11-12",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": ""
    },
    {
@@ -9583,7 +9595,7 @@
     "fixture": "f-a1a0174ad3c1160a",
     "date": "2026-11-18",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9592,7 +9604,7 @@
     "fixture": "f-177fbc5b516d3b1e",
     "date": "2026-11-19",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": ""
    },
    {
@@ -9601,7 +9613,7 @@
     "fixture": "f-ec19a04ee94dbf28",
     "date": "2026-11-21",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9610,7 +9622,7 @@
     "fixture": "f-a8f212f5744a96ff",
     "date": "2026-11-12",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9619,7 +9631,7 @@
     "fixture": "f-71a8752519100d38",
     "date": "2026-11-13",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": ""
    },
    {
@@ -9637,7 +9649,7 @@
     "fixture": "f-5a91b7d902f1165f",
     "date": "2026-11-11",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": ""
    },
    {
@@ -9646,7 +9658,7 @@
     "fixture": "f-cbf0c0af32efa815",
     "date": "2026-11-18",
     "season": "2026-2027",
-    "imported": 4,
+    "corroborated": 4,
     "walkover": 1,
     "notes": "The home C slot is crossed out and row 3 contains dashes: no athlete identity or played singles is created for that walkover."
    },
@@ -9656,7 +9668,7 @@
     "fixture": "f-357e8d96b2f58c52",
     "date": "2026-11-19",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 8,
     "notes": ""
    },
    {
@@ -9665,7 +9677,7 @@
     "fixture": "f-e54513d1bba2e2a6",
     "date": "2026-11-13",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9674,7 +9686,7 @@
     "fixture": "f-8e8e552d5f1ebb97",
     "date": "2026-11-11",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": "ΛΙΩΝΗΣ is the corrected starting A player; crossed-out ΛΑΖΑΡΙΔΗΣ is not included."
    },
    {
@@ -9693,7 +9705,7 @@
     "fixture": "f-d4c25207f430ffa2",
     "date": "2026-11-10",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9702,7 +9714,7 @@
     "fixture": "f-268e7db08d0a7864",
     "date": "2026-11-10",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9711,7 +9723,7 @@
     "fixture": "f-2785da08557baeba",
     "date": "2026-11-14",
     "season": "2026-2027",
-    "imported": 4,
+    "corroborated": 4,
     "walkover": 1,
     "notes": "Away Y is blank. Row 2 has three 11–0 entries and no opponent: administrative result, excluded. Crossed-out row 6 has no final result and is not imported."
    },
@@ -9721,7 +9733,7 @@
     "fixture": "f-3b72f756431b0289",
     "date": "2026-11-14",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "walkover": 2,
     "notes": "Rows 2 and 6 explicitly say ΑΝΕΥ ΑΓΩΝΑ. Substitute ΠΑΤΑΡΙΔΗΣ is identified by the written DAI 760; the abbreviated given name is indistinct."
    },
@@ -9731,7 +9743,7 @@
     "fixture": "f-8151fbf037cdaee1",
     "date": "2026-11-13",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": ""
    },
    {
@@ -9758,7 +9770,7 @@
     "fixture": "f-4eac4be355da12dd",
     "date": "2026-11-15",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9794,7 +9806,8 @@
     "fixture": "f-964e80a7b0509237",
     "date": "2026-11-15",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 5,
+    "imported": 3,
     "notes": ""
    },
    {
@@ -9803,7 +9816,7 @@
     "fixture": "f-322cea94ea7c0582",
     "date": "2026-11-22",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9812,7 +9825,7 @@
     "fixture": "f-b54375854c18335d",
     "date": "2026-11-22",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": "ΓΚΟΓΚΙΔΗΣ (1854) replaces ΠΑΝΟΥΚΙΔΗΣ in rows 4 and 8, as written in both rows and the substitute box."
    },
    {
@@ -9821,7 +9834,7 @@
     "fixture": "f-7c6d36a38dc08862",
     "date": "2026-11-22",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": ""
    },
    {
@@ -9830,7 +9843,7 @@
     "fixture": "f-3ba4c5a28f9d38d9",
     "date": "2026-11-22",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9839,7 +9852,7 @@
     "fixture": "f-b5b683430e5ab0cd",
     "date": "2026-11-22",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": "Row 5 corrects the initially written ΦΩΤΙΑΔΗΣ to ΣΚΛΙΑΣ (006); retain the corrected athlete."
    },
    {
@@ -9848,7 +9861,7 @@
     "fixture": "f-bbe055e7ca610ff6",
     "date": "2026-11-08",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9857,7 +9870,7 @@
     "fixture": "f-f2b2a98b42d90490",
     "date": "2026-11-08",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": "Row 5 substitute ΤΖΙΟΥΦΑΣ is identified by his unique name in ΑΛΛΑ ΚΟΛΠΑ; the printed 1307 differs from the ranking registration 1309."
    },
    {
@@ -9866,7 +9879,7 @@
     "fixture": "f-fdba75e83d893052",
     "date": "2026-11-08",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": "Played 8 November, although linked from the December round. Row 5 names both substitutes. ΤΖΙΟΥΦΑΣ is resolved by name and team; the printed 1307 differs from the ranking registration 1309."
    },
    {
@@ -9893,7 +9906,7 @@
     "fixture": "f-215471aa3cb7fc56",
     "date": "2026-11-07",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": "ΚΑΚΛΑΜΑΝΗΣ replaces ΡΕΚΟΥΜΗΣ in row 4; named in the row and substitution note."
    },
    {
@@ -9902,7 +9915,7 @@
     "fixture": "f-8c6c1dc1e4b05fb1",
     "date": "2026-11-01",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 8,
     "notes": "Row 7 substitution is named in the row and substitute box."
    },
    {
@@ -9911,7 +9924,7 @@
     "fixture": "f-6f76058603551998",
     "date": "2026-11-08",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 8,
     "notes": ""
    },
    {
@@ -9920,7 +9933,7 @@
     "fixture": "f-e48c9abec0581c37",
     "date": "2026-11-08",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 8,
     "notes": "ΤΣΑΝΑΒΑ replaces ΣΤΕΡΓΙΟΥ in rows 5 and 7. ΣΥΡΙΓΟΣ registration is clear as 1633 in the starting roster and final row; row 6 repeats it unclearly."
    },
    {
@@ -9939,7 +9952,7 @@
     "fixture": "f-0893788c926c9d89",
     "date": "2026-11-10",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -9948,7 +9961,7 @@
     "fixture": "f-78575112069ce87e",
     "date": "2026-11-10",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": "No registrations on the sheet; unique surnames checked against both contemporary team rosters."
    },
    {
@@ -9957,7 +9970,7 @@
     "fixture": "f-b449131d1d01246a",
     "date": "2026-11-13",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": "ΙΑΚΩΒΟΥ and ΚΩΝΣΤΑΝΤΙΝΟΥ have handwritten numbers inconsistent with the rankings; use their unique names in the named teams (1791 and 596)."
    },
    {
@@ -9966,7 +9979,7 @@
     "fixture": "f-ea9f86b00514f63b",
     "date": "2026-11-03",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": "ΜΑΝΟΣ ΣΤΑΥΡΙΔΗΣ is ΕΜΜΑΝΟΥΗΛ ΣΤΑΥΡΙΔΗΣ (1907) on the PINGI PONGIANS roster. ΚΑΖΗΣ is 2231; handwritten digits are indistinct. Row 4 substitution is explicitly named."
    },
    {
@@ -10002,7 +10015,7 @@
     "fixture": "f-b467fbc0f7e5130b",
     "date": "2026-11-12",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": "Low-resolution home C registration is indistinct; ΚΑΛΛΙΤΣΗΣ is unique in the ATLAS roster (1837). Row 6 substitutes ΑΘΑΝΑΣΟΠΟΥΛΟΣ, named in the row and substitute box."
    },
    {
@@ -10011,7 +10024,8 @@
     "fixture": "f-69d75f256c9e30d1",
     "date": "2026-11-12",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 3,
+    "imported": 2,
     "notes": "Row 5 corrects the away name to ΔΕΚΑΒΑΛΑΣ, agreeing with the Z position. The named reserve is not recorded in a played row."
    },
    {
@@ -10020,7 +10034,7 @@
     "fixture": "f-91f63634e5881ad6",
     "date": "2026-11-02",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": ""
    },
    {
@@ -10029,7 +10043,7 @@
     "fixture": "f-f5227844c0194500",
     "date": "2026-11-08",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": ""
    },
    {
@@ -10038,7 +10052,7 @@
     "fixture": "f-e27633cf47b568ba",
     "date": "2026-11-12",
     "season": "2026-2027",
-    "imported": 4,
+    "corroborated": 4,
     "walkover": 1,
     "notes": "Away Y is explicitly ΑΝΕΥ; row 2 has no game scores and is excluded as a walkover."
    },
@@ -10048,7 +10062,7 @@
     "fixture": "f-0cf469eecd7a6cf3",
     "date": "2026-11-06",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": "No registrations; each surname uniquely resolves within the contemporary named team roster."
    },
    {
@@ -10057,7 +10071,7 @@
     "fixture": "f-d9da3f6776bb1c60",
     "date": "2026-11-11",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": ""
    },
    {
@@ -10075,7 +10089,7 @@
     "fixture": "f-66aa4e91b3759f6a",
     "date": "2026-11-11",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": "ΒΟΛΑΚΑΚΗ has no printed registration. ΦΛΑΣΚΗΣ last digit is unclear; both names uniquely resolve in RED LIONS."
    },
    {
@@ -10084,7 +10098,7 @@
     "fixture": "f-847b7cd135649a26",
     "date": "2026-11-10",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": ""
    },
    {
@@ -10093,7 +10107,7 @@
     "fixture": "f-7af7a1f6bd666ed6",
     "date": "2026-11-07",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": "No registrations. Row 5 explicitly replaces ΠΑΠΑΝΙΚΗΤΑΣ with reserve ΜΠΕΧΑΡ. ΚΑΡΒΕΛΗΣ is the uniquely named athlete; his October ranking team differs from the team named here."
    },
    {
@@ -10111,7 +10125,7 @@
     "fixture": "f-c3c9980cb4b0665e",
     "date": "2026-11-13",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 8,
     "notes": "No registrations; unique names checked in the contemporary team rosters."
    },
    {
@@ -10121,7 +10135,7 @@
     "date": "2026-11-05",
     "season": "2026-2027",
     "walkover": 3,
-    "imported": 5,
+    "corroborated": 5,
     "notes": "Away X is absent throughout: rows 1, 4 and 8 have no opponent or game scores. ΔΗΜΗΤΡΑΚΟΠΟΥΛΟΣ is ΚΩΝΣΤΑΝΤΙΝΟΣ (575), supported by the 30 September workbook results for this team; ΚΟΥΦΟΣ (465) is supported by 30 October results. Their latest ranking club differs."
    },
    {
@@ -10139,7 +10153,7 @@
     "fixture": "f-8eb629ad8833c9a5",
     "date": "2026-11-03",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 8,
     "notes": ""
    },
    {
@@ -10148,7 +10162,7 @@
     "fixture": "f-d1dc5715ef67ada9",
     "date": "2026-11-08",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": ""
    },
    {
@@ -10157,7 +10171,7 @@
     "fixture": "f-6ad10a01f4e7c600",
     "date": "2026-11-10",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": ""
    },
    {
@@ -10166,7 +10180,7 @@
     "fixture": "f-e0eacee2f6302785",
     "date": "2026-11-03",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": "Indistinct handwritten registrations for ΤΣΑΜΑΚΟΣ, ΚΟΤΟΡΟΣ and ΘΩΜΟΠΟΥΛΟΣ resolved by unique names on the corresponding team rosters. Explicit substitutions: ΡΟΚΑΣ row 4, ΜΑΝΔΑΛΙΑΣ row 5."
    },
    {
@@ -10184,7 +10198,7 @@
     "fixture": "f-03b1e46c309ffbac",
     "date": "2026-11-08",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": ""
    },
    {
@@ -10193,7 +10207,7 @@
     "fixture": "f-6cf2bd29797bde2f",
     "date": "2026-11-05",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 8,
     "notes": "SHI LEI (1904) resolves to the current LEI SHI ranking profile, preserving the older LEI variant separately. ΚΑΡΝΑΒΑΣ replaces ΒΑΣΙΛΟΠΟΥΛΟΣ in rows 4 and 8."
    },
    {
@@ -10202,7 +10216,7 @@
     "fixture": "f-c4ce7b2394162ecc",
     "date": "2026-11-02",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": "Low-resolution digits resolved against unique names in the named team rosters. Row 5 repeats ΜΑΡΑΓΚΟΣ with compressed handwriting; no away substitute is recorded."
    },
    {
@@ -10211,7 +10225,7 @@
     "fixture": "f-5f3e93c23c04a0cb",
     "date": "2026-11-12",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": "ΚΡΑΝΙΔΙΩΤΗΣ is written as the row 4 opponent and in the reserve list; his unique name resolves within ABBA LEE (2322). The unplayed row 8 has no opponent or score."
    },
    {
@@ -10220,7 +10234,7 @@
     "fixture": "f-fd1cc80dc7d3cba9",
     "date": "2026-11-05",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -10229,7 +10243,7 @@
     "fixture": "f-0fd007baea65c178",
     "date": "2026-11-05",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": "ΠΑΡΑΣΟΓΛΟΥ registration is indistinct; his unique name is on RED SPIN roster (2648). JAIN VAISHALI and ΓΕΡΟΓΙΑΝΝΗΣ replace the starters in the explicitly named rows."
    },
    {
@@ -10247,7 +10261,7 @@
     "fixture": "f-b0d727fe1b54c60a",
     "date": "2026-11-07",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 8,
     "notes": ""
    },
    {
@@ -10256,7 +10270,7 @@
     "fixture": "f-07ddd05e62ae15cd",
     "date": "2026-11-09",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": ""
    },
    {
@@ -10265,7 +10279,7 @@
     "fixture": "f-36168763805a4f26",
     "date": "2026-11-02",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": "ΝΤΟΥΡΛΑΡΗΣ has no printed registration; his surname uniquely resolves within ΑΡΗΣ ΝΙΚΑΙΑΣ 1 (2846), supported by the 27 October workbook results."
    },
    {
@@ -10274,7 +10288,7 @@
     "fixture": "f-a2e6bc97bf1cb8d8",
     "date": "2026-11-07",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": "Corrected row 4 aggregate is 1–3, also supported by its four game scores and the team running total."
    },
    {
@@ -10283,7 +10297,7 @@
     "fixture": "f-1d059b0a2c583754",
     "date": "2026-11-17",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 8,
     "notes": "The starting ΣΟΥΓΙΟΥΛΤΖΟΓΛΟΥ registration is 2685, while later rows resemble 2585 (a different athlete); use his unique name in the ΠΕΤΑΛΟΥΔΕΣ roster. Actual sheet date is 17 November, later than its nominal round."
    },
    {
@@ -10301,7 +10315,7 @@
     "fixture": "f-139ba31b824488fd",
     "date": "2026-11-06",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": ""
    },
    {
@@ -10310,7 +10324,7 @@
     "fixture": "f-beb2c1ed223faeb2",
     "date": "2026-11-07",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": ""
    },
    {
@@ -10319,7 +10333,7 @@
     "fixture": "f-e45459b1765b698f",
     "date": "2026-11-12",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": "Row 1 corrected aggregate is 3–2; the five games and final set total 16–9 agree. Date numeral 2 matches the handwritten 2 in the year 26."
    },
    {
@@ -10328,7 +10342,7 @@
     "fixture": "f-13b2a8c490e6162c",
     "date": "2026-11-04",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": "ΤΣΙΑΚΟΣ Ι and ΚΥΡΙΑΚΗΣ registrations are poorly written; names and team identify 2298 and 1358. ΠΑΝΑΓΙΩΤΟΠΟΥΛΟΣ uniquely resolves in MAVRIDIS LIFT (1543), explicitly substituting in rows 6 and 8. Corrected row 3 aggregate is 2–3, consistent with the running team total."
    },
    {
@@ -10337,7 +10351,7 @@
     "fixture": "f-bccadc73498785d5",
     "date": "2026-11-07",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -10355,7 +10369,7 @@
     "fixture": "f-e69b9bb78e2c2604",
     "date": "2026-11-12",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": ""
    },
    {
@@ -10364,7 +10378,7 @@
     "fixture": "f-93327866dd289710",
     "date": "2026-11-11",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": ""
    },
    {
@@ -10373,7 +10387,7 @@
     "fixture": "f-224b12f1fbff8994",
     "date": "2026-11-03",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": "ΧΡΥΣΑΝΘΟΠΟΥΛΟΣ registration is indistinct in row 3 but repeated as 2039 in row 6 and supported by the team roster. Row 5 substitute ΓΟΥΑΝΓΚ ΧΟΥΝΓΚ ΦΕΙ, printed 2206, is HONGFEI WANG."
    },
    {
@@ -10391,7 +10405,7 @@
     "fixture": "f-72f004bd8792f5c5",
     "date": "2026-11-05",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": "Low-resolution ΛΑΟΥΡΑΣ and ΜΠΟΥΜΠΟΥΚΑΣ digits verified by their unique names in POWERSPIN; ΤΑΜΠΑΚΟΣ is named in rows 4 and 8 and the reserve box."
    },
    {
@@ -10400,7 +10414,7 @@
     "fixture": "f-5fc4b9603f996dbd",
     "date": "2026-11-02",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": ""
    },
    {
@@ -10409,7 +10423,7 @@
     "fixture": "f-61bcbb2ff6c85286",
     "date": "2026-11-14",
     "season": "2026-2027",
-    "imported": 4,
+    "corroborated": 4,
     "walkover": 4,
     "notes": "Both teams explicitly fielded two athletes. Row 1 is void with no score and is omitted. Rows 4, 5, 8 and 9 are walkovers; only rows 2, 3, 6 and 7 count as played singles."
    },
@@ -10419,7 +10433,7 @@
     "fixture": "f-31212eb379175d61",
     "date": "2026-11-01",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -10428,7 +10442,7 @@
     "fixture": "f-4dbc896cade0ad15",
     "date": "2026-11-02",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": ""
    },
    {
@@ -10437,7 +10451,7 @@
     "fixture": "f-eec29c8b6ec07594",
     "date": "2026-11-05",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -10446,7 +10460,7 @@
     "fixture": "f-f9c4e5fa31c679ad",
     "date": "2026-11-12",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -10455,7 +10469,7 @@
     "fixture": "f-aba4b99aee00a3d6",
     "date": "2026-11-05",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": "ΡΩΜΑΣ registration is truncated; unique name and team identify 2611. Substitute ΜΑΝΤΗΣ is 1329 in the substitution note, despite unclear digits in row 5."
    },
    {
@@ -10464,7 +10478,7 @@
     "fixture": "f-e36b2e84acc6edc5",
     "date": "2026-11-10",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": ""
    },
    {
@@ -10473,7 +10487,7 @@
     "fixture": "f-bcb934e95b906713",
     "date": "2026-11-01",
     "season": "2026-2027",
-    "imported": 9,
+    "corroborated": 9,
     "notes": "ΑΘΑΝΑΣΟΠΟΥΛΟΣ handwritten registration is unclear; unique team roster identifies 2965. ΠΛΟΥΤΑΡΧΑ, printed 2560, is ΝΤΑΗ ΠΛΟΥΤΑΡΧΑ. Use the current ΜΑΡΑΓΚΟΥΔΑΚΗΣ ranking variant for 1812."
    },
    {
@@ -10500,7 +10514,7 @@
     "fixture": "f-2bc86a60306eaff5",
     "date": "2026-11-21",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": "Actual date written on the sheet is 21 November; all six registration numbers identify the participants."
    },
    {
@@ -10509,7 +10523,7 @@
     "fixture": "f-30f30ce74b3631a8",
     "date": "2026-11-09",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": ""
    },
    {
@@ -10518,7 +10532,7 @@
     "fixture": "f-a54a9d17ae52ee45",
     "date": "2026-11-09",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": "Row 5 corrected total is 1-3, also confirmed by its four game scores and the 5-15 game total."
    },
    {
@@ -10527,7 +10541,7 @@
     "fixture": "f-f92e0b8d67fd2c45",
     "date": "2026-11-07",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -10536,7 +10550,7 @@
     "fixture": "f-11e5c9f2c3c57cab",
     "date": "2026-11-06",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -10545,7 +10559,7 @@
     "fixture": "f-cd77f7522172e774",
     "date": "2026-11-06",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 8,
     "notes": ""
    },
    {
@@ -10554,7 +10568,7 @@
     "fixture": "f-0657809ca3d30b4f",
     "date": "2026-11-05",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": "Five completed rows; row 6 has no final score and is crossed out. ΘΕΟΔΩΡΙΔΗΣ has no printed registration and resolves by name and team."
    },
    {
@@ -10563,7 +10577,7 @@
     "fixture": "f-0a1928e46188e738",
     "date": "2026-11-05",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": ""
    },
    {
@@ -10572,7 +10586,7 @@
     "fixture": "f-a86973a4f7c07ba9",
     "date": "2026-11-05",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": ""
    },
    {
@@ -10581,7 +10595,7 @@
     "fixture": "f-c13acce4f9c5a0c9",
     "date": "2026-11-05",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": "ΠΑΛΤΣΙΔΗΣ replaces ΛΥΜΠΟΥΔΗΣ in row 4, as written in the match row and substitution note."
    },
    {
@@ -10590,7 +10604,7 @@
     "fixture": "f-1adbf86b23bedd00",
     "date": "2026-11-04",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 8,
     "notes": "Sheet gives 4/11; year comes from the linked 2026-2027 fixture."
    },
    {
@@ -10599,7 +10613,7 @@
     "fixture": "f-321177b10e320729",
     "date": "2026-11-04",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": "ΛΑΖΑΡΙΔΗΣ replaces ΜΑΛΙΣΟΒΑΣ in rows 5 and 7, confirmed by the substitution note."
    },
    {
@@ -10608,7 +10622,7 @@
     "fixture": "f-f316ae2c437da42f",
     "date": "2026-11-04",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -10617,7 +10631,7 @@
     "fixture": "f-1397f9729b3038a5",
     "date": "2026-11-04",
     "season": "2026-2027",
-    "imported": 5,
+    "corroborated": 5,
     "notes": ""
    },
    {
@@ -10626,7 +10640,7 @@
     "fixture": "f-1f5c5bbfbccf8eba",
     "date": "2026-11-04",
     "season": "2026-2027",
-    "imported": 8,
+    "corroborated": 8,
     "notes": ""
    },
    {
@@ -10635,7 +10649,7 @@
     "fixture": "f-ac8f384051e50838",
     "date": "2026-11-01",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": "ΒΛΟΤΙΝΟΥ ΑΝΤΩΝΙΑ is confirmed for ΓΑΤΕΛΟΥΖΟΙ by the 12 October workbook result against ΓΕΩΡΓΕΛΛΗΣ, despite her latest ranking listing ΣΠΙΝΑΤΕΣ."
    },
    {
@@ -11423,7 +11437,7 @@
     "fixture": "f-e30f9461402e2407",
     "date": "2026-11-20",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "notes": "Actual handwritten date is 20 November, later than the nominal round. The six unnumbered surnames uniquely match contemporary team rosters; ΠΛΑΚΑΣ is the existing ΠΛΑΚΑΣ-ΚΟΥΜΑΔΩΡΑΚΗΣ profile. Row 2 total is 3–0 although the last game points are incomplete; use the explicit rubber total, also consistent with the 16–6 aggregate."
    },
    {
@@ -11965,7 +11979,7 @@
     "fixture": "f-55d664df11bcce80",
     "date": "2026-11-05",
     "season": "2026-2027",
-    "imported": 7,
+    "corroborated": 7,
     "notes": ""
    },
    {
