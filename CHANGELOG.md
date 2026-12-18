@@ -5,6 +5,11 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.14.0 — 2026-12-18
+
+- Say "already archived" outright in the What's new test's other-singles case
+- Apply the November 2026 ranking and the re-issued October workbook (rl_11_2026v2.xlsx, rl_10_2026v3.xlsx)
+
 ## 0.13.1 — 2026-12-18
 
 - Defer a document waiting for review in refresh_documents as the collection does
