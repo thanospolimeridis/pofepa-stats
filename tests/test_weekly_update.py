@@ -89,7 +89,16 @@ class ReportTests(unittest.TestCase):
     def test_schedule_runs_the_interpreter_itself_on_mondays(self):
         job = plist(Path('/main/.venv/bin/python'), Path('/clone'), Path('/main'), 8, 0)
         self.assertEqual(job['ProgramArguments'][:2], ['/main/.venv/bin/python', '/clone/scripts/weekly_update.py'])
-        self.assertEqual(job['StartCalendarInterval'], {'Weekday': 1, 'Hour': 8, 'Minute': 0})
+        self.assertEqual(job['StartCalendarInterval'][0], {'Weekday': 1, 'Hour': 8, 'Minute': 0})
+        self.assertEqual(job['ProgramArguments'][-1], '--scheduled')
+
+    def test_schedule_adds_catch_up_runs_at_standard_priority(self):
+        job = plist(Path('/main/.venv/bin/python'), Path('/clone'), Path('/main'), 8, 0)
+        self.assertEqual(job['StartCalendarInterval'][1:], [{'Weekday': 1, 'Hour': 13, 'Minute': 0},
+                                                            {'Weekday': 1, 'Hour': 19, 'Minute': 0},
+                                                            {'Weekday': 2, 'Hour': 8, 'Minute': 0},
+                                                            {'Weekday': 2, 'Hour': 19, 'Minute': 0}])
+        self.assertEqual(job['ProcessType'], 'Standard')  # 'Background' ran it five times slower
 
 
 if __name__ == '__main__':

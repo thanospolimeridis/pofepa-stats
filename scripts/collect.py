@@ -15,7 +15,7 @@ import time
 import unicodedata
 import http.client
 import sys
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 
@@ -77,6 +77,19 @@ MAX_SOURCE_BYTES = 64 * 1024 * 1024
 FETCH_ERRORS = (URLError, TimeoutError, ConnectionError, http.client.HTTPException)
 
 
+# A fetch that fails for a reason that can pass (a timeout, a dropped connection,
+# a server error, a Mac waking from sleep) is tried again after these pauses.
+RETRY_WAITS = (5, 30)
+# After this many sources in a row could not be fetched at all, the site is down:
+# the rest get one attempt each, so a run does not spend hours on retries.
+GIVE_UP_AFTER = 3
+
+
+def transient(error):
+    """True for a fetch error worth trying again: anything but a 4xx answer."""
+    return not (isinstance(error, HTTPError) and 400 <= error.code < 500)
+
+
 class SourceUnavailable(OSError):
     """A source could not be fetched and has no cached copy."""
 
@@ -100,6 +113,7 @@ class Cache:
         self.path.mkdir(parents=True, exist_ok=True)
         self.offline, self.refresh = offline, refresh
         self.sources = {}
+        self.failed_in_a_row = 0
 
     def file(self, filename):
         """Where a cached source lives. OverlayCache reads newer copies first."""
@@ -117,6 +131,22 @@ class Cache:
             raise ValueError(f"Source is larger than {MAX_SOURCE_BYTES} bytes: {url}")
         return body
 
+    def fetch_with_retries(self, url):
+        """fetch(), tried again after RETRY_WAITS while the error can pass."""
+        waits = RETRY_WAITS if self.failed_in_a_row < GIVE_UP_AFTER else ()
+        for wait in (*waits, None):
+            try:
+                body = self.fetch(url)
+            except FETCH_ERRORS as error:
+                if wait is None or not transient(error):
+                    self.failed_in_a_row += 1
+                    raise
+                print(f"Fetch failed, trying again in {wait} s: {url}: {error}", file=sys.stderr)
+                time.sleep(wait)
+            else:
+                self.failed_in_a_row = 0
+                return body
+
     def get(self, url, filename=None):
         if not safe_url(url):
             raise ValueError(f"Unapproved source URL: {url}")
@@ -125,7 +155,7 @@ class Cache:
         meta_path = path.with_suffix(path.suffix + ".meta.json")
         if (self.refresh or not path.exists()) and not self.offline:
             try:
-                body = self.fetch(url)
+                body = self.fetch_with_retries(url)
             except FETCH_ERRORS as error:
                 if not path.exists():
                     raise SourceUnavailable(f"{url}: {error}") from error

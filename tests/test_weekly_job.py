@@ -6,6 +6,7 @@ replaced by canned answers, and nothing touches ~/Library: logs, the lock, the
 launchd plist and notifications all go to a temporary folder or a mock.
 """
 import argparse
+from datetime import datetime, timedelta
 import gzip
 import io
 import json
@@ -172,9 +173,10 @@ class ReadyTests(Repositories):
 
     def test_gives_up_when_origin_stays_unreachable(self):
         git(self.clone, 'remote', 'set-url', 'origin', str(self.dir / 'nowhere.git'))
-        with self.assertRaisesRegex(Stop, 'could not reach GitHub'):
+        with self.assertRaisesRegex(Stop, 'could not reach GitHub') as raised:
             weekly_update.ready(self.job())
         self.assertEqual(weekly_update.time.sleep.call_count, 5)
+        self.assertTrue(raised.exception.retry)  # a catch-up run tries again
 
 
 class SinceReleaseTests(Repositories):
@@ -189,6 +191,29 @@ class SinceReleaseTests(Repositories):
     def test_a_failing_git_command_stops_the_run(self):
         with self.assertRaisesRegex(Stop, r'git rev-parse failed \(exit 128\)'):
             self.job().git('rev-parse', '--verify', 'no-such-branch')
+
+    def test_a_command_out_of_time_stops_for_a_catch_up_run(self):
+        with self.assertRaisesRegex(Stop, 'sleep did not finish within 1 s') as raised:
+            self.job().run('sleep', '5', timeout=1)
+        self.assertTrue(raised.exception.retry)
+
+    def test_failing_git_network_commands_are_retried_and_others_are_not(self):
+        job = self.job()
+        git(self.clone, 'remote', 'set-url', 'origin', str(self.dir / 'nowhere.git'))
+        with self.assertRaises(Stop) as pushed:
+            job.git('push', '--quiet', 'origin', 'develop')
+        with self.assertRaises(Stop) as local:
+            job.git('rev-parse', '--verify', 'no-such-branch')
+        self.assertEqual((pushed.exception.retry, local.exception.retry), (True, False))
+
+    def test_every_log_line_says_when(self):
+        job = self.job()
+        job.git('rev-parse', 'HEAD')
+        job.log('\nDone.')
+        lines = Path(job.log_path).read_text().splitlines()
+        self.assertRegex(lines[0], r'^\[\d\d:\d\d:\d\d\] \$ git rev-parse HEAD$')
+        self.assertEqual(lines[-2], '')
+        self.assertRegex(lines[-1], r'^\[\d\d:\d\d:\d\d\] Done\.$')
 
     def test_a_repository_without_releases_stops(self):
         git(self.clone, 'tag', '-d', 'v0.1.0')
@@ -331,15 +356,17 @@ class RunTests(Repositories):
 
     def test_an_update_that_stops_names_its_last_line(self):
         self.updates(code=1, commit_data=False, output='Checked 96 sources.\n\nStopped: the ranking index could not be fetched\n')
-        with self.assertRaisesRegex(Stop, 'update.py stopped: Stopped: the ranking index'):
+        with self.assertRaisesRegex(Stop, 'update.py stopped: Stopped: the ranking index') as raised:
             self.run_job()
+        self.assertTrue(raised.exception.retry)  # pofepa.gr may answer later
         self.updates(code=1, commit_data=False, output='')
         with self.assertRaisesRegex(Stop, 'update.py stopped: exit 1'):
             self.run_job()
         self.updates(code=1, commit_data=False, output='Stopped: The unit tests fail with the updated data\n'
                                                        '<sys>:0: DeprecationWarning: builtin type swigvarlink\n')
-        with self.assertRaisesRegex(Stop, 'update.py stopped: Stopped: The unit tests fail'):
+        with self.assertRaisesRegex(Stop, 'update.py stopped: Stopped: The unit tests fail') as raised:
             self.run_job()
+        self.assertFalse(raised.exception.retry)  # waits for a person
 
     def test_failing_or_untidy_checks_push_nothing(self):
         before = self.origin_head()
@@ -622,7 +649,8 @@ class MainEntryTests(Repositories):
         code, status = self.enter()
         self.assertEqual(code, 2)
         self.assertEqual(status['outcome'], 'failed')
-        self.assertEqual(status['message'], "Failed: KeyError: 'surprise'")
+        self.assertEqual(status['message'], "Failed: KeyError: 'surprise' A catch-up run tries again.")
+        self.assertTrue(status['retry'])
         self.assertIn('Traceback', Path(status['log']).read_text())
 
     def test_held_documents_and_checkout_problems_join_the_message(self):
@@ -661,6 +689,82 @@ class MainEntryTests(Repositories):
         kept = sorted(p.name for p in logs.glob('*.log'))
         self.assertEqual(len(kept), weekly_update.KEEP_LOGS)
         self.assertNotIn('2026-01-01-0800.log', kept)
+
+    def test_sources_that_could_not_be_fetched_join_the_message(self):
+        timed_out = '  Could not fetch https://www.pofepa.gr/uploads/rl_11_2026.xlsx: https://www.pofepa.gr/uploads/rl_11_2026.xlsx: The read operation timed out\n'
+        gone = '  Could not fetch https://www.pofepa.gr/gone.html: https://www.pofepa.gr/gone.html: HTTP Error 404: Not Found\n'
+        Job.answers['scripts/update.py'] = lambda job, args: (0, timed_out + gone + 'Nothing new to apply.\n')
+        code, status = self.enter()
+        self.assertEqual(code, 0)
+        self.assertEqual(status['message'], 'Nothing new on pofepa.gr. Could not fetch: 2 (rl_11_2026.xlsx; gone.html). '
+                                            'A catch-up run tries again.')
+        self.assertEqual(status['unfetched'], ['https://www.pofepa.gr/uploads/rl_11_2026.xlsx', 'https://www.pofepa.gr/gone.html'])
+        self.assertTrue(status['retry'])
+        Job.answers['scripts/update.py'] = lambda job, args: (0, gone + 'Nothing new to apply.\n')
+        code, status = self.enter()
+        self.assertEqual(status['message'], 'Nothing new on pofepa.gr. Could not fetch: 1 (gone.html).')
+        self.assertFalse(status['retry'])  # a missing page will not come back by trying again
+
+    def record(self, started, **fields):
+        (self.dir / 'logs').mkdir(exist_ok=True)
+        status = {'started': started.isoformat(timespec='seconds'), 'dry_run': False, 'retry': False, **fields}
+        (self.dir / 'logs/last-run.json').write_text(json.dumps(status))
+
+    def test_a_catch_up_run_does_nothing_once_the_week_has_succeeded(self):
+        self.record(datetime.now())
+        before = (self.dir / 'logs/last-run.json').read_text()
+        args = argparse.Namespace(main=self.main, dry_run=False, no_push=False, cache=None, scheduled=True)
+        self.assertEqual(weekly_update.main_entry(args), 0)
+        self.assertEqual((self.dir / 'logs/last-run.json').read_text(), before)
+        self.assertEqual(list((self.dir / 'logs').glob('*.log')), [])
+        weekly_update.notify.assert_not_called()
+
+    def test_a_catch_up_run_goes_ahead_when_there_is_something_to_try_again(self):
+        Job.answers['scripts/update.py'] = lambda job, args: (0, 'Nothing new to apply.\n')
+        for fields in ({'retry': True}, {'dry_run': True}, {'retry': None}):
+            with self.subTest(fields):
+                self.record(datetime.now(), **fields)
+                code, status = self.enter(scheduled=True)
+                self.assertEqual(status['message'], 'Nothing new on pofepa.gr.')
+                self.assertIs(status['retry'], False)
+
+    def test_the_week_starts_on_monday(self):
+        monday = datetime(2026, 12, 14, 8, 0)
+        for started, done in ((monday, True), (monday - timedelta(minutes=481), False), (monday + timedelta(days=1), True)):
+            with self.subTest(started):
+                self.record(started)
+                self.assertEqual(weekly_update.done_this_week(monday + timedelta(days=1, hours=11)), done)
+        (self.dir / 'logs/last-run.json').write_text('not json')
+        self.assertFalse(weekly_update.done_this_week())
+
+    def hold_lock(self, started):
+        (self.dir / 'logs').mkdir(exist_ok=True)
+        holder = open(self.dir / 'logs' / '.lock', 'w')
+        self.addCleanup(holder.close)
+        holder.write(json.dumps({'pid': 4242, 'started': started.isoformat(timespec='seconds')}))
+        holder.flush()
+        weekly_update.fcntl.flock(holder, weekly_update.fcntl.LOCK_EX)
+        args = argparse.Namespace(main=self.main, dry_run=False, no_push=False, cache=None)
+        with mock.patch.object(weekly_update, 'open', create=True, side_effect=self.track(open)):
+            return weekly_update.main_entry(args)
+
+    def test_a_run_that_holds_the_lock_for_hours_is_reported(self):
+        self.assertEqual(self.hold_lock(datetime.now() - timedelta(hours=4)), 1)
+        text = weekly_update.notify.call_args[0][1]
+        self.assertIn('is still running', text)
+        self.assertIn('process 4242', text)
+        self.assertFalse((self.dir / 'logs/last-run.json').exists())
+
+    def test_a_run_that_started_recently_is_left_to_finish(self):
+        self.assertEqual(self.hold_lock(datetime.now() - timedelta(minutes=30)), 0)
+        weekly_update.notify.assert_not_called()
+
+    def test_the_lock_names_the_run_that_holds_it(self):
+        Job.answers['scripts/update.py'] = lambda job, args: (0, 'Nothing new to apply.\n')
+        self.enter()
+        holder = json.loads((self.dir / 'logs/.lock').read_text())
+        self.assertEqual(holder['pid'], os.getpid())
+        self.assertLess(datetime.now() - datetime.fromisoformat(holder['started']), timedelta(minutes=5))
 
     def test_a_second_run_waits_for_the_first(self):
         (self.dir / 'logs').mkdir()
@@ -713,10 +817,11 @@ class InstallTests(unittest.TestCase):
                       self.calls)
         job = plistlib.loads(self.plist.read_bytes())
         self.assertEqual(job['ProgramArguments'],
-                         [str(self.main / '.venv/bin/python'), str(clone / 'scripts/weekly_update.py'), '--main', str(self.main)])
-        self.assertEqual(job['StartCalendarInterval'], {'Weekday': 1, 'Hour': 7, 'Minute': 30})
+                         [str(self.main / '.venv/bin/python'), str(clone / 'scripts/weekly_update.py'), '--main', str(self.main),
+                          '--scheduled'])
+        self.assertEqual(job['StartCalendarInterval'][0], {'Weekday': 1, 'Hour': 7, 'Minute': 30})
         self.assertEqual([c[:2] for c in self.calls[-2:]], [['launchctl', 'bootout'], ['launchctl', 'bootstrap']])
-        self.assertIn('Scheduled every Monday at 07:30', out)
+        self.assertIn('Scheduled every Monday at 07:30, with catch-up runs Monday 13:00, Monday 19:00, Tuesday 08:00', out)
         self.assertTrue((self.dir / 'logs').is_dir())
 
     def test_install_reuses_an_existing_clone(self):

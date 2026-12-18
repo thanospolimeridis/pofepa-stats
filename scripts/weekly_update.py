@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The weekly data update: check pofepa.gr, apply what changed, and publish it.
 
-    python3 scripts/weekly_update.py --install     clone the job's own checkout and schedule it (Mondays 08:00)
+    python3 scripts/weekly_update.py --install     clone the job's own checkout and schedule it (Mondays 08:00,
+                                                   with catch-up runs on Monday and Tuesday)
     python3 scripts/weekly_update.py --uninstall   remove the schedule; the clone and the logs stay
     python3 scripts/weekly_update.py --dry-run     what a run would find, without applying or pushing anything
 
@@ -25,16 +26,26 @@ A run:
 5. fast-forwards this checkout's develop when it is on develop with no changes, so its
    capture/ and catalog stay together.
 
-While it runs, the job keeps the Mac from idle sleep (`caffeinate`), so a run that has
-started is not stretched over sleep; it cannot wake a sleeping Mac, and launchd starts a
-missed run when the Mac next wakes.
+While it runs, the job keeps the Mac from idle sleep (`caffeinate`), and launchd runs it
+at standard priority (as background work it took five times as long). On battery macOS
+can still put a sleeping Mac back to sleep mid-run (it starts the job in a brief
+maintenance wake): the run then goes on when the Mac wakes, and a download the sleep
+broke is tried again. launchd starts a missed run when the Mac next wakes.
 
-Every run writes a log and last-run.json to ~/Library/Logs/pofepa-stats/ and posts a
-notification, and says when the live site does not show the version on main. A failed step
+Catch-up runs (Monday 13:00 and 19:00, Tuesday 08:00 and 19:00, all with --scheduled) do
+nothing when a run since Monday 00:00 has finished with nothing to try again. They try
+again after a run that could not reach GitHub or pofepa.gr, could not fetch a source for
+a reason that can pass, ran out of time on a command, or failed unexpectedly. A run that
+stopped for a person is not repeated. Every command has a time limit.
+
+Every run writes a log (each line timed) and last-run.json to ~/Library/Logs/pofepa-stats/
+and posts a notification, and says when the live site does not show the version on main
+and which sources could not be fetched. A run that finds another still running after
+three hours says so. A failed step
 leaves its commit unpushed in the clone; the next run checks and pushes it before anything new.
 """
 import argparse
-from datetime import datetime
+from datetime import datetime, timedelta
 import fcntl
 import gzip
 import json
@@ -67,10 +78,24 @@ SCRIPT = Path(__file__).resolve()
 SCRIPT_BYTES = SCRIPT.read_bytes()  # what this process runs, to notice a newer version after the fast-forward
 RESTARTED = 'POFEPA_WEEKLY_RESTARTED'
 CAFFEINATE = '/usr/bin/caffeinate'
+# (weekday, hour, minute) of the runs after the main one, Monday being 1 as launchd counts.
+CATCH_UP = ((1, 13, 0), (1, 19, 0), (2, 8, 0), (2, 19, 0))
+COMMAND_TIMEOUT = 900  # seconds, for any command not given its own limit
+LOCK_STALE = timedelta(hours=3)  # a run holding the lock this long is reported
+# Lines update.py writes for a source it could not fetch.
+UNFETCHED = re.compile(r'^  Could not fetch (\S+): (.*)$', re.M)
 
 
 class Stop(Exception):
-    """A run that ends early on purpose; the message is what the notification says."""
+    """A run that ends early on purpose; the message is what the notification says.
+
+    `retry` marks a cause that can pass (the network, a time limit): a catch-up run
+    tries again. Anything else waits for a person.
+    """
+
+    def __init__(self, message, retry=False):
+        super().__init__(message)
+        self.retry = retry
 
 
 class Restart(Exception):
@@ -129,6 +154,27 @@ def fixture_line(output):
     return found[-1] if found else None
 
 
+def unfetched(output):
+    """(url, passing) for each source update.py could not fetch; a 4xx answer will not pass."""
+    return [(url, not re.match(r'HTTP Error 4\d\d', detail.split(': ', 1)[-1]))
+            for url, detail in UNFETCHED.findall(output)]
+
+
+def week_start(now):
+    return (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+def done_this_week(now=None):
+    """True when a run since Monday 00:00 finished with nothing to try again (read from last-run.json)."""
+    try:
+        status = json.loads((LOGS / 'last-run.json').read_text(encoding='utf-8'))
+        started = datetime.fromisoformat(status['started'])
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    now = now or datetime.now()
+    return started >= week_start(now) and not status.get('dry_run') and status.get('retry') is False
+
+
 # ---------------------------------------------------------------- plumbing
 
 class Run:
@@ -146,32 +192,57 @@ class Run:
 
     def log(self, *parts):
         text = ' '.join(str(p) for p in parts)
+        body = text.lstrip('\n')
+        text = text[:len(text) - len(body)] + f'[{datetime.now():%H:%M:%S}] ' + body
         print(text, flush=True)
         self.log_file.write(text + '\n')
         self.log_file.flush()
 
     def run(self, *args, cwd=None, check=True, env=None, timeout=None):
+        timeout = timeout or COMMAND_TIMEOUT
+        name = str(args[0]) if args[0] != 'git' else f'git {args[1]}'
         self.log('$', ' '.join(str(a) for a in args))
-        result = subprocess.run([str(a) for a in args], cwd=cwd or self.clone, capture_output=True, text=True,
-                                env={**self.env, **(env or {})}, timeout=timeout)
+        started = time.monotonic()
+        try:
+            result = subprocess.run([str(a) for a in args], cwd=cwd or self.clone, capture_output=True, text=True,
+                                    env={**self.env, **(env or {})}, timeout=timeout)
+        except subprocess.TimeoutExpired as error:
+            # Captured output comes as bytes here, whatever text=True says.
+            output = ''.join(part.decode('utf-8', 'replace') if isinstance(part, bytes) else part
+                             for part in (error.stdout, error.stderr) if part).rstrip()
+            if output:
+                self.log(output)
+            raise Stop(f'{name} did not finish within {timeout} s', retry=True) from None
         output = (result.stdout + result.stderr).rstrip()
         if output:
             self.log(output)
+        took = time.monotonic() - started
+        if took >= 5:
+            self.log(f'(took {took:.0f} s)')
         if check and result.returncode:
-            raise Stop(f'{args[0] if args[0] != "git" else "git " + str(args[1])} failed (exit {result.returncode})')
+            # A git command that talks to GitHub fails for reasons that pass.
+            network = args[0] == 'git' and str(args[1]) in ('fetch', 'push', 'ls-remote')
+            raise Stop(f'{name} failed (exit {result.returncode})', retry=network)
         return result
 
     def git(self, *args, cwd=None, check=True):
         return self.run('git', *args, cwd=cwd, check=check).stdout.strip()
 
     def quiet_git(self, *args, cwd=None):
-        result = subprocess.run(['git', *args], cwd=cwd or self.clone, capture_output=True, text=True, env=self.env)
+        try:
+            result = subprocess.run(['git', *args], cwd=cwd or self.clone, capture_output=True, text=True, env=self.env,
+                                    timeout=120)
+        except subprocess.TimeoutExpired:
+            return None
         return result.stdout.strip() if result.returncode == 0 else None
 
 
 def notify(title, text):
     script = ['-e', 'on run argv', '-e', 'display notification (item 1 of argv) with title (item 2 of argv)', '-e', 'end run']
-    subprocess.run(['osascript', *script, text[:230], title], capture_output=True)
+    try:
+        subprocess.run(['osascript', *script, text[:230], title], capture_output=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        pass
 
 
 # ---------------------------------------------------------------- the run
@@ -213,10 +284,13 @@ def ready(job):
         raise Stop(f'the job clone {clone} is not on {BRANCH}')
     tidy(job)
     for attempt in range(6):  # the network can lag a wake from sleep
-        if job.run('git', 'fetch', '--quiet', '--tags', 'origin', check=False).returncode == 0:
-            break
+        try:
+            if job.run('git', 'fetch', '--quiet', '--tags', 'origin', check=False, timeout=300).returncode == 0:
+                break
+        except Stop:  # timed out
+            pass
         if attempt == 5:
-            raise Stop('could not reach GitHub')
+            raise Stop('could not reach GitHub', retry=True)
         time.sleep(60)
     unpublished_release(job)
     if job.quiet_git('merge-base', '--is-ancestor', 'HEAD', f'origin/{BRANCH}') is not None:
@@ -359,12 +433,13 @@ def run(job, status):
     result = job.run(*update, '--check' if job.dry_run else '--commit', check=False, timeout=3600)
     output = result.stdout + result.stderr
     fixtures = fixture_line(output)
-    status.update(held=held_documents(output), fixtures=fixtures)
+    status.update(held=held_documents(output), fixtures=fixtures, unfetched=unfetched(output))
     if result.returncode not in ((0, 3) if job.dry_run else (0,)):
         lines = [line for line in output.splitlines() if line.strip()]
         # Its own reason, not a warning some library printed after it.
         reason = next((line for line in reversed(lines) if line.startswith('Stopped: ')), lines[-1] if lines else None)
-        raise Stop(f'update.py stopped: {reason or "exit " + str(result.returncode)}')
+        raise Stop(f'update.py stopped: {reason or "exit " + str(result.returncode)}',
+                   retry='could not be fetched' in (reason or ''))
     if job.dry_run:
         # The final check sees develop as it is: a dry run applies nothing.
         publish_ok, reason, _ = decide(job, [(DATA_SUBJECT + 'dry run)', output)] if result.returncode == 3 else [])
@@ -417,20 +492,47 @@ def keep_awake():
         return None
 
 
+def busy(lock_file, now=None):
+    """What to say when another run holds the lock: a notification after LOCK_STALE, else None."""
+    try:
+        lock_file.seek(0)
+        holder = json.loads(lock_file.read() or '{}')
+        started = datetime.fromisoformat(holder['started'])
+    except (ValueError, KeyError, TypeError, OSError):
+        return None  # written by an older version of the job, or being written
+    if (now or datetime.now()) - started < LOCK_STALE:
+        return None
+    return (f'Needs a look: the weekly update started at {started:%a %H:%M} (process {holder.get("pid")}) is still '
+            f'running; its log is in {LOGS}.')
+
+
 def main_entry(args):
     clone = ROOT
     main = (args.main or ROOT).resolve()
-    job = Run(clone, main, dry_run=args.dry_run, no_push=args.no_push, cache=args.cache)
     title = 'POFEPA Stats update'
-    lock_file = open(LOGS / '.lock', 'w')
+    LOGS.mkdir(parents=True, exist_ok=True)
+    if getattr(args, 'scheduled', False) and not args.dry_run and done_this_week():
+        print(f'[{datetime.now():%Y-%m-%d %H:%M}] This week\'s update has already run; nothing to catch up.', flush=True)
+        return 0
+    lock_file = open(LOGS / '.lock', 'a+')
     try:
         fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
-        job.log('Another weekly update is running.')
+        problem = busy(lock_file)
+        print(f'[{datetime.now():%Y-%m-%d %H:%M}] Another weekly update is running.', flush=True)
+        lock_file.close()
+        if problem:
+            notify(title, problem)
+            return 1
         return 0
+    lock_file.seek(0)
+    lock_file.truncate()
+    lock_file.write(json.dumps({'pid': os.getpid(), 'started': datetime.now().isoformat(timespec='seconds')}))
+    lock_file.flush()
+    job = Run(clone, main, dry_run=args.dry_run, no_push=args.no_push, cache=args.cache)
     keep_awake()
     status = {'started': datetime.now().isoformat(timespec='seconds'), 'dry_run': job.dry_run, 'log': str(job.log_path)}
-    code = 0
+    code, retry = 0, False
     try:
         message = run(job, status)
     except Restart:
@@ -440,11 +542,11 @@ def main_entry(args):
         os.execve(sys.executable, [sys.executable, str(SCRIPT), *sys.argv[1:]], {**os.environ, RESTARTED: '1'})
         return 0  # not reached: execve replaces this process
     except Stop as error:
-        message, code = f'Needs a look: {error}.', 1
+        message, code, retry = f'Needs a look: {error}.', 1, error.retry
         status['outcome'] = 'stopped'
     except Exception as error:  # noqa: BLE001 - a scheduled job must always report
         job.log(traceback.format_exc())
-        message, code = f'Failed: {type(error).__name__}: {error}', 2
+        message, code, retry = f'Failed: {type(error).__name__}: {error}', 2, True
         status['outcome'] = 'failed'
     if not job.dry_run:
         try:
@@ -456,12 +558,22 @@ def main_entry(args):
     held = status.get('held') or []
     if held:
         message += f' Held for a person: {len(held)} ({"; ".join(held[:3])}{"; …" if len(held) > 3 else ""}).'
-    status.update(finished=datetime.now().isoformat(timespec='seconds'), message=message, exit=code)
+    missed = status.pop('unfetched', None) or []
+    if missed:
+        names = [url.rstrip('/').rsplit('/', 1)[-1] for url, _ in missed]
+        message += f' Could not fetch: {len(missed)} ({"; ".join(names[:3])}{"; …" if len(names) > 3 else ""}).'
+        status['unfetched'] = [url for url, _ in missed]
+        retry = retry or any(passing for _, passing in missed)
+    if retry and not job.dry_run:
+        message += ' A catch-up run tries again.'
+    status.update(finished=datetime.now().isoformat(timespec='seconds'), message=message, exit=code, retry=retry)
     job.log('\n' + message)
     (LOGS / 'last-run.json').write_text(json.dumps(status, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     notify(title, message)
     for old in sorted(LOGS.glob('*.log'))[:-KEEP_LOGS]:
         old.unlink()
+    job.log_file.close()
+    lock_file.close()
     return code
 
 
@@ -471,12 +583,14 @@ def plist(python, clone, main, hour, minute):
     return {
         'Label': LABEL,
         # The interpreter is the program itself, not a shell: macOS grants Documents access per program.
-        'ProgramArguments': [str(python), str(clone / 'scripts/weekly_update.py'), '--main', str(main)],
-        'StartCalendarInterval': {'Weekday': 1, 'Hour': hour, 'Minute': minute},
+        'ProgramArguments': [str(python), str(clone / 'scripts/weekly_update.py'), '--main', str(main), '--scheduled'],
+        # The main run, then catch-up runs that do nothing once a run this week has succeeded.
+        'StartCalendarInterval': [{'Weekday': day, 'Hour': h, 'Minute': m} for day, h, m in ((1, hour, minute), *CATCH_UP)],
         'EnvironmentVariables': {'PATH': PATH, 'PYTHONUTF8': '1', 'LANG': 'en_US.UTF-8'},
         'StandardOutPath': str(LOGS / 'launchd.log'),
         'StandardErrorPath': str(LOGS / 'launchd.log'),
-        'ProcessType': 'Background',
+        # Not 'Background': macOS then throttles the run's CPU and disk, five times slower.
+        'ProcessType': 'Standard',
     }
 
 
@@ -521,7 +635,9 @@ def install(args):
     domain = f'gui/{os.getuid()}'
     subprocess.run(['launchctl', 'bootout', f'{domain}/{LABEL}'], capture_output=True)
     subprocess.run(['launchctl', 'bootstrap', domain, str(PLIST)], check=True)
-    print(f'Scheduled every Monday at {args.hour:02d}:{args.minute:02d}: {PLIST}')
+    days = {1: 'Monday', 2: 'Tuesday'}
+    later = ', '.join(f'{days[d]} {h:02d}:{m:02d}' for d, h, m in CATCH_UP)
+    print(f'Scheduled every Monday at {args.hour:02d}:{args.minute:02d}, with catch-up runs {later}: {PLIST}')
     print(f'Job clone: {clone}\nLogs: {LOGS}')
 
 
@@ -537,6 +653,8 @@ def main():
     parser.add_argument('--uninstall', action='store_true', help='remove the schedule')
     parser.add_argument('--dry-run', action='store_true', help='check the site and the setup; apply and push nothing')
     parser.add_argument('--no-push', action='store_true', help='apply and run the checks, but push nothing')
+    parser.add_argument('--scheduled', action='store_true',
+                        help='as launchd starts it: do nothing when a run this week has already succeeded')
     parser.add_argument('--main', type=Path, help='the checkout whose capture/ the job uses (default: this one)')
     parser.add_argument('--cache', type=Path, help='a different capture/ to use (for trials)')
     parser.add_argument('--clone', type=Path, help=f'where --install puts the job clone (default: ../{CLONE_NAME})')

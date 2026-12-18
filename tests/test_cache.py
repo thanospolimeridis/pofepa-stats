@@ -77,6 +77,35 @@ class CacheTests(unittest.TestCase):
             with self.assertRaises(SourceUnavailable):
                 Cache(self.dir).get(URL, 'page.html')
 
+    def test_a_fetch_that_fails_for_a_passing_reason_is_tried_again(self):
+        answers = [TimeoutError('The read operation timed out'), URLError('reset'), Response(b'fetched')]
+        with mock.patch.object(collect, 'urlopen', side_effect=answers) as opened, mock.patch('sys.stderr'):
+            sid, got = Cache(self.dir).get(URL, 'page.html')
+        self.assertEqual(got.read_bytes(), b'fetched')
+        self.assertEqual(opened.call_count, 3)
+        self.assertEqual([c.args[0] for c in collect.time.sleep.call_args_list if c.args[0] >= 1], list(collect.RETRY_WAITS))
+
+    def test_an_answer_that_will_not_change_is_not_tried_again(self):
+        error = HTTPError(URL, 404, 'Not Found', None, None)
+        with mock.patch.object(collect, 'urlopen', side_effect=error) as opened, self.assertRaises(SourceUnavailable):
+            Cache(self.dir).get(URL, 'page.html')
+        self.assertEqual(opened.call_count, 1)
+        with mock.patch.object(collect, 'urlopen', side_effect=[HTTPError(URL, 503, 'Busy', None, None), Response(b'ok')]), \
+                mock.patch('sys.stderr'):
+            self.assertEqual(Cache(self.dir).get(URL, 'page.html')[1].read_bytes(), b'ok')
+
+    def test_once_the_site_seems_down_each_source_gets_one_attempt(self):
+        cache = Cache(self.dir)
+        with mock.patch.object(collect, 'urlopen', side_effect=URLError('down')) as opened, mock.patch('sys.stderr'):
+            for n in range(collect.GIVE_UP_AFTER + 2):
+                with self.assertRaises(SourceUnavailable):
+                    cache.get(f'{URL}?{n}', f'page{n}.html')
+        attempts = len(collect.RETRY_WAITS) + 1
+        self.assertEqual(opened.call_count, collect.GIVE_UP_AFTER * attempts + 2)
+        with mock.patch.object(collect, 'urlopen', return_value=Response(b'back')):
+            cache.get(URL, 'page.html')
+        self.assertEqual(cache.failed_in_a_row, 0)
+
     def test_redirect_to_an_unapproved_host_is_refused(self):
         with mock.patch.object(collect, 'urlopen', return_value=Response(b'x', 'https://example.com/page.html')):
             with self.assertRaisesRegex(ValueError, 'unapproved'):

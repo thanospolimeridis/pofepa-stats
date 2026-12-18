@@ -58,8 +58,12 @@ hold the bytes the committed catalog records.
 | Schedule on / off | `weekly_update.py --install` (fast-forwards the job clone first) / `--uninstall` |
 | Commits waiting for a release | `python3 scripts/release.py` |
 
-Weekly job: launchd `local.pofepa-stats.weekly-update`, Mondays 08:00, clone
-`../pofepa-stats-updater`, logs and `last-run.json` in `~/Library/Logs/pofepa-stats/`.
+Weekly job: launchd `local.pofepa-stats.weekly-update`, Mondays 08:00 at standard
+priority, with catch-up runs (`--scheduled`) Monday 13:00 and 19:00 and Tuesday 08:00 and
+19:00 that do nothing once `last-run.json` shows a run this week with `"retry": false`.
+Clone `../pofepa-stats-updater`, logs (each line timed, long commands with `(took N s)`)
+and `last-run.json` in `~/Library/Logs/pofepa-stats/`. Changing the schedule means running
+`--install` again, which rewrites the plist.
 launchd must start `.venv/bin/python` directly (macOS denies `~/Documents` to shells
 it starts). To test under launchd, bootstrap a one-off plist with `RunAtLoad` and
 `--dry-run`, read its log, then `launchctl bootout` and delete it.
@@ -76,6 +80,12 @@ it starts). To test under launchd, bootstrap a one-off plist with `RunAtLoad` an
     a fixed score) is released by the user once seen. Anything unexplained is a bug:
     do not release; find the cause.
   - *the final check … failed / could not run* — fix the check, never skip it.
+- **Could not fetch: N (…)** — those sources were skipped this run. With "A catch-up
+  run tries again" the failure can pass (a timeout, a server error) and a later run
+  retries; without it the site answered 4xx: the link is broken or the page moved, so
+  look at the season page.
+- **…is still running** — a run has held the lock for three hours. Look at its log and
+  `ps -p <pid>`; never delete the lock file while that process lives.
 - **Held for a person: N (…)** — see the hold procedures below; these repeat every
   week until dealt with, and the rest of the update still goes ahead.
 - **Needs a look: update.py stopped: …** — nothing was applied. Read the run's log:
