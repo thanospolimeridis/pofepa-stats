@@ -5,6 +5,14 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.13.1 — 2026-12-18
+
+- Defer a document waiting for review in refresh_documents as the collection does
+- Hold a new document no one has reviewed, as changed reviewed ones are held
+- Keep the job's restart marker out of the commands it runs
+- Update data from the source site (2026-12-15)
+- Describe the held new document and a test stop in the data-update runbook
+
 ## 0.13.0 — 2026-12-12
 
 - Set the site in Inter, carried inside the pages, so every device shows the same letters
