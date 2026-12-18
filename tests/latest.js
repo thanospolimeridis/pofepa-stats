@@ -98,7 +98,7 @@ const count=(html,pattern)=>(html.match(pattern)||[]).length;
     assert(!staleHtml.includes('id="latest-update-upsets"')&&staleHtml.includes('id="latest-workbook-upsets"'),'a workbook that came with the update is shown once');
     assert(staleHtml.includes(language==='el'?'Η ενημέρωση έφερε τη μηνιαία λίστα':'This update brought the monthly ranking workbook'));
     // New singles from elsewhere (a workbook already archived) get their own highlights beside the workbook's.
-    const other=(await render('latest',language,{page:{...stale,workbook}})).html;
+    const other=(await render('latest',language,{page:{...stale,workbook:{...workbook,in_update:false}}})).html;
     assert(other.includes('id="latest-update-upsets"')&&other.includes('id="latest-workbook-upsets"'));
     for(const page of [html,staleHtml])assert(!(language==='el'?/νεπίσημ/:/nofficial/).test(page),'first appearances and milestones carry no caveat');
 
