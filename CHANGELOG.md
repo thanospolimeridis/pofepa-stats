@@ -5,6 +5,10 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.14.1 — 2026-12-18
+
+- Make the weekly job faster and harder to stop
+
 ## 0.14.0 — 2026-12-18
 
 - Say "already archived" outright in the What's new test's other-singles case
