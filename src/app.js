@@ -1326,8 +1326,7 @@ window.pofepaReady = (async () => {
     if(status)status.textContent=message||(on?L('Αποθηκεύτηκε σε αυτόν τον browser.','Saved in this browser.'):L('Αφαιρέθηκε.','Removed.'));
     const top=app.querySelector?.('.topbar');if(top){top.outerHTML=header();syncNav();}
   }
-  const followNote=()=>L('Η λίστα αποθηκεύεται μόνο σε αυτόν τον browser και δεν στέλνεται πουθενά. «Νέο» είναι ό,τι προστέθηκε στο αρχείο από την προηγούμενη επίσκεψή σας σε αυτή τη σελίδα. Μια ομάδα ακολουθείται με μία γραφή του ονόματός της· αν αλλάξει όνομα, εμφανίζεται ως άλλη ομάδα.',
-    'This list is kept only in this browser and is never sent anywhere. “New” means added to the archive since your previous visit to this page. A team is followed under one spelling of its name; a renamed team appears as a different team.');
+  const followNote=()=>L('Η λίστα αποθηκεύεται μόνο σε αυτόν τον browser και δεν στέλνεται πουθενά.','This list is kept only in this browser and is never sent anywhere.');
   function pointsChange(now,before){
     if(now==null||before==null||now===before)return '';
     return ` · <span class="${now>before?'gain':'loss'}">${now>before?'+':'−'}${num(Math.abs(now-before),2)}</span> ${L('από την προηγούμενη επίσκεψη','since your previous visit')}`;
