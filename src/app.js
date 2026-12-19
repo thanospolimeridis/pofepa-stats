@@ -287,6 +287,22 @@ window.pofepaReady = (async () => {
       L('Βαθμολογία','Standings')}</h2></div><div class="panel">${
       tables}</div></section>`;
   }
+  // Individual records under a league's standings (Pofepa.leagueIndividuals), for a
+  // competition whose match sheets name at least one athlete. The team is its own column on a wide
+  // screen and a line under the athlete on a phone.
+  const LEAGUE_INDIVIDUALS=20;
+  function individualTable(rows){
+    const s=Pofepa.leagueIndividuals(rows,{name:id=>players.get(id)?.name||id});
+    if(!s.rows.length)return '';
+    const head=(el,en,title)=>`<abbr title="${E(title)}">${E(L(el,en))}</abbr>`;
+    return `<section class="league-individuals" aria-labelledby="league-individuals-title"><div class="section-title"><h2 id="league-individuals-title" tabindex="-1">${
+      L('Ατομικές επιδόσεις','Individual records')}</h2></div><p class="chart-note">${num(s.sheets)} ${L('από','of')} ${
+      plural(s.reported,'συνάντηση','συναντήσεις','fixture','fixtures')}</p>`+
+      paged(s.rows,items=>table(['#',L('Αθλητής','Athlete'),L('Ομάδα','Team'),head('Ν','W',L('Νίκες','Wins')),head('Η','L',L('Ήττες','Losses')),head('%','%',L('Ποσοστό νικών','Win rate'))],
+        items.map(r=>`<tr><td class="number rank-num">${num(r.position)}</td><td class="player-cell">${pLink(r.id)}<span class="meta">${cLink(r.club)}</span></td><td class="team-cell">${
+          cLink(r.club)}</td><td class="number"><strong>${num(r.wins)}</strong></td><td class="number">${num(r.losses)}</td><td class="number">${
+          percent(r.wins/r.played)}</td></tr>`).join(''),'individuals-table'),'ipage',LEAGUE_INDIVIDUALS,L('αθλητές','athletes'))+'</section>';
+  }
   function cupDraw(e,rows){
     const draw=db.cup_draws?.[e.id];
     if(!draw)return historicalCup(rows);
@@ -865,7 +881,7 @@ window.pofepaReady = (async () => {
     return breadcrumb([L('Διοργανώσεις','Competitions'),'events'],...(region?[[competitionRegionName(region),'events',{region,season:e.season}]]:[]))+
       hero({eyebrow:!teams?L('Ατομικά αποτελέσματα','Singles results'):cup?L('Κύπελλο','Cup'):e.competition_type==='league'?L('Πρωτάθλημα','League'):L('Ομαδική διοργάνωση','Team competition'),
         title:eventTitle(e),chips,actions:external(sources.get(e.sources[0])?.url,L('Πηγή','Source'),'button secondary').replace(/^—$/,'')})+
-      (cup?cupDraw(e,rows):(teams?leagueTable(standings):'')+(teams?fixturesByRound(rows):paged(rows,matchTable)));
+      (cup?cupDraw(e,rows):(teams?leagueTable(standings)+individualTable(rows):'')+(teams?fixturesByRound(rows):paged(rows,matchTable)));
   }
   // Team page history (Pofepa.team*): fixtures not yet reported in the newest
   // season, the record season by season, and the athletes who played for the
@@ -1623,7 +1639,7 @@ window.pofepaReady = (async () => {
   async function updateFilter(name,value){const focus=document.activeElement?.id;let pos;try{pos=document.activeElement.selectionStart;}catch{}
     const params=new URLSearchParams(current.params);
     value?params.set(name,value):params.delete(name);
-    if(!['page','epage','range','mpage'].includes(name)){params.delete('page');params.delete('epage');}params.delete('rpage');
+    if(!['page','epage','range','mpage','ipage'].includes(name)){params.delete('page');params.delete('epage');}params.delete('rpage');
     if(name==='region'&&current.name==='rankings'){
       params.delete('period');
       params.delete('list');
@@ -1710,6 +1726,7 @@ window.pofepaReady = (async () => {
       const key=button.dataset.pageKey||'page',athlete=current.name==='player',rounds=current.name==='event'&&events.get(current.id)?.kind==='fixtures';
       updateFilter(key,button.dataset.page).then(()=>{
         if(athlete)jumpToSection(key==='epage'?'athlete-events':'athlete-matches');
+        else if(rounds&&key==='ipage')jumpToSection('league-individuals-title');
         else if(rounds)jumpToSection('fixture-round-0');
         else if(current.name==='h2h')jumpToSection(key==='epage'?'h2h-opponents':'h2h-meetings');
         else if(current.name==='about'&&aboutJumps[key])jumpToSection(aboutJumps[key]);

@@ -3104,6 +3104,52 @@ td.latest-team a{
     display:none
   }
 }
+/* Individual records on a league page: number headers over their right-aligned numbers;
+   on a phone the team moves from its own column to a line under the athlete. */
+.league-individuals{
+  margin-bottom:27px
+}
+.individuals-table th:first-child,.individuals-table th:nth-child(n+4){
+  text-align:right
+}
+.individuals-table abbr{
+  text-decoration:none;
+  cursor:help
+}
+.individuals-table .player-cell .meta{
+  display:none
+}
+.individuals-table .player-cell .meta a{
+  color:var(--subtle);
+  font-weight:400
+}
+@media(max-width:720px){
+  .individuals-table{
+    font-size:13px
+  }
+  .individuals-table th,.individuals-table td{
+    padding:10px 6px
+  }
+  .individuals-table th:first-child,.individuals-table td:first-child{
+    padding-left:12px
+  }
+  .individuals-table th:last-child,.individuals-table td:last-child{
+    padding-right:12px
+  }
+  .individuals-table th{
+    white-space:normal
+  }
+  .individuals-table .player-cell{
+    min-width:0;
+    overflow-wrap:anywhere
+  }
+  .individuals-table th:nth-child(3),.individuals-table .team-cell{
+    display:none
+  }
+  .individuals-table .player-cell .meta{
+    display:block
+  }
+}
 /* Fixture page: the scoreline under the header, the two teams' ranked athletes side by side
    (one under the other on a narrow screen), the pairs who have met and the clubs' other fixtures. */
 .fixture-score{

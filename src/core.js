@@ -398,6 +398,40 @@
     const list = [...competitions].map(([event, rows]) => ({event, rounds:fixtureRounds(rows), fixtures:rows.length}));
     return {season, competitions:list, fixtures:list.reduce((n, c) => n + c.fixtures, 0)};
   }
+  // Individual records in one competition, from the singles rubbers of its match
+  // sheets: {rows:[{id, club, wins, losses, played, position}], sheets, reported}.
+  // Walkover rubbers and doubles name no athlete id and are not counted. Most wins
+  // first, then fewer losses, then `name(id)`; equal wins and losses share a
+  // position. An athlete's team is the club they played most rubbers for.
+  // `sheets` counts the fixtures that carry rubbers, `reported` those with a result.
+  // A fixture the catalog holds with one club on both sides counts as a result
+  // only: its sheet is not read, as in teamPlayers.
+  function leagueIndividuals(fixtures, {name = id => id} = {}) {
+    const athletes = new Map();
+    let sheets = 0, reported = 0;
+    for (const f of fixtures) {
+      if (f.status === 'reported' || f.rubbers?.length) reported++;
+      if (!f.rubbers?.length || (f.clubs?.[0] && f.clubs[0] === f.clubs[1])) continue;
+      sheets++;
+      for (const r of f.rubbers) {
+        if (r.kind !== 'singles' || r.status === 'walkover' || !validTeamScore(r.score) || r.score[0] === r.score[1]) continue;
+        for (const side of [0, 1]) {
+          const id = r.players?.[side];
+          if (!id) continue;
+          const athlete = athletes.get(id) || {id, wins:0, losses:0, clubs:new Map()};
+          athlete[r.score[side] > r.score[1 - side] ? 'wins' : 'losses']++;
+          const club = f.clubs?.[side] || '';
+          athlete.clubs.set(club, (athlete.clubs.get(club) || 0) + 1);
+          athletes.set(id, athlete);
+        }
+      }
+    }
+    const text = id => fold(name(id));
+    const rows = [...athletes.values()].map(({clubs, ...a}) => ({...a, played:a.wins + a.losses, club:[...clubs].sort((x, y) => y[1] - x[1])[0][0]}))
+      .sort((x, y) => y.wins - x.wins || x.losses - y.losses || text(x.id).localeCompare(text(y.id), 'el') || (x.id < y.id ? -1 : 1));
+    rows.forEach((row, i) => { const above = rows[i - 1]; row.position = above && above.wins === row.wins && above.losses === row.losses ? above.position : i + 1; });
+    return {rows, sheets, reported};
+  }
   // Fixture page. A fixture is waiting for its result when it is not reported, both
   // sides are teams (no bye) and no note settles it without a score.
   const fixtureAwaited = f => f.status !== 'reported' && !f.score && !teamBye(f) && !settledWithoutScore(f);
@@ -520,6 +554,7 @@
   const api={fold,romanize,search,pairSearch,playerSuggestions,expandMatchList,stats,h2h,fixtureRounds,cupBracket,leagueStandings,escape,FOLLOW_LIMIT,followMatchKey,followFixtureKey,readFollows,writeFollows,unseenRows};
   Object.assign(api,{newestFixtureSeason,teamUnreported,teamSeasons,clubSingles,teamPlayers,teamTopPerformers});
   Object.assign(api,{fixtureAwaited,rosterMeetings,clubMeetings});
+  Object.assign(api,{leagueIndividuals});
   if(typeof module!=='undefined' && module.exports) module.exports=api;
   else root.Pofepa=api;
   // Exported by reference, so added here, apart from the lines other features edit.

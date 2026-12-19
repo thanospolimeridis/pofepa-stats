@@ -106,7 +106,7 @@ for(const language of ['el','en']) for(const route of routes){
       if(eventId===leagues.kmaka)assert(!table.includes('rank-num">9<'),'Only the eight first-phase teams');
       if(eventId===leagues.dmak)assert.equal((table.match(/<div class="standings-group"><h3>/g)||[]).length,2,'One table per regional group');
     }
-    const tbody=[...app.innerHTML.replace(table||'','').matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)];
+    const tbody=[...app.innerHTML.replace(table||'','').replace(/<section class="league-individuals"[\s\S]*?<\/section>/,'').matchAll(/<tbody>([\s\S]*?)<\/tbody>/g)];
     assert.deepEqual(tbody.map(t=>(t[1].match(/<tr>/g)||[]).length),visible.map(g=>g.rows.length),'Round pagination must not split or lose fixtures');
     for(const group of visible)assert(app.innerHTML.includes(C.escape(group.label)),'Published round/date label must be retained');
     assert(!app.innerHTML.includes('<th scope="col">'+(language==='el'?'Αγωνιστική':'Round')+'</th>'),'Round belongs in the section heading');
