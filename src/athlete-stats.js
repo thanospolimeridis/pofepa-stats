@@ -172,7 +172,53 @@
       high:careerHigh(history),
     };
   }
-  const api={summarize,career,careerHigh,longestWinRange,newestFirst};
+  /**
+   * What each point of the ranking chart can say for itself. points are in date
+   * order: {period:'YYYY-MM', points, regions:[region, ...], sources:[source id, ...]},
+   * the regions and sources of every list that prints that value that month.
+   *
+   * change is measured from the point of the latest earlier month. When that
+   * month has several values, the one from a list of the same region is used,
+   * else the nationwide one, else the one whose region name sorts first, and
+   * of two in one region the lower value; the order of the input never decides.
+   *
+   * matches are the athlete's matches whose source document, or any evidence
+   * source, is one of the point's sources, newest first, each as
+   * {match,won,opponent,score:[mine,theirs],date}. A match belongs to one point
+   * only: the earliest that cites it; of two in that month, the one whose
+   * source is the match's own, else the first by the order above.
+   */
+  function rankingPoints(points,rows,pid) {
+    const regions=points.map(point=>[...new Set((point.regions||[]).filter(r=>r!=null).map(String))].sort(compare));
+    const cites=points.map(point=>new Set(point.sources||[]));
+    // The fixed order of two values of one month: nationwide list, region name, value.
+    const fixed=(a,b)=>(regions[a].includes('national')?0:1)-(regions[b].includes('national')?0:1)||
+      compare(regions[a].join('|'),regions[b].join('|'))||points[a].points-points[b].points;
+    const shares=(a,b)=>regions[a].some(r=>regions[b].includes(r))?0:1;
+    const owned=points.map(()=>[]);
+    for(const match of rows) {
+      if(match.p1!==pid&&match.p2!==pid)continue;
+      const cited=[...new Set([match.source,...(match.evidence||[]).map(e=>e.source)].filter(Boolean))];
+      const own=i=>cites[i].has(match.source)?0:1;
+      const at=points.map((point,i)=>i).filter(i=>cited.some(source=>cites[i].has(source)))
+        .sort((a,b)=>compare(points[a].period,points[b].period)||own(a)-own(b)||fixed(a,b))[0];
+      if(at!==undefined)owned[at].push(match);
+    }
+    return points.map((point,i)=>{
+      const earlier=points.map((p,j)=>j).filter(j=>compare(points[j].period,point.period)<0&&Number.isFinite(points[j].points));
+      const month=earlier.reduce((latest,j)=>!latest||compare(points[j].period,latest)>0?points[j].period:latest,null);
+      const at=earlier.filter(j=>points[j].period===month).sort((a,b)=>shares(a,i)-shares(b,i)||fixed(a,b))[0];
+      const previous=at===undefined?null:points[at];
+      const matches=owned[i].sort(newestFirst).map(match=>{
+        const side=match.p1===pid?0:1,mine=match.score[side],theirs=match.score[1-side];
+        return {match,won:mine>theirs,opponent:side?match.p1:match.p2,score:[mine,theirs],date:match.date};
+      });
+      const wins=matches.filter(r=>r.won).length;
+      return {period:point.period,points:point.points,previous:previous?{period:previous.period,points:previous.points}:null,
+        change:previous?point.points-previous.points:null,matches,wins,losses:matches.length-wins};
+    });
+  }
+  const api={summarize,career,careerHigh,longestWinRange,newestFirst,rankingPoints};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.PofepaAthleteStats=api;
 })(globalThis);

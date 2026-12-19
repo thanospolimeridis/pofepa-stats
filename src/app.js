@@ -596,12 +596,41 @@ window.pofepaReady = (async () => {
     const history=playerHistories.get(id)||db.snapshots.flatMap(s=>(s.rows||[]).filter(r=>r[0]===id).map(row=>({...s,row})));
     return [...new Map(history.filter(h=>h.list==='ΓΕΝΙΚΟΣ').map(h=>[JSON.stringify([h.period,h.row[2]]),h])).values()].sort((a,b)=>a.period.localeCompare(b.period));
   }
+  // The athlete chart's points, each with what it shows when chosen: the readout
+  // line (points, change from the point before, how many matches) and the list of
+  // the athlete's matches that came in the same workbook as that ranking list
+  // (PofepaAthleteStats.rankingPoints). A point stands for every general list of
+  // its month that prints the same points, so it takes the sources and regions of
+  // them all. rankChosen is the point the reader chose: it stays chosen while the
+  // same page is drawn again (width, season, paging, language) and still shows it.
+  let rankPointDetails=[],rankChosen=null;
+  const rankEntry=()=>window.history?.state?.entry||'';
+  function rankingPointDetails(id,rows){
+    const history=playerHistories.get(id)||db.snapshots.flatMap(s=>(s.rows||[]).filter(r=>r[0]===id).map(row=>({...s,row})));
+    const key=h=>JSON.stringify([h.period,h.row[2]]),sources=new Map(),regions=new Map();
+    const add=(map,h,value)=>{if(value==null||value==='')return;if(!map.has(key(h)))map.set(key(h),new Set());map.get(key(h)).add(value);};
+    for(const h of history)if(h.list==='ΓΕΝΙΚΟΣ'){add(sources,h,h.source);add(regions,h,h.region);}
+    const points=PofepaAthleteStats.rankingPoints(rows.map(h=>({period:h.period,points:h.row[2],regions:[...(regions.get(key(h))||[])].sort(),
+      sources:[...(sources.get(key(h))||[])].sort()})),matchesByPlayer.get(id)||[],id);
+    // The month a change is measured from is named only when it is not the month before.
+    const monthBefore=period=>new Date(Date.UTC(+period.slice(0,4),+period.slice(5,7)-2,1)).toISOString().slice(0,7);
+    return new Map(rows.map((h,i)=>{const d=points[i],n=d.matches.length;
+      const change=d.change===null?'':` · <span class="${d.change>0?'gain':d.change<0?'loss':'rank-level'}">${d.change>0?'+':d.change<0?'−':'±'}${
+        num(Math.abs(d.change),3)}</span>${d.previous.period===monthBefore(d.period)?'':` <small>${L('από','since')} ${E(month(d.previous.period))}</small>`}`;
+      const readout=`${E(month(d.period))}: ${num(d.points,3)} ${L('βαθμοί','points')}${change}${n?` · ${num(n)} ${
+        L(n===1?'αγώνας':'αγώνες',n===1?'match':'matches')} <b class="won">${num(d.wins)}</b>–<b class="lost">${num(d.losses)}</b>`:''}`;
+      const heading=`${num(n)} ${L(n===1?'αγώνας':'αγώνες',n===1?'match':'matches')} · ${month(d.period)}`;
+      const matches=n?`<p class="rank-month-head">${E(heading)}</p><ul class="rank-month-list" aria-label="${E(heading)}">${d.matches.map(r=>`<li><span class="rank-month-result ${
+        r.won?'won':'lost'}" aria-hidden="true">${r.won?L('Ν','W'):L('Η','L')}</span><span class="sr-only">${r.won?L('Νίκη','Win'):L('Ήττα','Loss')} </span>${
+        players.has(r.opponent)?pLink(r.opponent):`<span>${E(r.match.names[r.match.p1===id?1:0]||r.opponent)}</span>`}<b>${r.score.join('–')}</b></li>`).join('')}</ul>`:'';
+      return [h,{readout,matches,player:id,key:key(h)}];}));
+  }
   // One athlete's general-ranking points, or with `series` ([{rows,name}], the head
   // to head) several athletes on shared axes. Each line then has its own marker
   // and dash, not only its own colour, and a legend names it. The points stay in
   // one date-ordered list whose labels name the athlete, so the arrow keys step
   // through time across both lines.
-  function historyChart(history,{series,title}={}){
+  function historyChart(history,{series,title,player}={}){
     const lines=(series||[{rows:history}]).map((s,i)=>({...s,i,rows:s.rows.filter(h=>Number.isFinite(h.row[2]))})),pair=lines.length>1;
     const rows=pair?lines.flatMap(s=>s.rows.map(h=>({...h,line:s.i}))).sort((a,b)=>a.period.localeCompare(b.period)||a.line-b.line):lines[0].rows;
     const range=['all','1y','6m','3m'].includes(param('range'))?param('range'):'all';
@@ -615,6 +644,12 @@ window.pofepaReady = (async () => {
     const time=h=>Date.parse(h.period+'-01T00:00:00Z'),last=Math.max(...rows.map(time)),cutoff=new Date(last);
     if(range!=='all')cutoff.setUTCMonth(cutoff.getUTCMonth()-({ '1y':12,'6m':6,'3m':3 }[range]));
     const shown=rows.filter(h=>range==='all'||time(h)>=cutoff.getTime());
+    const details=pair||!player?null:rankingPointDetails(player,rows);
+    let active=shown.length-1;
+    if(details){rankPointDetails=shown.map(h=>details.get(h));
+      if(rankChosen&&(rankChosen.player!==player||rankChosen.entry!==rankEntry()))rankChosen=null;
+      const kept=rankChosen?rankPointDetails.findIndex(d=>d.key===rankChosen.key):-1;
+      if(kept<0)rankChosen=null;else active=kept;}
     let t0=range==='all'?time(shown[0]):cutoff.getTime(),t1=last;
     if(t0===t1){t0-=15*86400000;t1+=15*86400000;}
     let low=Math.min(...shown.map(h=>h.row[2])),high=Math.max(...shown.map(h=>h.row[2]));
@@ -642,7 +677,7 @@ window.pofepaReady = (async () => {
     const polylines=pair?lines.map(s=>{const own=points.filter((p,i)=>shown[i].line===s.i);
       return own.length?`<polyline points="${own.map(p=>p.join(',')).join(' ')}" class="rank-line rank-line-${s.i}" fill="none" stroke-width="2"/>`:'';}).join(''):`<polyline points="${
       points.map(p=>p.join(',')).join(' ')}" class="rank-line" fill="none" stroke-width="2"/>`;
-    const marks=points.map(([cx,cy],i)=>pair?marker(cx,cy,shown[i].line,` data-rank-point="${E(label(shown[i]))}"`).replace(/\/>$/,`><title>${E(label(shown[i]))}</title></${shown[i].line?'rect':'circle'}>`):`<circle cx="${cx}" cy="${cy}" r="3.5" data-rank-point="${
+    const marks=points.map(([cx,cy],i)=>pair?marker(cx,cy,shown[i].line,` data-rank-point="${E(label(shown[i]))}"`).replace(/\/>$/,`><title>${E(label(shown[i]))}</title></${shown[i].line?'rect':'circle'}>`):`<circle cx="${cx}" cy="${cy}" r="3.5"${details?` data-rank-index="${i}"${i===active?' class="active"':''}`:''} data-rank-point="${
         E(label(shown[i]))}"><title>${E(label(shown[i]))}</title></circle>`).join('');
     const legend=pair?`<ul class="rank-legend">${lines.map(s=>{const own=shown.filter(h=>h.line===s.i).length;
       return `<li><svg width="38" height="14" viewBox="0 0 38 14" aria-hidden="true" class="rank-key"><path d="M2 7H36" class="rank-line rank-line-${
@@ -652,13 +687,14 @@ window.pofepaReady = (async () => {
     return heading+legend+`<div class="ranking-chart-scroll"><svg class="chart athlete-ranking-chart" viewBox="0 0 ${
       width} 330" tabindex="0" role="group" aria-label="${
       pair?L('Βαθμοί γενικής κατάταξης των δύο αθλητών · τα βέλη μετακινούν ανάμεσα στα σημεία με σειρά ημερομηνίας','General-ranking points of both players · arrow keys move between points in date order'):
-        L('Ιστορικό βαθμών κατάταξης · τα βέλη μετακινούν ανάμεσα στα σημεία','Ranking points history · arrow keys move between points')}" aria-describedby="ranking-readout">${
+        L('Ιστορικό βαθμών κατάταξης · τα βέλη μετακινούν ανάμεσα στα σημεία','Ranking points history · arrow keys move between points')}" aria-describedby="ranking-readout"${
+        details?` data-active="${active}"`:''}>${
       ticks.map(v=>`<path d="M${left} ${y(v)}H${right}" class="rank-grid"/><text x="${left-12}" y="${
         y(v)+4}" text-anchor="end">${num(v,1)}</text>`).join('')}${
       xticks.map(t=>`<path d="M${x(t)} 22V282" class="rank-grid"/>${dated.has(t)?`<text x="${x(t)}" y="312" text-anchor="${
         atEnd(t)?'end':'middle'}">${E(month(new Date(t).toISOString().slice(0,7)))}</text>`:''}`).join('')}${polylines}${
-      marks}</svg></div><p class="ranking-readout" id="ranking-readout" aria-live="polite">${
-      E(readout)}</p><p class="chart-note">${shown.length} / ${rows.length} ${
+      marks}</svg></div><p class="ranking-readout" id="ranking-readout" aria-live="polite"${details?` data-point="${active}"`:''}>${
+      details?rankPointDetails[active].readout:E(readout)}</p>${details?`<div class="rank-month" id="ranking-month">${rankPointDetails[active].matches}</div>`:''}<p class="chart-note">${shown.length} / ${rows.length} ${
       L('δημοσιευμένα σημεία · Αγγίξτε ένα σημείο ή χρησιμοποιήστε τα βέλη στο γράφημα για λεπτομέρειες.','published points · Tap a point, or use the arrow keys on the chart, for details.')}</p>`;
   }
   function athleteInsights(summary){
@@ -785,7 +821,7 @@ window.pofepaReady = (async () => {
         L('Αυτή η εγγραφή δεν συνδέθηκε με βεβαιότητα με αριθμό ΔΑΙ. Οι αγώνες της παραμένουν χωριστά από ομώνυμους αθλητές.','This source identity could not be resolved to a registration number. Its matches remain separate from players with the same name.')}</div>`:'')+
       (p.identity_conflict?`<div class="notice">${
         L('Ο ίδιος ΔΑΙ εμφανίζεται με διαφορετικά ονόματα στις πηγές. Οι διαφορετικές εγγραφές διατηρούνται χωριστές μέχρι να ελεγχθούν.','This registration number appears under different names in the sources. Those identities remain separate pending review.')}</div>`:'')+
-      `<section class="panel panel-pad athlete-chart-panel" aria-labelledby="athlete-rankings">${historyChart(chartRows)}</section>`+
+      `<section class="panel panel-pad athlete-chart-panel" aria-labelledby="athlete-rankings">${historyChart(chartRows,{player:id})}</section>`+
       athleteCareer(id,rows,chartRows)+
       `<div class="toolbar athlete-season">${
         select('season',L('Περίοδος αγώνων','Match season'),[['',L('Όλες οι περίοδοι','All seasons')],...seasons.map(v=>[v,v])],param('season'))}<p class="chart-note">${
@@ -1680,9 +1716,22 @@ window.pofepaReady = (async () => {
     const section=document.getElementById(id);
     if(section){section.focus({preventScroll:true});section.scrollIntoView({block:'start'});}
   }
+  // The athlete chart: pointing at a point previews its line; a tap, or the arrow
+  // keys, chooses it, which also lists its matches. The pair chart has no such points.
+  function showRankingMonth(point,choose){
+    const detail=point.dataset.rankIndex===undefined?null:rankPointDetails[point.dataset.rankIndex],chart=detail&&point.closest('.athlete-ranking-chart');
+    if(!chart)return false;
+    const readout=document.getElementById('ranking-readout'),matches=document.getElementById('ranking-month');
+    if(choose){chart.dataset.active=point.dataset.rankIndex;rankChosen={player:detail.player,entry:rankEntry(),key:detail.key};
+      chart.querySelectorAll('[data-rank-point]').forEach(p=>p.classList.toggle('active',p===point));
+      if(matches)matches.innerHTML=detail.matches;}
+    if(readout&&readout.dataset.point!==point.dataset.rankIndex){readout.dataset.point=point.dataset.rankIndex;readout.innerHTML=detail.readout;}
+    return true;
+  }
   function showRankingPoint(event){
     const point=event.target.closest('[data-rank-point]');
     if(point){
+      if(showRankingMonth(point,event.type==='click'))return;
       const readout=document.getElementById('ranking-readout');
       if(readout)readout.textContent=point.dataset.rankPoint;
     }
@@ -1707,9 +1756,13 @@ window.pofepaReady = (async () => {
     else if(event.key==='End')index=points.length-1;
     else return;
     event.preventDefault();chart.dataset.active=index;points.forEach((point,i)=>point.classList.toggle('active',i===index));
+    if(showRankingMonth(points[index],true))return;
     const readout=document.getElementById('ranking-readout');if(readout)readout.textContent=points[index].dataset.rankPoint;});
   app.addEventListener('scroll',event=>{if(event.target.classList?.contains('nav'))navEdges(event.target);},true);
   app.addEventListener('mouseover',showRankingPoint);
+  // Leaving a point puts the chosen point's line back.
+  app.addEventListener('mouseout',event=>{const point=event.target.closest?.('[data-rank-index]'),chart=point?.closest('.athlete-ranking-chart');if(!chart)return;
+    const points=chart.querySelectorAll('[data-rank-index]'),chosen=points[chart.dataset.active??points.length-1];if(chosen)showRankingMonth(chosen,false);});
   app.addEventListener('click',event=>{showRankingPoint(event);const button=event.target.closest('button');if(!button)return;
     if(button.dataset.chartRange){updateFilter('range',button.dataset.chartRange);return;}
     if(button.dataset.drawEnd!==undefined){
@@ -1805,7 +1858,7 @@ window.pofepaReady = (async () => {
       syncNav();
       if(current.name==='player'){
         const panel=document.querySelector('.athlete-chart-panel');
-        if(panel)panel.innerHTML=historyChart(combinedRankingHistory(current.id));
+        if(panel)panel.innerHTML=historyChart(combinedRankingHistory(current.id),{player:current.id});
       }
       const pair=current.name==='h2h'&&document.querySelector('.rank-pair'),a=players.get(param('p1')),b=players.get(param('p2'));
       if(pair&&a&&b&&a!==b)pair.innerHTML=h2hChart(a,b);
