@@ -3104,6 +3104,169 @@ td.latest-team a{
     display:none
   }
 }
+/* Fixture page: the scoreline under the header, the two teams' ranked athletes side by side
+   (one under the other on a narrow screen), the pairs who have met and the clubs' other fixtures. */
+.fixture-score{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  gap:12px 24px;
+  align-items:center;
+  text-align:center;
+  padding:24px;
+  margin-bottom:27px
+}
+.fixture-team a{
+  display:block;
+  font-size:18px;
+  font-weight:700;
+  color:var(--ink);
+  overflow-wrap:anywhere
+}
+.fixture-team a:hover{
+  color:var(--teal)
+}
+.fixture-team small,.fixture-score-mid small{
+  display:block;
+  font-size:13px;
+  color:var(--muted)
+}
+.fixture-team small{
+  margin-bottom:6px
+}
+.fixture-score-mid strong{
+  display:block;
+  font-size:36px;
+  line-height:1.1;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums
+}
+.fixture-score-mid small{
+  margin-top:6px;
+  max-width:170px
+}
+.fixture-rubbers,.fixture-rosters,.fixture-meetings,.fixture-history{
+  margin-bottom:27px
+}
+.fixture-sides{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:20px 24px;
+  align-items:start
+}
+.fixture-side h3{
+  margin:0 0 10px;
+  font-size:16px;
+  overflow-wrap:anywhere
+}
+.fixture-side h3 a{
+  color:var(--ink)
+}
+.fixture-side h3 a:hover{
+  color:var(--teal)
+}
+.fixture-pairs .player-cell,.fixture-rubber-list .player-cell,.fixture-side .player-cell{
+  min-width:0;
+  overflow-wrap:anywhere
+}
+.fixture-pairs th,.fixture-rubber-list th{
+  white-space:normal
+}
+/* The two athletes' columns are equally wide; the record or the games sit between them. */
+.fixture-pairs th:nth-child(1),.fixture-pairs th:nth-child(3){
+  width:36%
+}
+.fixture-rubber-list th:nth-child(2),.fixture-rubber-list th:nth-child(4){
+  width:42%
+}
+.fixture-pairs th:nth-child(2),.fixture-record,.fixture-rubber-list th:nth-child(3),.fixture-rubber-list .score{
+  text-align:center;
+  white-space:nowrap
+}
+.fixture-rubber-list td.won a{
+  font-weight:750
+}
+.fixture-record b{
+  display:block;
+  font-size:16px;
+  font-variant-numeric:tabular-nums
+}
+.fixture-record a{
+  font-size:13px
+}
+.fixture-others .score{
+  text-align:right
+}
+.fixture-others th:last-child{
+  text-align:right
+}
+.score a.fixture-score-link{
+  color:inherit;
+  font-weight:inherit;
+  letter-spacing:0
+}
+.score a.fixture-score-link:hover{
+  color:var(--teal)
+}
+.score a.fixture-preview-link,.team-due-pair a.fixture-preview-link{
+  font-size:13px;
+  font-weight:600;
+  color:var(--teal)
+}
+.team-due-pair a.fixture-preview-link{
+  display:inline-block;
+  margin-top:5px
+}
+@media(max-width:720px){
+  .fixture-sides{
+    grid-template-columns:minmax(0,1fr)
+  }
+}
+@media(max-width:600px){
+  /* The score takes its own line above the two teams, so neither name is squeezed. */
+  .fixture-score{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px 10px;
+    align-items:start;
+    padding:18px 12px
+  }
+  .fixture-score-mid{
+    grid-column:1/-1;
+    order:-1
+  }
+  .fixture-team a{
+    font-size:15px
+  }
+  .fixture-score-mid strong{
+    font-size:28px
+  }
+  .fixture-score-mid small{
+    max-width:none;
+    margin-top:0
+  }
+  .fixture-pairs th,.fixture-pairs td,.fixture-rubber-list th,.fixture-rubber-list td,.fixture-others th,.fixture-others td,.fixture-side th,.fixture-side td{
+    padding:10px 8px
+  }
+  .fixture-pairs,.fixture-rubber-list,.fixture-others,.fixture-side table{
+    font-size:13px
+  }
+  .fixture-last,.fixture-pairs th:nth-child(4){
+    display:none
+  }
+  /* Without the date the names take all the room the record leaves, so a long surname stays whole. */
+  .fixture-pairs th:nth-child(1),.fixture-pairs th:nth-child(3){
+    width:auto
+  }
+  .fixture-pairs th,.fixture-pairs td,.fixture-rubber-list th,.fixture-rubber-list td{
+    padding-left:6px;
+    padding-right:6px
+  }
+  .fixture-pairs th:first-child,.fixture-pairs td:first-child{
+    padding-left:12px
+  }
+  .fixture-record a{
+    font-size:12px
+  }
+}
 /* Tables stacked on one page share fixed column widths, so their columns line up
    from one table to the next whatever the names in them. */
 .competition-list,.latest-fixtures{

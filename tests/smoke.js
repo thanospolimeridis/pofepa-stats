@@ -50,6 +50,14 @@ routes.push('matches?season=2025-2026','matches?q=papadopoulos&season=2025-2026'
 const fullMatches=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync('dist/data/matches.json.gz')));
 const eventSeason=new Map(db.events.map(e=>[e.id,e.season]));
 const fixtures=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync('dist/data/fixtures.json.gz')));
+// Fixture page: one waiting for its result in the newest season and one played with a match sheet, taken from the
+// data as it is today (either may have no example), and an unknown id.
+{
+  const known=new Set(db.clubs.map(c=>c.id)),between=f=>known.has(f.clubs[0])&&known.has(f.clubs[1])&&f.clubs[0]!==f.clubs[1];
+  const newest=C.newestFixtureSeason(fixtures,id=>eventSeason.get(id));
+  const due=fixtures.find(f=>between(f)&&C.fixtureAwaited(f)&&eventSeason.get(f.event)===newest),played=fixtures.find(f=>between(f)&&f.score&&f.rubbers?.length);
+  routes.push(...[due,played].filter(Boolean).map(f=>'fixture/'+f.id),'fixture/missing');
+}
 const rendered=new Map();
 // Rendered at a phone's width: an athlete ranked since 2012, whose chart once ran its date labels together.
 const phoneRoutes=new Set(['player/p-268']);
@@ -68,7 +76,7 @@ for(const language of ['el','en']) for(const route of routes){
   assert(!app.innerHTML.includes('NaN'),route+' leaks NaN');
   const eventId=route.startsWith('event/')?route.split('?')[0].split('/')[1]:null;
   const isFixtureEvent=db.events.find(e=>e.id===eventId)?.kind==='fixtures';
-  const fixtureRoute=route.startsWith('team/')||route.startsWith('matches?view=teams')||isFixtureEvent;
+  const fixtureRoute=route.startsWith('team/')||route.startsWith('fixture/')||route.startsWith('matches?view=teams')||isFixtureEvent;
   assert.equal(requests.includes('data/fixtures.json.gz'),fixtureRoute,route+' fixture download scope');
   assert.equal(requests.includes('data/about.json.gz'),route==='about',route+' source-report download scope');
   assert.equal(requests.includes('data/latest.json.gz'),route==='latest',route+' What’s new download scope');
@@ -135,7 +143,7 @@ for(const language of ['el','en']) for(const route of routes){
   }
   const title=context.document.title,notFoundTitle=language==='el'?'Η σελίδα δεν βρέθηκε':'Page not found';
   const showsNotFound=app.innerHTML.includes('<h1>'+notFoundTitle+'</h1>');
-  if(['player/missing','nonexistent','event/missing'].includes(route))assert(showsNotFound,route+' must render the not-found page');
+  if(['player/missing','nonexistent','event/missing','fixture/missing'].includes(route))assert(showsNotFound,route+' must render the not-found page');
   assert.equal(title.startsWith(notFoundTitle),showsNotFound,route+' title must match the page shown, got '+title);
   if(route==='about')assert(title.startsWith(language==='el'?'Κάλυψη & πηγές':'Coverage & sources'),'About title');
   if(route.startsWith('player/p-')||route.startsWith('team/c-'))assert(app.innerHTML.includes('<div class="profile-identity has-avatar"><div class="avatar"'),route+' marks a header that has an avatar');

@@ -398,6 +398,39 @@
     const list = [...competitions].map(([event, rows]) => ({event, rounds:fixtureRounds(rows), fixtures:rows.length}));
     return {season, competitions:list, fixtures:list.reduce((n, c) => n + c.fixtures, 0)};
   }
+  // Fixture page. A fixture is waiting for its result when it is not reported, both
+  // sides are teams (no bye) and no note settles it without a score.
+  const fixtureAwaited = f => f.status !== 'reported' && !f.score && !teamBye(f) && !settledWithoutScore(f);
+  // Every pair of athletes, one from each list, who have met in singles, with the
+  // wins of each: {home, away, homeWins, awayWins, played, last}. Most meetings
+  // first, then the latest meeting, then `name(id)` of the first list's athlete.
+  // `matches` may repeat a match (it is read from several athletes' archives).
+  function rosterMeetings(matches, home, away, {name = id => id} = {}) {
+    const first = new Set(home), second = new Set(away), pairs = new Map(), seen = new Set();
+    for (const m of matches) {
+      const direct = first.has(m.p1) && second.has(m.p2);
+      if (!direct && !(first.has(m.p2) && second.has(m.p1))) continue;
+      if (m.p1 === m.p2 || seen.has(m.id) || !Array.isArray(m.score) || m.score[0] === m.score[1]) continue;
+      seen.add(m.id);
+      const [a, b] = direct ? [m.p1, m.p2] : [m.p2, m.p1], key = a + '|' + b;
+      const pair = pairs.get(key) || {home:a, away:b, homeWins:0, awayWins:0, played:0, last:''};
+      const won = (m.score[0] > m.score[1]) === direct;
+      pair.played++; pair[won ? 'homeWins' : 'awayWins']++;
+      if ((m.date || '') > pair.last) pair.last = m.date;
+      pairs.set(key, pair);
+    }
+    const text = id => fold(name(id));
+    return [...pairs.values()].sort((x, y) => y.played - x.played || (x.last < y.last ? 1 : x.last > y.last ? -1 : 0) ||
+      text(x.home).localeCompare(text(y.home), 'el') || text(x.away).localeCompare(text(y.away), 'el') || (x.home + x.away < y.home + y.away ? -1 : 1));
+  }
+  // The reported fixtures between two clubs, the newest season first and, within a
+  // competition, the later round first. `except` leaves out the fixture being shown.
+  function clubMeetings(fixtures, a, b, seasonOf, except = '') {
+    if (!a || !b || a === b) return [];
+    return fixtures.map((f, index) => ({f, index, season:seasonOf(f.event) || ''}))
+      .filter(({f}) => f.id !== except && validTeamScore(f.score) && f.clubs?.includes(a) && f.clubs.includes(b))
+      .sort((x, y) => (x.season < y.season ? 1 : x.season > y.season ? -1 : 0) || y.index - x.index).map(row => row.f);
+  }
   // Played, won, drawn and lost in each competition from the club's reported
   // fixtures (walkovers and zeroed results with the score as published); for a
   // league, also the club's unofficial position in leagueStandings.
@@ -486,6 +519,7 @@
   const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const api={fold,romanize,search,pairSearch,playerSuggestions,expandMatchList,stats,h2h,fixtureRounds,cupBracket,leagueStandings,escape,FOLLOW_LIMIT,followMatchKey,followFixtureKey,readFollows,writeFollows,unseenRows};
   Object.assign(api,{newestFixtureSeason,teamUnreported,teamSeasons,clubSingles,teamPlayers,teamTopPerformers});
+  Object.assign(api,{fixtureAwaited,rosterMeetings,clubMeetings});
   if(typeof module!=='undefined' && module.exports) module.exports=api;
   else root.Pofepa=api;
   // Exported by reference, so added here, apart from the lines other features edit.
