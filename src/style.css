@@ -2947,6 +2947,52 @@ td.latest-team a{
 .follow-status:empty{
   display:none
 }
+/* Share as a picture: the button, and a line under it only when the picture could not be made. */
+.share-control{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:4px
+}
+.share-status{
+  font-size:12px;
+  opacity:.8
+}
+.share-status:empty{
+  display:none
+}
+.share[aria-busy=true]{
+  opacity:.7
+}
+.compare-tally .share-control{
+  align-items:center;
+  margin-top:8px
+}
+.compare-score .button.secondary{
+  background:transparent;
+  border-color:var(--brand-edge);
+  color:var(--on-brand)
+}
+.compare-score .button.secondary:hover{
+  background:var(--raised)
+}
+/* On a phone the athlete header keeps its two actions side by side; sharing takes the row under them. */
+@media(max-width:600px){
+  .athlete-hero .share-control{
+    grid-column:1 / -1;
+    display:flex;
+    align-items:stretch
+  }
+  .athlete-hero .share-control .button.secondary{
+    align-self:stretch
+  }
+}
+/* On a tablet three actions would squeeze the name into a sliver: it keeps its room and they go under it. */
+@media(min-width:721px) and (max-width:1050px){
+  .athlete-profile .athlete-hero .profile-identity{
+    flex:1 1 340px
+  }
+}
 .follow[aria-pressed=true] span{
   color:var(--gold)
 }

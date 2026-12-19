@@ -218,7 +218,29 @@
         change:previous?point.points-previous.points:null,matches,wins,losses:matches.length-wins};
     });
   }
-  const api={summarize,career,careerHigh,longestWinRange,newestFirst,rankingPoints};
+  /**
+   * What an athlete's share card says. rows are every match of the athlete,
+   * whatever season the page shows; form is the page's form strip (career),
+   * newest first, true for a win. history is the chart's points
+   * ({period:'YYYY-MM', points}); points holds each distinct value of the
+   * latest month that has one, as the page header prints them.
+   */
+  function shareCard(rows,pid,history=[],{formSize=10}={}) {
+    const form=career(rows,pid,[],[],{formSize}).form;
+    const own=rows.filter(m=>m.p1===pid||m.p2===pid);
+    const wins=own.filter(m=>{const side=m.p1===pid?0:1;return m.score[side]>m.score[1-side];}).length;
+    const ranked=history.filter(h=>Number.isFinite(h?.points));
+    const period=ranked.reduce((latest,h)=>!latest||compare(h.period,latest)>0?h.period:latest,null);
+    return {played:own.length,wins,losses:own.length-wins,winRate:own.length?wins/own.length:null,form:form.map(r=>r.won),
+      period,points:[...new Set(ranked.filter(h=>h.period===period).map(h=>h.points))]};
+  }
+  // Two athletes' record against each other, from either one's matches: wins are [a's, b's].
+  function pairShareCard(rows,a,b) {
+    const met=a===b?[]:rows.filter(m=>(m.p1===a&&m.p2===b)||(m.p1===b&&m.p2===a));
+    const first=met.filter(m=>{const side=m.p1===a?0:1;return m.score[side]>m.score[1-side];}).length;
+    return {meetings:met.length,wins:[first,met.length-first]};
+  }
+  const api={summarize,career,careerHigh,longestWinRange,newestFirst,rankingPoints,shareCard,pairShareCard};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.PofepaAthleteStats=api;
 })(globalThis);

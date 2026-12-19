@@ -811,7 +811,7 @@ window.pofepaReady = (async () => {
         p.category?`<span>${E(p.category)}</span>`:''}${
         latestPoints.length?`<span>${latestPoints.map(v=>num(v,3)).join(' / ')} ${L('βαθμοί','points')} · ${
           month(latest.period)}</span>`:''}</div></div></div><div class="profile-actions">${followButton('players',id)}<a class="button secondary" href="${
-        E(href('h2h',{p1:id}))}">${L('Σύγκριση αθλητών','Compare players')}</a></div></div>`+
+        E(href('h2h',{p1:id}))}">${L('Σύγκριση αθλητών','Compare players')}</a>${shareButton()}</div></div>`+
       `<nav class="profile-jumps" aria-label="${
         L('Ενότητες αθλητή','Athlete sections')}"><button type="button" data-jump="athlete-rankings">${
         L('Κατάταξη','Ranking')}</button>${
@@ -1230,7 +1230,7 @@ window.pofepaReady = (async () => {
       L('Επανάληψη','Retry')}</button></div>`:'')+`<div class="panel compare-score"><div><div class="avatar" aria-hidden="true">${E(initials(a.name))}</div><h2>${
         pLink(a.id)}</h2><small>${E(a.category)}</small></div><div class="compare-tally">${rows.length?`<strong>${stats(rows,a.id).wins} : ${
         stats(rows,b.id).wins}</strong>`:''}<small>${rows.length?L(`${num(rows.length)} ${rows.length===1?'συνάντηση':'συναντήσεις'} στο αρχείο · τελευταία ${datefmt(rows[0].date)}`,
-          `${num(rows.length)} ${rows.length===1?'meeting':'meetings'} in the archive · last ${datefmt(rows[0].date)}`):L('Καμία συνάντηση στο αρχείο','No meetings in the archive')}</small></div><div><div class="avatar" aria-hidden="true">${E(initials(b.name))}</div><h2>${
+          `${num(rows.length)} ${rows.length===1?'meeting':'meetings'} in the archive · last ${datefmt(rows[0].date)}`):L('Καμία συνάντηση στο αρχείο','No meetings in the archive')}</small>${source?shareButton():''}</div><div><div class="avatar" aria-hidden="true">${E(initials(b.name))}</div><h2>${
         pLink(b.id)}</h2><small>${E(b.category)}</small></div></div><nav class="profile-jumps" aria-label="${
         L('Ενότητες σύγκρισης','Comparison sections')}">${[['h2h-stats',L('Στοιχεία','Figures')],...(noMeetings?[]:[['h2h-meetings',L('Συναντήσεις','Meetings')]]),['athlete-rankings',L('Βαθμοί','Points')],
           ['h2h-opponents',L('Κοινοί αντίπαλοι','Common opponents')]].map(([id,label])=>`<button type="button" data-jump="${id}">${label}</button>`).join('')}</nav>`+
@@ -1241,6 +1241,185 @@ window.pofepaReady = (async () => {
       `<section class="panel panel-pad athlete-chart-panel rank-pair" aria-labelledby="athlete-rankings">${h2hChart(a,b)}</section>`+
       h2hOpponents(a,b);
   }
+  // Share as a picture, on an athlete page and on a head to head of two athletes.
+  // shareCard() is what the picture says, as text (null on any other page), from
+  // PofepaAthleteStats.shareCard / pairShareCard; paintShareCard() paints it on a
+  // 1080×1350 canvas in the page's own colours and typeface. The address on it is
+  // this page's, or the public site's when the copy was opened from a file, and
+  // names the page only: no chart range, season or list page.
+  // A browser may refuse a share that does not follow the tap at once. So nothing
+  // waits between the tap and the share sheet: the picture is made in one go
+  // (sharePictureFile), when a finger or the pointer comes down on the button or,
+  // failing that, in the tap itself. Only a typeface still on its way is waited for.
+  const SITE_URL='https://thanospolimeridis.github.io/pofepa-stats/';
+  const shareButton=()=>`<span class="share-control"><button type="button" class="button secondary share" data-share="picture">${
+    L('Κοινοποίηση','Share')}</button><span class="share-status" role="status"></span></span>`;
+  function shareCard(){
+    const base=/^https?:$/.test(location.protocol||'')?location.origin+location.pathname:SITE_URL;
+    const page=path=>({url:base+path,address:(base+path).replace(/^https?:\/\//,''),site:'POFEPA STATS'});
+    const points=(history)=>{const d=PofepaAthleteStats.shareCard([],'',history.map(h=>({period:h.period,points:h.row[2]})));
+      return d.points.length?{label:L('Βαθμοί γενικής κατάταξης','General-ranking points')+' · '+month(d.period),value:d.points.map(v=>num(v,3)).join(' / ')}:
+        {label:L('Βαθμοί γενικής κατάταξης','General-ranking points'),value:'—'};};
+    if(current.name==='player'){const p=players.get(current.id);if(!p)return null;
+      const d=PofepaAthleteStats.shareCard(matchesByPlayer.get(p.id)||[],p.id);
+      return {kind:'athlete',...page('#player/'+p.id),file:`pofepa-stats-${p.id}.png`,title:p.name+' · POFEPA Stats',
+        eyebrow:p.registration?'ΔΑΙ '+p.registration:'',name:p.name,club:clubs.get(p.club)?.name||'',points:points(combinedRankingHistory(p.id)),
+        record:{label:L('Νίκες–ήττες','Wins–losses'),wins:d.played?num(d.wins):'',losses:d.played?num(d.losses):''},
+        rate:{label:L('Ποσοστό νικών','Win rate'),value:percent(d.winRate)},
+        form:{label:d.played?L(`Τελευταίοι ${d.form.length} αγώνες`,`Last ${d.form.length} matches`):L('Χωρίς αγώνες','No matches'),
+          marks:d.form.map(won=>({won,text:won?L('Ν','W'):L('Η','L')}))}};
+    }
+    if(current.name==='h2h'){const a=players.get(param('p1')),b=players.get(param('p2')),source=[a,b].find(p=>p&&h2hReady(p.id));
+      if(!a||!b||a.id===b.id||!source)return null;
+      const d=PofepaAthleteStats.pairShareCard(matchesByPlayer.get(source.id)||[],a.id,b.id);
+      const latest=latestRows.get.bind(latestRows);
+      return {kind:'pair',...page('#h2h?p1='+encodeURIComponent(a.id)+'&p2='+encodeURIComponent(b.id)),file:`pofepa-stats-${a.id}-${b.id}.png`,
+        title:a.name+' – '+b.name+' · POFEPA Stats',eyebrow:L('Σύγκριση αθλητών','Head to head'),tally:d.meetings?[num(d.wins[0]),num(d.wins[1])]:null,
+        meetings:d.meetings?L(`${num(d.meetings)} ${d.meetings===1?'συνάντηση':'συναντήσεις'} στο αρχείο`,`${num(d.meetings)} ${d.meetings===1?'meeting':'meetings'} in the archive`):
+          L('Καμία συνάντηση στο αρχείο','No meetings in the archive'),
+        sides:[[a,b],[b,a]].map(([p,o])=>({name:h2hName(p,o),points:points(h2hReady(p.id)?combinedRankingHistory(p.id):
+          latest(p.id)?.[2]!=null?[{period:latestPeriod,row:latest(p.id)}]:[])}))};
+    }
+    return null;
+  }
+  // What the picture is drawn in: the page's colours and typeface, as they resolve now.
+  function shareLook(){
+    // A custom property may be written in any colour form, or point at another: a probe gives what it resolves to.
+    const probe=document.createElement('span');probe.style.cssText='position:absolute;visibility:hidden';document.body.append(probe);
+    const c=Object.fromEntries(['bg','paper','ink','muted','line','brand','on-brand','on-brand-muted','mint','raised','chip-ink','won','lost','on-accent'].map(name=>{
+      probe.style.color=`var(--${name})`;return [name,getComputedStyle(probe).color];}));
+    const family=getComputedStyle(document.body).fontFamily||'Inter,sans-serif';probe.remove();
+    return {c,family};
+  }
+  // A canvas does not fetch a face by drawing with it. The page's own text has asked
+  // for the bundled faces already, so they are nearly always in: shareFontsIn says
+  // so for the very text of the card, and shareFonts waits for them, a few seconds at most.
+  const shareFaces=card=>{const family=getComputedStyle(document.body).fontFamily||'Inter,sans-serif';
+    return [500,700,800].map(weight=>[`${weight} 40px ${family}`,JSON.stringify(card)]);};
+  // A face that has been waited for once is not waited for again: the card is then drawn in what there is.
+  let shareWaited=false;
+  function shareFontsIn(card){try{return shareFaces(card).every(face=>document.fonts.check(...face));}catch{return true;/* Drawn in the fallback face. */}}
+  function shareFonts(card){
+    let wait;try{wait=Promise.race([Promise.all(shareFaces(card).map(face=>document.fonts.load(...face))).then(()=>document.fonts.ready),
+      new Promise(resolve=>setTimeout(resolve,3000))]).catch(()=>{});}catch{wait=Promise.resolve();}
+    return wait.then(()=>{shareWaited=true;});
+  }
+  function paintShareCard(card,canvas,ctx,{c,family}){
+    const W=canvas.width=1080,H=canvas.height=1350,M=60,P=50;
+    const font=(weight,size)=>`${weight} ${size}px ${family}`;
+    const box=(x,y,w,h,r,fill,stroke)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+      ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=2;ctx.strokeStyle=stroke;ctx.stroke();}};
+    // One line: set smaller until it fits `max` (not below `min`), then cut short. Returns the width drawn.
+    const write=(text,x,y,{size,weight=500,fill=c.ink,align='left',max=W-2*M,min=Math.min(size,24)}={})=>{
+      let px=size,shown=String(text);ctx.font=font(weight,px);
+      while(px>min&&ctx.measureText(shown).width>max){px-=2;ctx.font=font(weight,px);}
+      while(shown.length>2&&ctx.measureText(shown).width>max)shown=shown.slice(0,-2).trimEnd()+'…';
+      ctx.fillStyle=fill;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(shown,x,y);return ctx.measureText(shown).width;};
+    // A name: one line if it fits at `size`, else two, broken at the space that leaves the shorter long line.
+    const split=(name,max,size,weight,min)=>{const words=name.split(/\s+/);ctx.font=font(weight,size);
+      if(words.length<2||ctx.measureText(name).width<=max)return {lines:[name],size};
+      let best=null;
+      for(let i=1;i<words.length;i++){const lines=[words.slice(0,i).join(' '),words.slice(i).join(' ')],width=Math.max(...lines.map(line=>ctx.measureText(line).width));
+        if(!best||width<best.width)best={lines,width};}
+      let px=size;while(px>min&&best.width*px/size>max)px-=2;
+      return {lines:best.lines,size:px};};
+    const tile=(x,y,w,h)=>box(x,y,w,h,28,c.paper,c.line);
+    const label=(text,x,y,max)=>write(text,x,y,{size:30,fill:c.muted,max,min:20});
+    ctx.fillStyle=c.bg;ctx.fillRect(0,0,W,H);
+    if(card.kind==='athlete'){
+      box(M,M,W-2*M,430,36,c.brand);
+      if(card.eyebrow)write(card.eyebrow,M+P,150,{size:32,weight:700,fill:c.mint});
+      const name=split(card.name,W-2*M-2*P,84,800,50);
+      name.lines.forEach((line,i)=>write(line,M+P,(name.lines.length>1?245:280)+i*Math.round(name.size*1.14),{size:name.size,weight:800,fill:c['on-brand'],max:W-2*M-2*P,min:40}));
+      if(card.club){ctx.font=font(500,32);const width=Math.min(W-2*M-2*P,ctx.measureText(card.club).width+48);
+        box(M+P,388,width,62,14,c.raised);write(card.club,M+P+24,431,{size:32,fill:c['chip-ink'],max:width-48,min:32});}
+      tile(M,520,W-2*M,250);label(card.points.label,M+P,596,W-2*M-2*P);
+      write(card.points.value,M+P,722,{size:112,weight:800,max:W-2*M-2*P,min:48});
+      const half=(W-2*M-30)/2;
+      tile(M,800,half,210);label(card.record.label,M+P,870,half-2*P);
+      if(card.record.wins){const parts=[[card.record.wins,c.won],['–',c.ink],[card.record.losses,c.lost]];
+        let px=84;const width=()=>{ctx.font=font(800,px);return parts.reduce((sum,[text])=>sum+ctx.measureText(text).width,0);};
+        while(px>40&&width()>half-2*P)px-=2;
+        let x=M+P;for(const [text,fill] of parts)x+=write(text,x,968,{size:px,weight:800,fill,min:px});
+      }else write('—',M+P,968,{size:84,weight:800});
+      tile(M+half+30,800,half,210);label(card.rate.label,M+half+30+P,870,half-2*P);
+      write(card.rate.value,M+half+30+P,968,{size:84,weight:800,max:half-2*P,min:40});
+      tile(M,1040,W-2*M,190);label(card.form.label,M+P,1106,W-2*M-2*P);
+      card.form.marks.forEach((mark,i)=>{const x=M+P+i*86;box(x,1130,68,68,14,mark.won?c.won:c.lost);
+        write(mark.text,x+34,1176,{size:34,weight:800,fill:c['on-accent'],align:'center'});});
+    }else{
+      box(M,M,W-2*M,600,36,c.brand);
+      write(card.eyebrow,W/2,145,{size:32,weight:700,fill:c.mint,align:'center'});
+      // Two athletes who never met have no tally, as on the page: the names, with that said between them.
+      const names=card.tally?[240,535]:[320,500];
+      card.sides.forEach((side,i)=>write(side.name,W/2,names[i],{size:60,weight:800,fill:c['on-brand'],align:'center',max:W-2*M-2*P,min:34}));
+      if(card.tally)write(card.tally.join(' : '),W/2,440,{size:200,weight:800,fill:c.mint,align:'center',max:W-2*M-2*P,min:90});
+      write(card.meetings,W/2,card.tally?612:406,{size:card.tally?30:34,fill:c['on-brand-muted'],align:'center',max:W-2*M-2*P,min:20});
+      card.sides.forEach((side,i)=>{const y=690+i*280;tile(M,y,W-2*M,250);
+        write(side.name,M+P,y+86,{size:42,weight:700,max:W-2*M-2*P,min:28});
+        const width=write(side.points.value,W-M-P,y+196,{size:84,weight:800,align:'right',max:460,min:44});
+        label(side.points.label,M+P,y+190,W-2*M-2*P-width-30);});
+    }
+    // The address has a line of its own: the public one is too long to share a line with the site name at a readable size.
+    write(card.site,M,H-72,{size:34,weight:800});
+    write(card.address,M,H-34,{size:26,fill:c.muted,min:16});
+  }
+  // The picture of a card as a file, made in one go and kept for as long as the
+  // card says the same, the page has the same colours and the same faces are in
+  // (one drawn before they arrived is drawn again after). Null without a canvas.
+  // url is the address a download of it uses; it lasts until another picture is made.
+  let shareReady=null;
+  function sharePictureFile(card){
+    if(typeof document.createElement!=='function')return null;
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext?.('2d');if(!ctx)return null;
+    const look=shareLook(),key=JSON.stringify([card,look,shareFontsIn(card)]);
+    if(shareReady?.key===key)return shareReady;
+    paintShareCard(card,canvas,ctx,look);
+    const data=String(canvas.toDataURL?.('image/png')||'');if(!data.startsWith('data:image/png;base64,'))return null;
+    const blob=new Blob([Uint8Array.from(atob(data.slice(data.indexOf(',')+1)),ch=>ch.charCodeAt(0))],{type:'image/png'});
+    if(shareReady?.url)URL.revokeObjectURL(shareReady.url);
+    return shareReady={key,blob,file:typeof File==='function'?new File([blob],card.file,{type:'image/png'}):null,url:''};
+  }
+  // Before the tap, when a finger or the pointer comes down on the button.
+  function prepareSharePicture(){
+    try{const card=shareCard();if(!card)return;
+      if(shareFontsIn(card)||shareWaited)sharePictureFile(card);
+      else shareFonts(card).then(()=>{try{const now=shareCard();if(now)sharePictureFile(now);}catch{/* The tap makes it. */}});
+    }catch{/* The tap makes it, or says that it could not. */}
+  }
+  // The device's share sheet when it takes a picture file, else a download. Nothing is sent anywhere by the page itself.
+  function sharePicture(button){
+    const card=shareCard(),status=button.parentElement?.querySelector?.('.share-status');
+    if(!card||button.getAttribute?.('aria-busy')==='true')return;
+    const say=text=>{if(status)status.textContent=text;};
+    const failed=()=>say(L('Δεν ήταν δυνατή η δημιουργία της εικόνας.','The picture could not be made.'));
+    // Busy ends by itself: a share sheet left open, or an answer that never comes, must not lock the button.
+    let timer;
+    const free=()=>{clearTimeout(timer);button.setAttribute?.('aria-busy','false');};
+    const busy=()=>{button.setAttribute?.('aria-busy','true');clearTimeout(timer);timer=setTimeout(free,4000);};
+    const save=picture=>{if(!picture.url)picture.url=URL.createObjectURL(picture.blob);download(picture.url,card.file);};
+    const send=(picture,atOnce)=>{
+      const device=typeof navigator==='undefined'?null:navigator;
+      let takes=false;try{takes=!!(picture.file&&device?.share&&device.canShare?.({files:[picture.file]}));}catch{/* A download then. */}
+      if(!takes){save(picture);return;}
+      let sent;try{sent=Promise.resolve(device.share({files:[picture.file],title:card.title,url:card.url}));}catch(error){sent=Promise.reject(error);}
+      busy();
+      sent.then(free,error=>{free();
+        // Closing the share sheet, or one already open, is not a failure.
+        if(error?.name==='AbortError'||error?.name==='InvalidStateError')return;
+        // Refused for coming too long after the tap: the picture is ready now, and the next tap shares it at once.
+        if(error?.name==='NotAllowedError'&&!atOnce){say(L('Η εικόνα είναι έτοιμη. Πατήστε ξανά.','The picture is ready. Tap again.'));return;}
+        save(picture);});
+    };
+    say('');
+    let picture=null,fonts=true;
+    try{fonts=shareFontsIn(card)||shareWaited;if(fonts)picture=sharePictureFile(card);}catch{/* Said below. */}
+    if(picture){send(picture,true);return;}
+    if(fonts){failed();return;}
+    busy();
+    shareFonts(card).then(()=>sharePictureFile(card)).then(made=>{free();if(made)send(made,false);else failed();},()=>{free();failed();});
+  }
+  app.addEventListener('pointerdown',event=>{if(event.target?.closest?.('button[data-share]'))prepareSharePicture();});
   function aboutBase(){const c=db.coverage;
     return pageHead(L('Κάλυψη & πηγές','Coverage & sources'),L('Ανεξάρτητο έργο, με την ίδια στατική αρχιτεκτονική του Greek TT Archive. Δεν αποτελεί επίσημη υπηρεσία του ΠΟΦΕΠΑ.','An independent project using the static architecture of Greek TT Archive. Not an official POFΕPA service.'))+
       `<div class="metric-grid">${metric(num(c.matches),L('Ατομικοί αγώνες','Singles matches'))}${
@@ -1788,6 +1967,7 @@ window.pofepaReady = (async () => {
       });
     }
     if(button.dataset.follow){toggleFollow(button);return;}
+    if(button.dataset.share){sharePicture(button);return;}
     if(button.dataset.export)exportData(button.dataset.export,button.dataset.id);
   });
   app.addEventListener('submit',event=>{event.preventDefault();const form=event.target;
