@@ -507,7 +507,7 @@ window.pofepaReady = (async () => {
     return `<div class="home-head"><div><div class="eyebrow">${
       L('ΠΑΝΕΛΛΑΔΙΚΗ ΚΑΤΑΤΑΞΗ','NATIONAL RANKING')} · ${E(month(latestPeriod))}</div><h1>${
       L('Ποιος είναι στην κορυφή','Who is on top')}</h1><p>${num(db.coverage.matches)} ${L('αγώνες','matches')} · ${
-      num(db.coverage.players)} ${L('αθλητές','players')} · ${num(db.coverage.events)} ${L('διοργανώσεις','competitions')} · ${
+      num(db.players.filter(p=>!p.provisional).length)} ${L('αθλητές','players')} · ${num(db.coverage.events)} ${L('διοργανώσεις','competitions')} · ${
       num(db.coverage.ranking_periods.length)} ${L('μήνες κατάταξης','ranking months')}</p></div><form id="home-search" class="home-search" role="search"><input name="q" type="search" aria-label="${
       L('Αναζήτηση αθλητή','Search players')}" placeholder="${
       L('Όνομα αθλητή ή αριθμός ΔΑΙ…','Player name or registration number…')}" required><button class="primary">${
@@ -545,7 +545,9 @@ window.pofepaReady = (async () => {
   }
   function playerList(){
     const q=param('q'),category=param('category'),sort=param('sort','points'),snapshot=rosterSnapshot(category),ranks=new Map((snapshot?.rows||[]).map(r=>[r[0],r]));
-    let rows=db.players.filter(p=>search([p.name,p.aliases.join(' '),p.registration,clubs.get(p.club)?.name].join(' '),q)&&(!category||p.category===category));
+    // Browsing lists the athletes tied to a registration or a reviewed historical identity; a name
+    // from an old sheet that is tied to neither is found by searching for it.
+    let rows=db.players.filter(p=>(q.trim()||!p.provisional)&&search([p.name,p.aliases.join(' '),p.registration,clubs.get(p.club)?.name].join(' '),q)&&(!category||p.category===category));
     const byName=(a,b)=>a.name.localeCompare(b.name,'el');
     rows.sort((a,b)=>sort==='name'?byName(a,b):sort==='wins'?statsByPlayer.get(b.id).wins-statsByPlayer.get(a.id).wins||byName(a,b):sort==='played'?statsByPlayer.get(b.id).played-statsByPlayer.get(a.id).played||byName(a,b):(ranks.get(a.id)?.[1]??Infinity)-(ranks.get(b.id)?.[1]??Infinity)||statsByPlayer.get(b.id).played-statsByPlayer.get(a.id).played||byName(a,b));
     return pageHead(L('Αθλητές','Players'),L('Βρες τον αθλητή και εξερεύνησε τη διαδρομή του.','Find a player and explore their record.'))+

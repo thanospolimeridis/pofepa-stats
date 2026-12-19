@@ -148,6 +148,18 @@ for(const language of ['el','en']) for(const route of routes){
       if(i)assert(from>=labels[i-1][1]+6,'Date labels must not run into each other');});
   }
   if(route.startsWith('player/p-')||route.split('?')[0]==='records')assert(!/career-scope|δεν καταγράφεται|not recorded|ενώνει αγώνες της ίδιας ημέρας|joins matches played|κατά κωδικό αγώνα|chosen by match ID|υψηλότερη τιμή που δημοσιεύθηκε|highest value published|φίλτρο περιόδου|season filter|Ίδια τιμή|share a rank|Η περίοδος αλλάζει|Season filters|ξεχωριστό διάστημα|own date range/.test(app.innerHTML),route+' explains no counting method on the page');
+  if(route==='home'||route==='players'||route==='players?q=polymeridis'){
+    const fmt=n=>new Intl.NumberFormat(language==='el'?'el-GR':'en-GB').format(n),label=language==='el'?' αθλητές':' players';
+    const catalog=db.players;
+    const linked=catalog.filter(p=>!p.provisional).length;
+    assert(linked>0&&linked<catalog.length,'the archive holds linked athletes and unlinked names');
+    if(route==='home')assert(app.innerHTML.includes(fmt(linked)+label+' · '),'Home counts the linked athletes');
+    if(route==='players')assert(app.innerHTML.includes('role="status">'+fmt(linked)+label)&&!app.innerHTML.includes('Προσωρινή ταυτότητα')&&!app.innerHTML.includes('Provisional identity'),'Browsing the athletes list shows linked athletes only');
+    if(route==='players?q=polymeridis'){
+      const found=catalog.filter(p=>C.search([p.name,p.aliases.join(' '),p.registration].join(' '),'polymeridis'));
+      if(found.some(p=>p.provisional))assert(app.innerHTML.includes(language==='el'?'Προσωρινή ταυτότητα':'Provisional identity'),'A search still finds unlinked names');
+    }
+  }
   if(route==='following')assert(!/προηγούμενη επίσκεψή σας|previous visit to this page|γραφή του ονόματός|spelling of its name/.test(app.innerHTML)&&/δεν στέλνεται πουθενά|never sent anywhere/.test(app.innerHTML),'Following says where the list is kept and explains nothing else');
   const more=app.innerHTML.match(/<button type="button" class="nav-more"[^>]*>/)?.[0]||'';
   assert(more.includes('aria-expanded="false"')&&more.includes('aria-controls="site-nav"')&&/ hidden>$/.test(more),route+' offers the whole menu from a button that starts out of the page');

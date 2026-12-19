@@ -118,6 +118,7 @@ Some changes wait for a person while the rest goes ahead, and are reported on ev
 
 - Reviewed corrections expand beside the match to show the original record, corrected result, supporting match sheet, review note and document hash. Match CSV exports include structured source references and correction provenance.
 - Ranking DAI registration numbers identify athletes. Conflicting names under a number remain separate, with the conflict disclosed.
+- The athlete count on the home page and the athletes list as it opens cover the athletes tied to a registration number or a reviewed historical identity. A name from an old result sheet that is tied to neither keeps its own profile, counted on Coverage & sources as an unresolved identity, and appears in the athletes list when it matches a search.
 - Earlier lists omit DAI. An exact name and team, or a unique exact name among registered profiles, can associate the historical entry. Names appearing more than once in historical general lists remain separate.
 - Match records link against the same month's ranking lists. Exact name plus team is preferred; unique exact names with blank or differing teams are provisional associations. Ambiguous or unmatched names remain separate profiles. No fuzzy spelling matching is used.
 - Older spreadsheets use grouped dates and team headings, numeric text scores, combined score cells and different column layouts. The importer retains the worksheet, result row and context row numbers used to interpret each result.
