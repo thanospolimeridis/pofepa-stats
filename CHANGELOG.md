@@ -5,6 +5,10 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.15.1 — 2026-12-19
+
+- Close each test page once nothing more is asked of it, so the checks stay well inside their memory limit
+
 ## 0.15.0 — 2026-12-19
 
 - Leave only the where-it-is-kept sentence at the top of the Following page
