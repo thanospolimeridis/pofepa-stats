@@ -12,7 +12,16 @@ assert.deepEqual(bootstrap.archives,{fixtures:'data/fixtures.json.gz',about:'dat
 assert(!Object.hasOwn(bootstrap,'latest'),'the What’s new page data must be deferred');
 assert.deepEqual(archive(bootstrap.archives.latest),full.latest,'hosted and offline What’s new data must match');
 assert.deepEqual(bootstrap.latest_update,full.latest_update,'the home teaser must stay inline');
-assert.equal(manifest.revision,createHash('sha256').update(bootstrapBytes).digest('hex').slice(0,16),'revision must cover the bootstrap schema/content');
+{
+  // The revision names every file under data/ by path and bytes: a kept data file is not asked
+  // for again (src/sw.js), so no file may change while the revision stays.
+  const names=[],walk=folder=>{for(const entry of fs.readdirSync(path.join(dist,folder),{withFileTypes:true}))entry.isDirectory()?walk(folder+'/'+entry.name):names.push(folder+'/'+entry.name);};
+  walk('data');
+  const digest=createHash('sha256');
+  for(const name of names.sort((a,b)=>a<b?-1:a>b?1:0))digest.update(name.slice('data/'.length)).update(Buffer.from([0])).update(createHash('sha256').update(bytes(name)).digest());
+  assert(names.includes(manifest.bootstrap)&&names.includes('data/catalog.json.gz')&&names.some(name=>name.startsWith('data/cup-draws/'))&&names.length>4000);
+  assert.equal(manifest.revision,digest.digest('hex').slice(0,16),'revision must cover every data file, the bootstrap schema/content included');
+}
 assert(!Object.hasOwn(bootstrap,'match_rankings'),'match comparisons must be deferred');
 assert(!Object.hasOwn(bootstrap,'fixtures'),'fixtures must be deferred');
 assert(!Object.hasOwn(bootstrap,'cup_draws'),'cup drawings must be deferred');

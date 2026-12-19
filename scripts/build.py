@@ -87,6 +87,54 @@ def club_singles(matches, fixtures, events):
             for club, players in sorted(totals.items())}
 
 
+# Installing the hosted site and opening it without a connection (README, "Deployment").
+# False is the switch-off: the build then publishes, at the same sw.js address, a worker that
+# deletes this site's caches and removes itself, and the page registers none.
+OFFLINE_WORKER = True
+SERVICE_WORKER = 'sw.js'
+# A line of src/template.html that only the hosted page fills; the offline edition is one file.
+HOSTED_MARKER = '<!--HOSTED-->\n'
+HOSTED_HEAD = ('<link rel="manifest" href="manifest.webmanifest">\n'
+               '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n')
+
+
+def hosted_payload(revision, worker=True):
+    """What the hosted page starts from: its first data file, the data revision and its service worker."""
+    payload = {'bootstrap': 'data/bootstrap.json.gz', 'revision': revision}
+    if worker:
+        payload['worker'] = SERVICE_WORKER
+    return payload
+
+
+def data_revision(folder):
+    """The identity of the data the hosted page loads: a hash of every file under dist/data.
+
+    Each file counts by its name and its bytes as published. The page asks for a data
+    file as <path>?data=<revision>, and a browser that has kept one under a revision is
+    not asked for it again, so a change to any file has to give another revision. Read
+    from the folder itself, once the last data file is written.
+    """
+    digest = hashlib.sha256()
+    files = {path.relative_to(folder).as_posix(): path for path in folder.rglob('*') if path.is_file()}
+    for name in sorted(files):
+        digest.update(name.encode() + b'\0' + hashlib.sha256(files[name].read_bytes()).digest())
+    return digest.hexdigest()[:16]
+
+
+def write_install_files(dist, worker=True, root=ROOT):
+    """Put the manifest, its icons and sw.js beside the hosted page.
+
+    All are copied byte for byte: the icons are committed files (scripts/icons.py draws
+    them), and the worker's text names no revision, so a data release leaves sw.js as it
+    was. With `worker` false, sw.js is the worker that removes the earlier one.
+    """
+    shutil.copyfile(root / 'src/manifest.webmanifest', dist / 'manifest.webmanifest')
+    (dist / 'icons').mkdir()
+    for icon in sorted((root / 'src/icons').glob('*.png')):
+        shutil.copyfile(icon, dist / 'icons' / icon.name)
+    shutil.copyfile(root / 'src' / ('sw.js' if worker else 'sw-off.js'), dist / SERVICE_WORKER)
+
+
 # The Records page's file. Not in ROUTE_ARCHIVES, so the bootstrap does not change; app.js names the path.
 RECORDS = 'data/records.json.gz'
 
@@ -213,6 +261,7 @@ def build():
     for marker, filename in [('STYLE', 'style.css'), ('CORE', 'core.js'), ('EVIDENCE', 'evidence.js'), ('ATHLETES', 'athlete-stats.js'), ('APP', 'app.js')]:
         text = (ROOT / 'src' / filename).read_text()
         html = html.replace(f'/*{marker}*/', embed_fonts(text) if marker == 'STYLE' else text)
+    hosted, html = html.replace(HOSTED_MARKER, HOSTED_HEAD, 1), html.replace(HOSTED_MARKER, '', 1)
     dist = ROOT / 'dist'
     if dist.exists():
         shutil.rmtree(dist)
@@ -266,8 +315,9 @@ def build():
     bootstrap = bootstrap_data(data)
     save(bootstrap, dist / 'data/bootstrap.json.gz')
     # Include the lazy-data schema and projection in cache identity, not only the catalog.
-    revision = hashlib.sha256(encode(bootstrap)).hexdigest()[:16]
-    (dist / 'index.html').write_text(html.replace('/*DATA*/', encode({'bootstrap': 'data/bootstrap.json.gz', 'revision': revision}).decode()))
+    revision = data_revision(dist / 'data')
+    (dist / 'index.html').write_text(hosted.replace('/*DATA*/', encode(hosted_payload(revision, OFFLINE_WORKER)).decode()))
+    write_install_files(dist, OFFLINE_WORKER)
     (dist / '.nojekyll').touch()
     (dist / 'coverage.json').write_bytes(encode(data['coverage']))
     (dist / 'provenance.json').write_bytes(encode({'dataset_sha256': data['dataset_sha256'], 'sources': data['sources']}))

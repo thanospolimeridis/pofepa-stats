@@ -2316,9 +2316,24 @@ window.pofepaReady = (async () => {
       if(pair&&a&&b&&a!==b)pair.innerHTML=h2hChart(a,b);
     },120);
   });
+  // Installing and opening without a connection (README, "Deployment"): the hosted page
+  // registers the service worker its build names. The offline edition names none, and nothing
+  // is registered from a file: address. What a first visit downloaded before the worker existed
+  // is asked for once more when the worker takes the page over, so that the worker keeps it too.
+  function registerWorker(){
+    try{
+      const workers=typeof navigator==='object'&&navigator?navigator.serviceWorker:null;
+      if(!payload.worker||!workers||!/^https?:$/.test(location.protocol))return;
+      if(!workers.controller)workers.addEventListener('controllerchange',()=>{
+        for(const path of downloads.keys())fetch(path+(path.includes('?')?'&':'?')+'data='+payload.revision).catch(()=>{});
+      },{once:true});
+      workers.register(payload.worker).catch(()=>{});
+    }catch{/* The archive opens without it. */}
+  }
   // Neither is awaited: the archive opens without waiting for GoatCounter.
   countVisit();loadVisitTotal();
   await render();
+  registerWorker();
 })().catch(error=>{
   document.getElementById('app').innerHTML='<main class="wrap main"><h1>Unable to load archive / Αδυναμία φόρτωσης</h1><p>Please reload the page / Ανανεώστε τη σελίδα.</p></main>';
   console.error(error);
