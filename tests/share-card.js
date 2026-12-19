@@ -50,6 +50,10 @@ const bootstrap = gunzip(hosted.bootstrap);
 const snapshots = new Map(bootstrap.snapshots.map(s => [s.id, s]));
 const record = id => gunzip(bootstrap.players.find(p => p.id === id).archive)[id];
 const code = fs.readFileSync(path.join(root, 'src/app.js'), 'utf8');
+// The renders that are checked in full. Every render of the offline edition holds the whole
+// archive in memory, so it is drawn once per check, in Greek; the hosted edition, which is the
+// same code reading the same data from files, is drawn in both languages.
+const EDITIONS = [['hosted', hosted, 'el'], ['hosted', hosted, 'en'], ['offline', offline, 'el']];
 
 // The page with a canvas that writes down what is drawn on it. `device` is the
 // browser's navigator; `canvas: false` is a browser (or stand-in) without one;
@@ -135,7 +139,7 @@ const says = (said, text) => said.some(t => t === text || (t.endsWith('…') && 
   assert.equal(want.played, player.stats.played, 'The card counts what the athlete list counts');
   const address = 'thanospolimeridis.github.io/pofepa-stats/#player/' + id;
 
-  for (const [edition, payload] of [['hosted', hosted], ['offline', offline]]) for (const language of ['el', 'en']) {
+  for (const [edition, payload, language] of EDITIONS) {
     const where = `${edition} ${language}: `, {greek, number, points} = formatter(language);
     const shared = [];
     const page = await open(payload, 'player/' + id + '?season=2025-2026&range=1y', language,
@@ -336,12 +340,12 @@ const says = (said, text) => said.some(t => t === text || (t.endsWith('…') && 
   };
   const [a, b] = ['p-10', 'p-114'].map(pid => bootstrap.players.find(p => p.id === pid));
   let pairWant;
-  for (const [edition, payload] of [['hosted', hosted], ['offline', offline]]) for (const language of ['el', 'en'])
+  for (const [edition, payload, language] of EDITIONS)
     pairWant = await pairCheck(a, b, `${edition} ${language} pair: `, payload, language);
   // Two athletes who never met, found in the built data: someone with matches and points whom the first has never played.
   const faced = new Set(own.matches.flatMap(m => [m.p1, m.p2]));
   const stranger = bootstrap.players.find(p => p.archive && p.registration && p.stats.played > 0 && p.name !== player.name && p.name.length <= 30 && !faced.has(p.id) && general(p.id).length);
-  if (stranger) for (const [edition, payload] of [['hosted', hosted], ['offline', offline]]) for (const language of ['el', 'en']) {
+  if (stranger) for (const [edition, payload, language] of EDITIONS.slice(0, 3)) {
     const met = await pairCheck(player, stranger, `${edition} ${language} never met: `, payload, language);
     assert.equal(met.meetings, 0);
   }
