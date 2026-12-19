@@ -2557,6 +2557,170 @@ main:focus,main h1:focus{
   color:var(--muted);
   font-size:13px
 }
+/* Site search. Below the side menu's width a magnifier button opens the box as a row under the top bar;
+   in the side menu the box is always there and its list hangs beside the menu. */
+.topbar{
+  position:relative
+}
+.search-toggle{
+  order:2;
+  display:grid;
+  place-items:center;
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  align-self:center;
+  /* The bar's own gap is wide: the button sits close to the language button. */
+  margin-right:-20px;
+  padding:0;
+  background:transparent;
+  color:var(--on-brand);
+  border:1px solid var(--brand-edge);
+  border-radius:10px
+}
+.search-toggle svg{
+  width:20px;
+  height:20px
+}
+.search-toggle[aria-expanded="true"]{
+  background:var(--raised)
+}
+.site-search{
+  display:none;
+  position:absolute;
+  z-index:30;
+  top:100%;
+  left:0;
+  right:0;
+  padding:10px max(24px,calc(50% - 600px)) 12px;
+  background:var(--brand);
+  border-top:1px solid var(--raised);
+  box-shadow:0 12px 30px var(--pop-shadow)
+}
+.site-search.open{
+  display:block
+}
+.site-search input{
+  display:block;
+  width:100%;
+  background:var(--raised);
+  border-color:var(--brand-edge);
+  color:var(--on-brand)
+}
+.site-search input::placeholder{
+  color:var(--on-brand-muted);
+  opacity:1
+}
+.search-list{
+  position:absolute;
+  z-index:30;
+  top:calc(100% - 8px);
+  left:max(24px,calc(50% - 600px));
+  right:max(24px,calc(50% - 600px));
+  padding:4px;
+  background:var(--paper);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:8px;
+  box-shadow:0 12px 30px var(--pop-shadow);
+  max-height:min(460px,60vh);
+  overflow:auto;
+  overscroll-behavior:contain
+}
+.search-list[hidden]{
+  display:none
+}
+.search-group{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:9px 12px 4px;
+  font-size:12px;
+  font-weight:750;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--muted)
+}
+.search-group span{
+  font-variant-numeric:tabular-nums
+}
+.search-list [role=group]+[role=group]{
+  margin-top:4px;
+  border-top:1px solid var(--row-line)
+}
+.search-list [role=option]{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:2px;
+  min-height:44px;
+  padding:7px 12px;
+  border-radius:6px;
+  color:var(--ink);
+  font-size:14px;
+  overflow-wrap:anywhere
+}
+.search-list [role=option] small{
+  color:var(--muted);
+  font-size:13px
+}
+.search-list [role=option]:hover,.search-list [role=option].active{
+  background:var(--light);
+  text-decoration:none
+}
+.search-none{
+  padding:12px;
+  color:var(--muted);
+  font-size:14px
+}
+@media(max-width:1050px){
+  .search-toggle{
+    order:1;
+    margin:0 8px 0 auto
+  }
+  .search-toggle~.lang{
+    margin-left:0
+  }
+}
+@media(max-width:720px){
+  .site-search{
+    padding-inline:15px
+  }
+  .search-list{
+    left:15px;
+    right:15px
+  }
+}
+@media(min-width:1180px){
+  /* The sticky side menu is a layer of its own: it is raised whole, so the list that hangs out of it lies over the page. */
+  .top-inner{
+    z-index:30
+  }
+  .search-toggle{
+    display:none
+  }
+  .site-search{
+    display:block;
+    position:static;
+    margin:0 0 14px;
+    padding:0;
+    background:none;
+    border:0;
+    box-shadow:none
+  }
+  .site-search input{
+    padding-inline:10px;
+    font-size:13px
+  }
+  .search-list{
+    position:fixed;
+    top:var(--search-top,130px);
+    left:14px;
+    right:auto;
+    width:min(400px,calc(100vw - 28px));
+    max-height:calc(100vh - var(--search-top,130px) - 16px)
+  }
+}
 .sr-only{
   position:absolute;
   width:1px;

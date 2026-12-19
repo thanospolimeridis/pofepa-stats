@@ -611,4 +611,21 @@
     return {total: queues.reduce((n, q) => n + q.length, 0), rows};
   }
   Object.assign(api,{readMe,writeMe,teamNext});
+  /* Site search (the box in the header): athletes, teams and competitions for
+   * one query, a few of each with the total found. Each kind is matched as
+   * playerSuggestions matches athletes: every query token in the record's text,
+   * accents ignored, Greek or Latin; names that start with the first token come
+   * first, then the heavier record (an athlete's matches played, a team's
+   * ranked athletes, a competition's season), then the name.
+   */
+  function siteSearch(query, {players = [], clubs = [], events = []} = {}, {playerText = p => p.name, played, clubWeight, eventText = e => e.name + ' ' + (e.season || ''),
+    eventWeight = e => Number(String(e.season || '').slice(0, 4)) || 0, limits = {}, cache = new Map()} = {}) {
+    const limit = {players: 5, clubs: 3, events: 3, ...limits};
+    return {
+      players: playerSuggestions(players, query, {text: playerText, played, limit: limit.players, cache}),
+      clubs: playerSuggestions(clubs, query, {text: c => c.name, played: clubWeight, limit: limit.clubs, cache}),
+      events: playerSuggestions(events, query, {text: eventText, played: eventWeight, limit: limit.events, cache}),
+    };
+  }
+  Object.assign(api,{siteSearch});
 })(globalThis);

@@ -210,7 +210,7 @@ for(const language of ['el','en']) for(const route of routes){
   }
   if(route.startsWith('h2h')){
     assert(!app.innerHTML.includes('<datalist'),'Head to head must not ship a datalist of every profile');
-    assert.equal((app.innerHTML.match(/role="combobox"/g)||[]).length,2,'Two player pickers');
+    assert.equal((app.innerHTML.match(/<input id="compare-[ab]" type="text" role="combobox"/g)||[]).length,2,'Two player pickers');
     const chosen=[...app.innerHTML.matchAll(/<input type="hidden" name="(p[12])" value="([^"]*)">/g)].map(m=>m[1]+'='+m[2]);
     const params=new URLSearchParams(route.split('?')[1]||'');
     assert.deepEqual(chosen,['p1','p2'].map(k=>k+'='+(db.players.some(p=>p.id===params.get(k))?params.get(k):'')),'Pickers carry the chosen player ids');

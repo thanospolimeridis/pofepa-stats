@@ -534,7 +534,7 @@ window.pofepaReady = (async () => {
       L('ΠΑΝΕΛΛΑΔΙΚΗ ΚΑΤΑΤΑΞΗ','NATIONAL RANKING')} · ${E(month(latestPeriod))}</div><h1>${
       L('Ποιος είναι στην κορυφή','Who is on top')}</h1><p>${num(db.coverage.matches)} ${L('αγώνες','matches')} · ${
       num(db.players.filter(p=>!p.provisional).length)} ${L('αθλητές','players')} · ${num(db.coverage.events)} ${L('διοργανώσεις','competitions')} · ${
-      num(db.coverage.ranking_periods.length)} ${L('μήνες κατάταξης','ranking months')}</p></div><form id="home-search" class="home-search" role="search"><input name="q" type="search" aria-label="${
+      num(db.coverage.ranking_periods.length)} ${L('μήνες κατάταξης','ranking months')}</p></div><form id="home-search" class="home-search" role="search" aria-label="${L('Αθλητές','Players')}"><input name="q" type="search" aria-label="${
       L('Αναζήτηση αθλητή','Search players')}" placeholder="${
       L('Όνομα αθλητή ή αριθμός ΔΑΙ…','Player name or registration number…')}" required><button class="primary">${
       L('Αναζήτηση','Search')}</button></form></div>${homeMe()}<nav class="chips home-tabs" aria-label="${L('Κατηγορία κατάταξης','Ranking list')}">${
@@ -1848,7 +1848,7 @@ window.pofepaReady = (async () => {
   }
   function header(){const active={player:'players',team:'events',event:'events',fixture:'events'}[current.name]||current.name;
     return `<header class="topbar"><div class="top-inner"><a class="brand" href="#home"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m19 18 8 9" style="stroke:var(--gold)" stroke-width="5"/><ellipse cx="13" cy="12" rx="10" ry="9" style="fill:var(--mint)"/><circle cx="27" cy="5" r="3" style="fill:var(--on-brand)"/></svg></span><span><b>POFEPA <span>STATS</span></b><small>${
-      L('ΑΓΩΝΕΣ & ΑΘΛΗΤΕΣ','MATCHES & PLAYERS')}</small></span></a><button type="button" class="nav-more" aria-expanded="false" aria-controls="site-nav" aria-label="${
+      L('ΑΓΩΝΕΣ & ΑΘΛΗΤΕΣ','MATCHES & PLAYERS')}</small></span></a>${searchBox()}<button type="button" class="nav-more" aria-expanded="false" aria-controls="site-nav" aria-label="${
       L('Όλες οι ενότητες','All sections')}" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><nav class="nav" id="site-nav" aria-label="${
       L('Κύρια πλοήγηση','Main navigation')}">${
       [...navItems,...(followCount()||current.name==='following'?[['following','Ακολουθώ','Following']]:[])].map(([r,el,en])=>`<a href="#${r}" class="${active===r?'active':''}" ${
@@ -1863,6 +1863,141 @@ window.pofepaReady = (async () => {
       link('about',L('Κάλυψη & πηγές','Coverage & sources'))}${external('https://www.pofepa.gr/','pofepa.gr')}${
       external('https://thanospolimeridis.github.io/greek-tt-stats/','Greek TT Archive')}</div></div></footer>`;
   }
+  /* Site search: one box in the header of every page. In the side menu (1180px
+   * and up) it is always there; below that a magnifier button opens it as a row
+   * under the top bar (the switch is CSS). Typing lists athletes, teams and
+   * competitions, a few of each with the total found (Pofepa.siteSearch), as a
+   * combobox like the player picker: arrows move, Enter opens, Escape closes, and
+   * "/" focuses the box from anywhere outside a text field. The header is redrawn
+   * on every render: the text in the box is carried over to the new header, and
+   * a box being typed in keeps its focus, caret and list too.
+   */
+  const SEARCH_LIMITS={players:5,clubs:3,events:3};
+  let searchKeep=null,searchRanked=null,searchArchived=null;
+  // Teams by their athletes in the latest general ranking; competitions as the Competitions page lists them.
+  const searchClubWeight=c=>{
+    if(!searchRanked){searchRanked=new Map();for(const r of latestGeneral?.rows||[])searchRanked.set(r[3],(searchRanked.get(r[3])||0)+1);}
+    return searchRanked.get(c.id)||0;};
+  function searchEvents(){
+    if(!searchArchived){let held;
+      const archived=e=>e.match_count!=null?e.match_count>0:(held||=new Set([...(db.matches||[]),...(db.fixtures||[])].map(m=>m.event))).has(e.id);
+      searchArchived=db.events.filter(e=>e.competition_type==='cup'||archived(e));}
+    return searchArchived;
+  }
+  const searchFind=query=>Pofepa.siteSearch(query,{players:db.players,clubs:db.clubs,events:searchEvents()},{
+    playerText:pickerText,played:p=>statsByPlayer.get(p.id)?.played||0,clubWeight:searchClubWeight,
+    eventText:e=>[eventTitle(e),e.season,eventPlace(e,'')].join(' '),limits:SEARCH_LIMITS,cache:pickerForms});
+  function searchBox(){
+    // The box as the page has it now: its text is kept on every redraw; focus, caret, list and open row only if it is in use.
+    const old=app.querySelector?.('#site-search'),typed=old?.value||'';
+    searchKeep=old&&document.activeElement===old?{at:old.selectionStart}:null;
+    if(searchKeep)Promise.resolve().then(restoreSearch);
+    const label=L('Αναζήτηση αθλητή, ομάδας ή διοργάνωσης','Search players, teams and competitions');
+    return `<button type="button" class="search-toggle" aria-expanded="${Boolean(searchKeep)}" aria-controls="site-search-box" aria-label="${
+      L('Αναζήτηση','Search')}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m13 13 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="site-search${
+      searchKeep?' open':''}" id="site-search-box" role="search" aria-label="${L('Ιστότοπος','Site')}"><label class="sr-only" for="site-search">${label}</label><input id="site-search" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="site-search-list" aria-keyshortcuts="/" value="${
+      E(typed)}" placeholder="${
+      E(L('Αθλητής, ομάδα, διοργάνωση','Player, team, competition'))}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><div id="site-search-list" class="search-list" role="listbox" aria-label="${
+      E(label)}" hidden></div><span class="sr-only" role="status" id="site-search-status"></span></div>`;
+  }
+  const searchParts=()=>{const box=app.querySelector?.('#site-search-box');
+    return box?{box,input:box.querySelector('#site-search'),list:box.querySelector('#site-search-list'),status:box.querySelector('#site-search-status'),toggle:app.querySelector('.search-toggle')}:null;};
+  // The groups of suggestions for a query, as HTML, with the totals found.
+  function searchSuggestions(query){
+    const found=searchFind(query);let n=0;
+    const option=(url,title,note)=>`<a id="site-search-opt-${n++}" role="option" aria-selected="false" tabindex="-1" href="${E(url)}"><strong>${E(title)}</strong>${note?`<small>${E(note)}</small>`:''}</a>`;
+    const groups=[
+      ['players',L('Αθλητές','Players'),p=>option(href('player/'+p.id),p.name,[p.registration?L('ΔΑΙ','ID')+' '+p.registration:'',clubs.get(p.club)?.name].filter(Boolean).join(' · '))],
+      ['clubs',L('Ομάδες','Teams'),c=>option(href('team/'+c.id),c.name,searchClubWeight(c)?plural(searchClubWeight(c),'αθλητής στην κατάταξη','αθλητές στην κατάταξη','ranked player','ranked players'):'')],
+      ['events',L('Διοργανώσεις','Competitions'),e=>option(href('event/'+e.id),eventTitle(e),[String(e.name).includes(e.season)?'':e.season,eventPlace(e,'')].filter(Boolean).join(' · '))],
+    ].filter(([key])=>found[key].total);
+    const totals={players:found.players.total,clubs:found.clubs.total,events:found.events.total};
+    return {totals,html:groups.map(([key,title,row])=>`<div role="group" aria-labelledby="site-search-${key}"><div class="search-group" id="site-search-${key}">${
+      E(title)} <span>${num(found[key].total)}</span></div>${found[key].results.map(row).join('')}</div>`).join('')||
+      `<div class="search-none">${L('Δεν βρέθηκε τίποτα','Nothing found')}</div>`,options:groups.reduce((sum,[key])=>sum+found[key].results.length,0)};
+  }
+  // On a wide screen the list hangs beside the side menu, under the box wherever the menu has scrolled it.
+  function placeSearch({input,list}){const below=input.getBoundingClientRect?.().bottom;if(below!=null)list.style?.setProperty('--search-top',Math.round(below+4)+'px');}
+  function showSearch(){const parts=searchParts();if(!parts)return;const {input,list,status}=parts,typed=input.value.trim();
+    const found=typed?searchSuggestions(typed):null;
+    list.innerHTML=found?.html||'';list.hidden=!typed;list.scrollTop=0;
+    placeSearch(parts);
+    input.setAttribute('aria-expanded',String(Boolean(found?.options)));input.removeAttribute('aria-activedescendant');
+    status.textContent=!found?'':found.options?[plural(found.totals.players,'αθλητής','αθλητές','player','players'),plural(found.totals.clubs,'ομάδα','ομάδες','team','teams'),
+      plural(found.totals.events,'διοργάνωση','διοργανώσεις','competition','competitions')].join(', '):L('Δεν βρέθηκε τίποτα','Nothing found');
+  }
+  function hideSearchList(){const parts=searchParts();if(!parts)return;
+    parts.list.hidden=true;parts.input.setAttribute('aria-expanded','false');parts.input.removeAttribute('aria-activedescendant');}
+  function openSearch(){const parts=searchParts();if(!parts)return;
+    parts.box.classList.add('open');parts.toggle?.setAttribute('aria-expanded','true');parts.input.focus();parts.input.select?.();
+    if(parts.input.value.trim())showSearch();}
+  // Closes the list and, where the box is a row under the top bar, the row. `clear` also empties the box.
+  function closeSearch(clear=false){const parts=searchParts();if(!parts)return;
+    hideSearchList();if(clear){parts.input.value='';parts.status.textContent='';}
+    parts.box.classList.remove('open');parts.toggle?.setAttribute('aria-expanded','false');}
+  function restoreSearch(){const keep=searchKeep,parts=searchParts();searchKeep=null;if(!keep||!parts)return;
+    parts.input.focus();try{parts.input.setSelectionRange(keep.at,keep.at);}catch{}
+    showSearch();}
+  function moveSearch(step){const parts=searchParts();if(!parts)return;const {input,list}=parts;
+    if(list.hidden)showSearch();
+    const options=[...list.querySelectorAll('[role=option]')];if(!options.length)return;
+    const at=options.findIndex(o=>o.id===input.getAttribute('aria-activedescendant')),next=at<0?(step>0?0:options.length-1):Math.min(options.length-1,Math.max(0,at+step));
+    options.forEach((o,i)=>{o.setAttribute('aria-selected',String(i===next));o.classList.toggle('active',i===next);});
+    input.setAttribute('aria-activedescendant',options[next].id);options[next].scrollIntoView?.({block:'nearest'});
+  }
+  // Leaves the box empty and closed, then opens the page (a pick of the page already open only closes it).
+  function goSearch(option){const target=option.getAttribute('href')||'';
+    searchParts()?.input.blur?.();closeSearch(true);
+    if(target.startsWith('#')&&target!==location.hash)location.hash=target.slice(1);else focusPage();}
+  function searchKey(event){
+    if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();moveSearch(event.key==='ArrowDown'?1:-1);return;}
+    const parts=searchParts();if(!parts)return;const {input,list,toggle}=parts;
+    if(event.key==='Enter'){event.preventDefault();if(list.hidden)showSearch();
+      const options=[...list.querySelectorAll('[role=option]')],active=options.find(o=>o.id===input.getAttribute('aria-activedescendant'))||options[0];
+      if(active)goSearch(active);}
+    else if(event.key==='Escape'){event.preventDefault();closeSearch();toggle?.focus();}
+  }
+  // Its own listeners, registered before the page's main ones.
+  app.addEventListener('input',event=>{if(event.target.id==='site-search')showSearch();});
+  app.addEventListener('keydown',event=>{if(event.target.id==='site-search')searchKey(event);});
+  // A press on a suggestion or on the magnifier must not take focus from the box: losing focus would close it
+  // before the click lands. The magnifier also remembers how it was when pressed, so a click that still finds
+  // the box closed under it (a browser that moved focus all the same) does not open it again.
+  let searchPressed=null;
+  app.addEventListener('mousedown',event=>{const toggle=event.target.closest?.('.search-toggle');
+    if(toggle)searchPressed=toggle.getAttribute('aria-expanded')==='true';
+    if(toggle||event.target.closest?.('.search-list'))event.preventDefault();});
+  app.addEventListener('click',event=>{
+    const option=event.target.closest?.('.search-list [role=option]');
+    if(option?.getAttribute){
+      // A click that asks for a new tab or window is the browser's.
+      if(event.metaKey||event.ctrlKey||event.shiftKey||event.button>0)return;
+      event.preventDefault();goSearch(option);return;}
+    const button=event.target.closest?.('button');
+    if(button?.classList?.contains('search-toggle')){
+      // A click from the keyboard (detail 0) has no press before it.
+      const wasOpen=event.detail&&searchPressed!=null?searchPressed:button.getAttribute('aria-expanded')==='true';searchPressed=null;
+      if(wasOpen){closeSearch();button.focus?.();}else openSearch();}
+  });
+  // Focus leaving the box and its button closes it.
+  app.addEventListener('focusout',event=>{const from=event.target;if(!from?.closest?.('#site-search-box,.search-toggle'))return;
+    setTimeout(()=>{const active=document.activeElement;
+      if(from.isConnected&&!active?.closest?.('#site-search-box,.search-toggle'))closeSearch();},150);});
+  // Crossing the side menu's width: a box in use becomes the open row when the page narrows and stays in use, and
+  // when it widens the row's state is dropped and the list is placed beside the menu.
+  const searchWide=window.matchMedia?.('(min-width:1180px)');
+  searchWide?.addEventListener?.('change',()=>{const parts=searchParts();if(!parts)return;
+    const {box,input,list,toggle}=parts,inUse=document.activeElement===input||!list.hidden;
+    if(searchWide.matches||!inUse){box.classList.remove('open');toggle?.setAttribute('aria-expanded','false');}
+    else{box.classList.add('open');toggle?.setAttribute('aria-expanded','true');}
+    if(!inUse)return;
+    if(document.activeElement!==input)input.focus();
+    placeSearch(parts);});
+  window.addEventListener('keydown',event=>{
+    if(event.key!=='/'||event.ctrlKey||event.metaKey||event.altKey||event.defaultPrevented)return;
+    if(event.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])'))return;
+    if(!searchParts())return;
+    event.preventDefault();openSearch();});
   // Every state (loading, error, page) shares one shell, so the menu and footer never move.
   const shell=(body,withFooter=true)=>`<div class="shell">${header()}<div class="shell-main"><main id="main" class="wrap main">${body}</main>${withFooter?footer():''}</div></div>`;
   // The language button sits outside the scrolling nav so it stays visible on
@@ -2150,7 +2285,7 @@ window.pofepaReady = (async () => {
   let currentEntry=historyEntry();
   window.addEventListener('scroll',()=>{if(currentEntry)scrollPositions.set(currentEntry,window.scrollY);},{passive:true});
   // Announce the new page to screen readers and start keyboard focus there.
-  function focusPage(){const target=app.querySelector?.('main h1')||app.querySelector?.('main');if(!target)return;
+  function focusPage(){if(document.activeElement?.id==='site-search')return;const target=app.querySelector?.('main h1')||app.querySelector?.('main');if(!target)return;
     if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}
   window.addEventListener('hashchange',()=>{clearTimeout(searchTimer);currentEntry=historyEntry();const top=scrollPositions.get(currentEntry)||0;
     if(!top)window.scrollTo(0,0);render().then(()=>{window.scrollTo(0,top);focusPage();});});
