@@ -58,6 +58,13 @@ window.pofepaReady = (async () => {
   const typeName=t=>t==='BET'?L('Βετεράνοι','Veterans'):t==='ANE'?L('Ανεξάρτητοι','Independent'):t==='WOMEN'?L('Γυναίκες','Women'):L('Γενικός πίνακας','Overall ranking');
   const listName=s=>/^BET |^ANE /.test(s)?typeName(s.split(' ')[0])+' · '+s.slice(4):s==='ΓΥΝΑΙΚΩΝ'?L('Γυναίκες · όλες οι ηλικίες','Women · all ages'):s==='ΓΕΝΙΚΟΣ'?L('Γενικός πίνακας','Overall ranking'):s;
   const navItems=[['home','Αρχική','Overview'],['latest','Νέα','What’s new'],['matches','Αγώνες','Matches'],['players','Αθλητές','Players'],['rankings','Κατατάξεις','Rankings'],['events','Διοργανώσεις','Events'],['h2h','Σύγκριση','Head to head'],['records','Ρεκόρ','Records']];
+  // "This is me": the athlete a visitor marked as themselves, kept only in this
+  // browser (localStorage) beside the follow list and read whenever it is needed,
+  // so a mark made in another tab counts here too.
+  const ME_KEY='pofepa-me';
+  function myId(){
+    try{const id=Pofepa.readMe(localStorage.getItem(ME_KEY)||'',db.player_redirects||{});return players.has(id)?id:'';}catch{return '';}
+  }
   function route(){
     const [path,query='']=(location.hash.slice(1)||'home').split('?');
     const [requestedName,rawId]=path.split('/');
@@ -65,7 +72,10 @@ window.pofepaReady = (async () => {
     const params=new URLSearchParams(query),redirect=id=>db.player_redirects?.[id]||id;
     const id=name==='player'?redirect(rawId):rawId;
     for(const k of ['p1','p2'])if(params.has(k))params.set(k,redirect(params.get(k)));
-    return {name,id,params};
+    // Head to head opened without a first athlete starts with "me"; `mine` says the page, not the address, named me.
+    let mine=false;
+    if(name==='h2h'&&!params.has('p1')){const me=myId();if(me&&params.get('p2')!==me){params.set('p1',me);mine=true;}}
+    return {name,id,params,mine};
   }
   let current=route();
   const param=(name,fallback='')=>current.params.get(name)||fallback;
@@ -527,7 +537,7 @@ window.pofepaReady = (async () => {
       num(db.coverage.ranking_periods.length)} ${L('μήνες κατάταξης','ranking months')}</p></div><form id="home-search" class="home-search" role="search"><input name="q" type="search" aria-label="${
       L('Αναζήτηση αθλητή','Search players')}" placeholder="${
       L('Όνομα αθλητή ή αριθμός ΔΑΙ…','Player name or registration number…')}" required><button class="primary">${
-      L('Αναζήτηση','Search')}</button></form></div><nav class="chips home-tabs" aria-label="${L('Κατηγορία κατάταξης','Ranking list')}">${
+      L('Αναζήτηση','Search')}</button></form></div>${homeMe()}<nav class="chips home-tabs" aria-label="${L('Κατηγορία κατάταξης','Ranking list')}">${
       homeLists().map(l=>`<a href="${E(href('home',l===homeLists()[0]?{}:{list:l}))}" class="${l===list?'active':''}" ${
         l===list?'aria-current="page"':''}>${E(homeListLabel(l))}</a>`).join('')}</nav><div class="home-board">${
       latest?.rows?homeRanking(list,latest,previous):empty()}<div class="home-tiles">${homeFollowing()}${homeLatest()}${
@@ -809,6 +819,7 @@ window.pofepaReady = (async () => {
         p.registration?'ΔΑΙ '+E(p.registration):L('Προσωρινή ταυτότητα','Provisional identity')}</div><h1>${
         E(p.name)}</h1><div class="athlete-chips"><span>${cLink(p.club)} · ${month(p.period)}</span>${
         p.category?`<span>${E(p.category)}</span>`:''}${
+        meControl(p)}${
         latestPoints.length?`<span>${latestPoints.map(v=>num(v,3)).join(' / ')} ${L('βαθμοί','points')} · ${
           month(latest.period)}</span>`:''}</div></div></div><div class="profile-actions">${followButton('players',id)}<a class="button secondary" href="${
         E(href('h2h',{p1:id}))}">${L('Σύγκριση αθλητών','Compare players')}</a>${shareButton()}</div></div>`+
@@ -1719,6 +1730,118 @@ window.pofepaReady = (async () => {
       teams.slice(0,Math.max(0,6-ids.length)).map(id=>`<li><span class="grow">${cLink(id)}</span></li>`).join('')}</ol><p>${
       link('following',L('Όλα τα νέα','See what’s new'))}</p></section>`;
   }
+  // "This is me" (myId, above route): the control on an athlete's page, and the
+  // card Home shows for the marked athlete.
+  const meLabel=p=>String(p?.category||'').startsWith('ΓΥΝ')?L('Αυτή είμαι εγώ','This is me'):L('Αυτός είμαι εγώ','This is me');
+  const meUndo=()=>L('Αναίρεση','Undo');
+  function meControl(p){const on=myId()===p.id,label=meLabel(p);
+    return `<div class="me-control"><span class="me-mark"${on?'':' hidden'}><span aria-hidden="true">✓</span> ${E(label)}</span><button type="button" class="me-toggle" data-me="${
+      E(p.id)}"${on?` aria-label="${E(meUndo()+': '+label)}"`:''}>${E(on?meUndo():label)}</button><span class="me-status" role="status"></span></div>`;
+  }
+  // Updates the control in place, so focus stays on the button.
+  function toggleMe(button){
+    const id=button.dataset.me,p=players.get(id),was=myId()===id;
+    let message='';
+    try{if(was)localStorage.removeItem(ME_KEY);else localStorage.setItem(ME_KEY,Pofepa.writeMe(id));}
+    catch{message=L('Ο browser δεν επιτρέπει αποθήκευση σε αυτή τη σελίδα.','This browser does not allow saving on this page.');}
+    const on=myId()===id,label=meLabel(p),control=button.parentElement;
+    button.textContent=on?meUndo():label;
+    if(on)button.setAttribute('aria-label',meUndo()+': '+label);else button.removeAttribute('aria-label');
+    const mark=control?.querySelector('.me-mark'),status=control?.querySelector('.me-status');
+    if(mark)mark.hidden=!on;
+    if(status)status.textContent=message||(on===was?'':on?L('Αποθηκεύτηκε.','Saved.'):L('Αφαιρέθηκε.','Removed.'));
+  }
+  // Its own listener, registered before the page's main ones.
+  app.addEventListener('click',event=>{const button=event.target.closest?.('button');if(button?.dataset?.me)toggleMe(button);});
+  /* Home, above the ranking: who I am, my latest general-ranking points and their
+   * change from the list before, my last ten results as the athlete page's form
+   * marks, my club's next fixtures, and a link to compare. One function with one
+   * insertion point (home()). The bootstrap has the name, club and latest points;
+   * the hosted edition downloads the rest after the page is drawn (the list
+   * before, my archive, and the fixtures when I have a club) and fills each part
+   * of the card in place, so its links and the keyboard focus stay where they are.
+   * A part that is waiting holds its room (`me-wait` in style.css).
+   */
+  let meFilling='';
+  const meNeeds=id=>({results:db.lazy&&!playerHistories.has(id)&&statsByPlayer.get(id)?.played!==0,previous:Boolean(previousSnapshot('ΓΕΝΙΚΟΣ'))&&!previousSnapshot('ΓΕΝΙΚΟΣ').rows,
+    fixtures:clubs.has(players.get(id)?.club)&&!db.fixtures});
+  function fillHomeMe(id){
+    meFilling=id;
+    const previous=previousSnapshot('ΓΕΝΙΚΟΣ'),needs=meNeeds(id);
+    Promise.allSettled([
+      needs.results?loadPlayer(id):null,
+      needs.previous?fetchData(previous.archive).then(rows=>{previous.rows||=rows;}):null,
+      needs.fixtures&&db.archives?.fixtures?fetchData(db.archives.fixtures).then(rows=>{db.fixtures||=rows;}):null,
+    ]).then(()=>{
+      meFilling='';
+      const card=app.querySelector?.('#home-me');
+      if(!card||current.name!=='home'||myId()!==id)return;
+      // Only the parts that were drawn waiting: a part already complete keeps its links, and the focus on one.
+      for(const part of meParts(id)){const place=card.querySelector(`[data-me-part="${part.key}"]`);if(!place?.classList.contains('me-wait'))continue;
+        if(part.title!=null){const head=place.querySelector('h3');if(head)head.textContent=part.title;}
+        const body=place.querySelector('.me-body');if(body)body.innerHTML=part.body;}
+      card.removeAttribute('aria-busy');
+    });
+  }
+  // The card's parts: `title` is a heading of plain text that changes once the part has loaded; `wait` says the part is not here yet.
+  function meParts(id){
+    const p=players.get(id),previous=previousSnapshot('ΓΕΝΙΚΟΣ'),needs=meNeeds(id),loading=meFilling===id;
+    const pending=`<p class="muted">${loading?L('Φόρτωση…','Loading…'):L('Δεν φορτώθηκαν. Δοκιμάστε ξανά αργότερα.','Could not be loaded. Please try again later.')}</p>`;
+    // Points and their change.
+    const row=latestRows.get(id),before=previous?.rows?.find(r=>r[0]===id);
+    let change='',moved='';
+    if(row&&row[2]!=null&&previous?.rows){
+      const diff=before&&before[2]!=null?row[2]-before[2]:null;
+      moved=' '+movement(row[1],before?.[1],Boolean(before));
+      if(diff!=null)change=`<p class="me-change"><span class="${diff>0?'gain':diff<0?'loss':'muted'}">${diff>0?'+':diff<0?'−':'±'}${num(Math.abs(diff),3)}</span> ${
+        L('βαθμοί από','points since')} ${E(month(previous.period))}</p>`;
+    }
+    const parts=[{key:'points',head:`${L('Γενική κατάταξη','General ranking')} · ${E(month(latestPeriod))}`,body:`<p class="me-points">${
+      row&&row[2]!=null?`<b>${num(row[2],3)}</b> ${L('βαθμοί','points')}${row[1]!=null?` · ${L('Θέση','Position')} ${num(row[1])}`:''}${moved}`:
+        `<span class="muted">${L('εκτός πίνακα','not listed')}</span>`}</p>${change||(loading&&row&&row[2]!=null&&needs.previous?pending:'')}`,wait:Boolean(row&&row[2]!=null&&needs.previous)}];
+    // The last ten results, as on the athlete page: each mark opens its place in the match history.
+    if(needs.results)parts.push({key:'form',title:L('Τελευταίοι αγώνες','Latest matches'),body:pending,wait:true});
+    else{
+      const rows=newestFirst(matchesByPlayer.get(id)||[]),c=PofepaAthleteStats.career(rows,id,events,[]);
+      const place=new Map(),seen=new Map();
+      for(const m of rows){const season=events.get(m.event)?.season,n=seen.get(season)||0;seen.set(season,n+1);place.set(m.id,{season,page:Math.floor(n/10)});}
+      const at=m=>{const {season,page}=place.get(m.id);return href('player/'+id,{...(season?{season}:{}),...(page?{page}:{})});};
+      const describe=r=>`${r.won?L('Νίκη','Win'):L('Ήττα','Loss')} ${r.score.join('–')} · ${L('αντίπαλος','opponent')}: ${
+        players.get(r.opponent)?.name||r.opponent} · ${datefmt(r.date)} · ${events.get(r.match.event)?.name||''}`;
+      parts.push({key:'form',title:c.played?L(`Τελευταίοι ${c.form.length} αγώνες`,`Last ${c.form.length} matches`)+` · ${num(c.formRecord.wins)}–${num(c.formRecord.losses)}`:
+        L('Τελευταίοι αγώνες','Latest matches'),body:c.played?`<ol class="form-strip" role="list" aria-label="${
+        E(L(`Τελευταίοι ${c.form.length} αγώνες, πρώτα ο πιο πρόσφατος`,`Latest ${c.form.length} matches, newest first`))}">${c.form.map((r,i)=>{
+        const cls=['form-mark',r.won?'won':'lost',r.date===c.form[0].date?'latest':'',i&&c.form[i-1].date!==r.date?'day-start':'',
+          c.form[i-1]?.date===r.date||c.form[i+1]?.date===r.date?'same-day':'',c.form[i+1]?.date===r.date?'day-joined':''].filter(Boolean).join(' ');
+        return `<li class="${cls}"><a href="${E(at(r.match))}" title="${E(describe(r))}" aria-label="${E(describe(r))}"><span aria-hidden="true">${
+          r.won?L('Ν','W'):L('Η','L')}</span></a></li>`;}).join('')}</ol>`:`<p class="muted">${L('Δεν υπάρχουν αγώνες στο αρχείο.','No archived matches.')}</p>`});
+    }
+    // The club's next fixtures: the round as the source words it, and the opponent.
+    if(clubs.has(p.club)){
+      let body=pending;
+      if(db.fixtures){
+        const next=Pofepa.teamNext(db.fixtures,p.club,seasonOf,3,db.coverage.as_of);
+        body=next.rows.length?`<ul class="me-fixtures">${next.rows.map(({round,fixture:f})=>{const other=f.clubs[0]===p.club?1:0;
+          return `<li><span class="me-round">${E(round||L('Δεν αναφέρεται αγωνιστική','Round not specified'))}</span><span>${
+            clubs.has(f.clubs[other])?cLink(f.clubs[other]):E(other?f.away:f.home)}</span></li>`;}).join('')}</ul>${
+          next.total>next.rows.length?`<p>${link('team/'+p.club,L('Όλες','All')+' · '+num(next.total))}</p>`:''}`:
+          `<p class="muted">${L('Καμία επόμενη συνάντηση.','No fixtures ahead.')}</p>`;
+      }
+      parts.push({key:'fixtures',head:`${L('Επόμενες συναντήσεις','Next fixtures')} · ${cLink(p.club)}`,body,wait:!db.fixtures});
+    }
+    return parts;
+  }
+  function homeMe(){
+    const id=myId();if(!id)return '';
+    const needs=meNeeds(id);
+    if(db.lazy&&meFilling!==id&&(needs.results||needs.previous||(needs.fixtures&&db.archives?.fixtures)))fillHomeMe(id);
+    const loading=meFilling===id;
+    return `<section class="panel me-card" id="home-me" aria-labelledby="home-me-title"${loading?' aria-busy="true"':''}><div class="me-head"><div><div class="eyebrow">${
+      L('Εγώ','Me')}</div><h2 id="home-me-title">${pLink(id)}</h2></div><a href="${E(href('h2h',{p1:id}))}">${
+      L('Σύγκριση με άλλον αθλητή','Compare with someone')} →</a></div><div class="me-parts">${meParts(id).map(part=>
+      `<div class="me-part${part.key==='form'?' me-form':''}${loading&&part.wait?' me-wait':''}" data-me-part="${part.key}"><h3>${
+        part.title!=null?E(part.title):part.head}</h3><div class="me-body">${part.body}</div></div>`).join('')}</div></section>`;
+  }
   function notFound(){
     return pageHead(L('Η σελίδα δεν βρέθηκε','Page not found'))+`<a class="button" href="#home">${
       L('Επιστροφή στην αρχική','Back to overview')}</a>`;
@@ -1805,6 +1928,8 @@ window.pofepaReady = (async () => {
       if(Object.keys(follows.clubs).length&&!db.fixtures&&db.archives?.fixtures)db.fixtures=await fetchData(db.archives.fixtures).catch(()=>undefined);
       return db.recent_matches;
     }
+    // "Me" filled in by the page only fills the form: until a second athlete is named there is nothing to download.
+    if(r.name==='h2h'&&r.mine&&!players.has(r.params.get('p2')))return [];
     // Both athletes' archives; one that fails still leaves the other's figures (compare shows a notice).
     if(r.name==='h2h'){const ids=[...new Set(['p1','p2'].map(k=>r.params.get(k)).filter(id=>players.has(id)))];
       const results=await Promise.allSettled(ids.map(loadPlayer)),loaded=ids.find((id,i)=>results[i].status==='fulfilled');

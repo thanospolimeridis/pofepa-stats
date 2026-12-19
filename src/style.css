@@ -3012,6 +3012,170 @@ td.latest-team a{
 .follow-card>.match-table,.follow-card>.table-wrap{
   margin-bottom:8px
 }
+/* "This is me": the control under an athlete's chips, and the card Home shows for that athlete. */
+.me-control{
+  order:9;
+  flex:1 1 100%;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:0 10px;
+  margin:-6px 0;
+  font-size:13px;
+  color:var(--chip-ink)
+}
+.me-mark{
+  font-weight:700;
+  color:var(--on-brand)
+}
+.me-mark[hidden]{
+  display:none
+}
+.me-mark span{
+  color:var(--mint)
+}
+.me-toggle{
+  min-height:44px;
+  padding:0 2px;
+  background:none;
+  border:0;
+  color:var(--chip-ink);
+  text-decoration:underline;
+  text-underline-offset:3px
+}
+.me-toggle:hover{
+  color:var(--on-brand)
+}
+.me-status{
+  opacity:.85
+}
+.me-status:empty{
+  display:none
+}
+.me-card{
+  padding:18px 24px 20px
+}
+.me-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:6px 20px;
+  margin-bottom:14px
+}
+.me-head>a{
+  font-size:14px;
+  font-weight:700
+}
+.me-head .eyebrow{
+  margin-bottom:4px
+}
+.me-head h2{
+  margin:0;
+  font-size:22px;
+  letter-spacing:-.02em;
+  overflow-wrap:anywhere
+}
+.me-parts{
+  display:flex;
+  flex-wrap:wrap;
+  gap:16px 32px
+}
+.me-part{
+  flex:1 1 200px;
+  min-width:0
+}
+/* The form marks keep one line where the card is wide enough for them. */
+.me-part.me-form{
+  flex:0 1 auto
+}
+.me-part h3{
+  margin:0 0 8px;
+  font-size:13px;
+  font-weight:650;
+  color:var(--muted)
+}
+.me-part h3 a{
+  color:inherit;
+  text-decoration:underline;
+  text-underline-offset:3px
+}
+.me-part p{
+  margin:0;
+  font-size:14px
+}
+p.me-points{
+  color:var(--ink)
+}
+.me-part p.me-change{
+  margin-top:6px;
+  font-size:13px
+}
+.me-points b{
+  font-size:22px;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums
+}
+.me-part .form-strip{
+  margin-bottom:0
+}
+.me-fixtures{
+  list-style:none;
+  margin:0;
+  padding:0;
+  font-size:14px
+}
+.me-fixtures li{
+  display:flex;
+  flex-direction:column;
+  padding:5px 0;
+  border-top:1px solid var(--row-line)
+}
+.me-fixtures li:first-child{
+  border-top:0;
+  padding-top:0
+}
+.me-round{
+  font-size:12px;
+  color:var(--muted)
+}
+.me-fixtures+p{
+  margin-top:6px
+}
+/* A part the hosted page is still downloading holds the room its content usually takes, and keeps it for that
+   draw once filled, so the page below stays where it is. */
+.me-wait[data-me-part=points] .me-body{
+  min-height:59px
+}
+.me-form.me-wait{
+  min-width:min(100%,420px)
+}
+.me-wait[data-me-part=form] .me-body{
+  min-height:44px
+}
+.me-wait[data-me-part=fixtures] .me-body{
+  min-height:171px
+}
+@media(min-width:721px){
+  .me-wait[data-me-part=fixtures] .me-body{
+    min-height:189px
+  }
+}
+@media(max-width:600px){
+  .me-wait[data-me-part=form] .me-body{
+    min-height:38px
+  }
+}
+@media(max-width:400px){
+  .me-wait[data-me-part=form] .me-body{
+    min-height:74px
+  }
+}
+@media(max-width:720px){
+  .me-card{
+    padding:16px
+  }
+}
 
 /* Team page history: fixtures not yet reported, season by season, athletes. */
 .team-due{

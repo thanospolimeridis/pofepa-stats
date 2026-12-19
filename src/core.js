@@ -559,4 +559,56 @@
   else root.Pofepa=api;
   // Exported by reference, so added here, apart from the lines other features edit.
   Object.assign(api,{commonOpponents});
+  /* "This is me": the one athlete a visitor marks as themselves, kept only in
+   * this browser under its own key beside the follow list (whose saves rewrite
+   * that whole value). Anything unreadable is nobody; the id follows profile
+   * redirects, and the caller drops an id the archive no longer has.
+   */
+  const ME_ID_LIMIT = 64;
+  function readMe(text, redirects = {}) {
+    let raw;
+    try { raw = JSON.parse(text); } catch { return ''; }
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.v !== 1) return '';
+    const id = raw.id;
+    if (typeof id !== 'string' || !id || id.length > ME_ID_LIMIT) return '';
+    const moved = Object.hasOwn(redirects, id) ? redirects[id] : '';
+    return typeof moved === 'string' && moved ? moved : id;
+  }
+  const writeMe = id => JSON.stringify({v: 1, id: String(id)});
+  // The last date a fixture's round names, as its heading and deadline print it
+  // ("12-18/10/2026" is 2026-10-18); '' when they name none.
+  function fixtureLastDate(f) {
+    let last = '';
+    for (const m of (String(f.round || '') + ' ' + String(f.deadline || '')).matchAll(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})/g)) {
+      const iso = m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+      if (iso > last) last = iso;
+    }
+    return last;
+  }
+  // The club's fixtures that are ahead, in the newest season with fixtures. In
+  // each competition, in source order: the waiting ones after the club's latest
+  // fixture with a result, and of those before it only the ones whose round
+  // still names a date on or after `asOf` (a league that is not played in round
+  // order). Any other row waiting behind a later result was never reported, so
+  // it is not ahead. One from each competition in turn, so a cup tie is not left
+  // behind a league's rounds; `total` counts all that are ahead.
+  function teamNext(fixtures, club, seasonOf, limit = 3, asOf = '') {
+    const season = newestFixtureSeason(fixtures, seasonOf), competitions = new Map();
+    for (const f of fixtures) {
+      if (!f.clubs?.includes(club) || teamBye(f) || seasonOf(f.event) !== season) continue;
+      if (!competitions.has(f.event)) competitions.set(f.event, []);
+      competitions.get(f.event).push(f);
+    }
+    const queues = [], rows = [], settled = f => f.status === 'reported' || settledWithoutScore(f);
+    for (const [event, all] of competitions) {
+      let latest = -1;
+      all.forEach((f, i) => { if (settled(f)) latest = i; });
+      const ahead = all.filter((f, i) => !settled(f) && (i > latest || Boolean(asOf) && fixtureLastDate(f) >= asOf));
+      if (ahead.length) queues.push(fixtureRounds(ahead).flatMap(r => r.rows.map(f => ({event, round: r.label, fixture: f}))));
+    }
+    for (let i = 0; rows.length < limit && queues.some(q => i < q.length); i++)
+      for (const q of queues) if (i < q.length && rows.length < limit) rows.push(q[i]);
+    return {total: queues.reduce((n, q) => n + q.length, 0), rows};
+  }
+  Object.assign(api,{readMe,writeMe,teamNext});
 })(globalThis);
