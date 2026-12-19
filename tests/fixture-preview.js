@@ -1,6 +1,7 @@
 /* Fixture page: node tests/fixture-preview.js (after scripts/build.py for the built-data checks). */
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),zlib=require('node:zlib');
 const C=require('../src/core.js');
+const {waits,close}=require('./lib/page.js');
 
 // Waiting for a result: not reported, two teams, no note that settles it.
 {
@@ -76,15 +77,18 @@ if(fs.existsSync('dist/data/fixtures.json.gz'))(async()=>{
     return pairs;
   };
   // What the click handler does for a button, so a test can press Retry or turn a page.
+  // done() closes the pages opened since it was last called, once nothing more is asked of them: see tests/lib/page.js.
+  const opened=[],done=()=>{for(const close of opened.splice(0))close();};
   const render=async(manifest,route,{language='en',fail=()=>false,empty=()=>false}={})=>{
-    const slot={innerHTML:null},listeners={},requests=[],errors=[];
+    const slot={innerHTML:null},listeners={},requests=[],errors=[],timers=waits();
     const app={innerHTML:'',addEventListener(type,handler){listeners[type]=handler;},focus(){},scrollIntoView(){},querySelector:selector=>selector==='#fixture-meetings-body'&&app.innerHTML.includes('id="fixture-meetings-body"')?slot:null};
     const context={Pofepa:C,PofepaEvidence:require('../src/evidence.js'),PofepaAthleteStats:require('../src/athlete-stats.js'),
       document:{getElementById:id=>id==='site-data'?{textContent:JSON.stringify(manifest)}:app,documentElement:{},querySelector:()=>({addEventListener(){}})},
       location:{hash:'#'+route},history:{state:null,replaceState(state,title,url){context.location.hash=url;}},
-      window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:()=>language},URLSearchParams,Intl,console:{error:error=>errors.push(error)},setTimeout,clearTimeout,
+      window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:()=>language},URLSearchParams,Intl,console:{error:error=>errors.push(error)},setTimeout:timers.setTimeout,clearTimeout:timers.clearTimeout,
       Blob,Response,DecompressionStream,Uint8Array,atob,fetch:async path=>{const file=path.split('?')[0];requests.push(file);return fail(file)?new Response('',{status:503}):new Response(empty(file)?zlib.gzipSync('{}'):fs.readFileSync('dist/'+file));}};
     vm.runInNewContext(fs.readFileSync('src/app.js','utf8'),context,require('./lib/source.js')('app.js',{timeout:60000}));
+    opened.push(()=>{timers.clear();close(listeners);});
     await context.window.pofepaReady;
     const page={requests,errors,slot,get html(){return app.innerHTML;},title:()=>context.document.title,hash:()=>context.location.hash,
       press:async(id,dataset={})=>{const button={id,dataset,classList:{contains:()=>false}};listeners.click({target:{closest:selector=>selector==='button'?button:null}});await new Promise(done=>setTimeout(done,50));},
@@ -187,6 +191,7 @@ if(fs.existsSync('dist/data/fixtures.json.gz'))(async()=>{
       // Drawn again (here by Retry): the meetings are already there.
       await a.press('retry');
       assert.equal(meetingsBody(a.html),filled,'A page drawn again shows the meetings at once');
+      done();
     }
   }
 
@@ -199,6 +204,7 @@ if(fs.existsSync('dist/data/fixtures.json.gz'))(async()=>{
     await page.press('',{page:'2',pageKey:'page'});
     assert.equal(page.hash(),at+'?page=2&mpage=1','Turning the fixtures’ pages keeps the page of the athletes');
     assert.deepEqual(page.errors,[]);
+    done();
   }
 
   // When both sides need as many files, the home side's are read.
@@ -207,6 +213,7 @@ if(fs.existsSync('dist/data/fixtures.json.gz'))(async()=>{
     const page=await render(hosted,'fixture/'+pick.even.id);
     await page.filled();
     assert.deepEqual(shards(page.requests).sort(),files(pick.even.clubs[0]),'Equal file counts read the home side');
+    done();
   }
 
   if(!pick.anyMet)skip('a fixture whose athletes have met');
@@ -223,6 +230,7 @@ if(fs.existsSync('dist/data/fixtures.json.gz'))(async()=>{
     // An archive that no longer holds the athlete (a newer build of the site) is a failed download too, not "never met".
     const other=await render(hosted,route,{empty:file=>/^data\/players-/.test(file)});
     assert((await other.filled()).includes('id="retry"'),'An archive without the athlete is reported');
+    done();
   }
 
   // Fixtures of the newest season waiting for a result: one whose athletes have met, one with a side that has no ranked athlete.
@@ -251,6 +259,7 @@ if(fs.existsSync('dist/data/fixtures.json.gz'))(async()=>{
     const others=fixtures.filter(g=>g.id!==f.id&&scored(g)&&g.clubs.includes(f.clubs[0])&&g.clubs.includes(f.clubs[1])),history=section(a.html,'fixture-history');
     assert.equal((history.match(/class="fixture-score-link"/g)||[]).length,Math.min(10,others.length),f.id+' lists the other fixtures of the two clubs with their scores');
     if(b)assert.equal(section(b.html,'fixture-history'),history,'The other fixtures read the same hosted and offline');
+    done();
   }
 
   // Individual results that are not two identified athletes: a walkover line names the athlete present, a doubles rubber the two pairs.
@@ -261,6 +270,7 @@ if(fs.existsSync('dist/data/fixtures.json.gz'))(async()=>{
     assert.equal((rubbers.match(/<tr><td class="number rank-num">/g)||[]).length,f.rubbers.length,'Every line of the sheet is listed');
     assert.equal((rubbers.match(new RegExp(`<span class="meta">${tag}</span>`,'g'))||[]).length,odd.length,'Each '+tag+' line says so');
     for(const r of odd)for(const text of (tag==='walkover'?r.names:[r.home?.join(' / '),r.away?.join(' / ')])||[])if(text)assert(rubbers.includes(C.escape(text)),f.id+' names '+text);
+    done();
   }
 
   // No page: an unknown id, and a bye (one side is not a team).
@@ -269,6 +279,7 @@ if(fs.existsSync('dist/data/fixtures.json.gz'))(async()=>{
     const page=await render(hosted,'fixture/'+id);
     assert(page.html.includes('<h1>Page not found</h1>')&&page.title().startsWith('Page not found'),'fixture/'+id+' is not found');
     assert.deepEqual(page.errors,[]);
+    done();
   }
 
   // Links: every row waiting for a result on the team page, and every row of a league's rounds.
@@ -290,6 +301,7 @@ if(fs.existsSync('dist/data/fixtures.json.gz'))(async()=>{
       assert.deepEqual([...rounds.matchAll(/<td class="score"><a class="fixture-(preview|score)-link" href="#fixture\/([^"]+)"/g)].map(m=>[m[2],m[1]]),
         firstRounds(pick.league).filter(linkOf).map(f=>[f.id,linkOf(f)]),'A league’s rounds link each fixture: the score when played, the preview when not');
     }
+    done();
   }
   // A finished season offers no preview for a fixture that was never reported.
   if(!pick.stale)skip('an unreported fixture of a finished season');
@@ -297,6 +309,7 @@ if(fs.existsSync('dist/data/fixtures.json.gz'))(async()=>{
     const stale=pick.stale,at=C.fixtureRounds(fixtures.filter(f=>f.event===stale.event)).findIndex(g=>g.rows.includes(stale));
     const old=(await render(hosted,'event/'+stale.event+'?page='+Math.floor(at/4))).html;
     assert(old.includes(C.escape(roundOf(stale)))&&!old.includes('fixture-preview-link'),'Only the newest season offers previews');
+    done();
   }
   console.log('Fixture pages passed (hosted and offline).'+(skipped.length?' No example in the data, so not checked: '+skipped.join('; ')+'.':''));
 })().catch(error=>{console.error(error);process.exitCode=1;});

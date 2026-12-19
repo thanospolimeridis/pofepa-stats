@@ -17,6 +17,7 @@ const zlib = require('node:zlib');
 const C = require('../src/core.js');
 const Evidence = require('../src/evidence.js');
 const AthleteStats = require('../src/athlete-stats.js');
+const {waits, close} = require('./lib/page.js');
 const root = path.resolve(__dirname, '..');
 
 // Unit cases.
@@ -160,7 +161,13 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 // the handlers write to; a point is what a tap, a key or the pointer lands on.
 // The page can be drawn again (language, season, range, width, another address),
 // after which the stand-ins are read from the new markup.
+//
+// One page at a time: opening a page closes the one before it (see tests/lib/page.js), so
+// everything is asked of a page before the next is opened.
+let closeLast = () => {};
 async function open(payload, route, language, width) {
+  closeLast();
+  const timers = waits();
   const handlers = {}, windowHandlers = {}, readout = {dataset: {}, innerHTML: '', textContent: ''}, list = {innerHTML: ''}, panelElement = {innerHTML: ''};
   const app = {innerHTML: '', addEventListener: (type, callback) => { handlers[type] = callback; }};
   const location = {hash: '#' + route};
@@ -168,12 +175,13 @@ async function open(payload, route, language, width) {
   const window = {addEventListener: (type, callback) => { windowHandlers[type] = callback; }, scrollTo() {}, innerWidth: width, history};
   const context = {
     Pofepa: C, PofepaEvidence: Evidence, PofepaAthleteStats: AthleteStats, Blob, Response, DecompressionStream, Uint8Array, atob,
-    URLSearchParams, Intl, setTimeout, clearTimeout, console: {error() {}, log: console.log, warn() {}},
+    URLSearchParams, Intl, setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout, console: {error() {}, log: console.log, warn() {}},
     document: {getElementById: id => id === 'site-data' ? {textContent: JSON.stringify(payload)} : id === 'ranking-readout' ? readout : id === 'ranking-month' ? list : app,
       documentElement: {}, querySelector: selector => selector === '.athlete-chart-panel' ? panelElement : {addEventListener() {}}},
     location, history, window, localStorage: {getItem: () => language},
     fetch: async request => new Response(fs.readFileSync(path.join(root, 'dist', request.split('?')[0]))),
   };
+  closeLast = () => { timers.clear(); close(handlers, windowHandlers); };
   vm.runInNewContext(code, context, require('./lib/source.js')('app.js', {timeout: 20000}));
   await context.window.pofepaReady;
   const chart = {dataset: {}, querySelectorAll: () => page.points};

@@ -51,8 +51,11 @@ const bootstrap = gunzip(hosted.bootstrap);
 const playerOf = id => bootstrap.players.find(p => p.id === id);
 const code = fs.readFileSync(path.join(root, 'src/app.js'), 'utf8');
 
+const {waits, close} = require('./lib/page.js');
+
+// A page is closed once nothing more is asked of it: see tests/lib/page.js.
 function open(payload, route, {fail = () => false, language = 'en'} = {}) {
-  const handlers = {}, requests = [];
+  const handlers = {}, requests = [], timers = waits();
   let markup = '', changed;
   const app = {
     addEventListener: (type, callback) => { handlers[type] = callback; },
@@ -61,7 +64,7 @@ function open(payload, route, {fail = () => false, language = 'en'} = {}) {
   };
   const context = {
     Pofepa: C, PofepaEvidence: Evidence, PofepaAthleteStats: AthleteStats, Blob, Response, DecompressionStream, Uint8Array, atob,
-    URLSearchParams, Intl, setTimeout, clearTimeout, console: {error() {}, log: console.log, warn() {}},
+    URLSearchParams, Intl, setTimeout: timers.setTimeout, clearTimeout: timers.clearTimeout, console: {error() {}, log: console.log, warn() {}},
     document: {getElementById: id => id === 'site-data' ? {textContent: JSON.stringify(payload)} : app,
       documentElement: {}, querySelector: () => ({addEventListener() {}})},
     location: {hash: '#' + route}, window: {addEventListener() {}, scrollTo() {}}, localStorage: {getItem: () => language},
@@ -74,6 +77,7 @@ function open(payload, route, {fail = () => false, language = 'en'} = {}) {
   vm.runInNewContext(code, context, require('./lib/source.js')('app.js', {timeout: 20000}));
   return {
     ready: context.window.pofepaReady, requests, get html() { return markup; },
+    close() { timers.clear(); close(handlers); },
     // Clicks a button by id, as the page's own click handler sees it, and waits for the next page.
     click(id) {
       const rendered = new Promise(resolve => { changed = resolve; });
@@ -118,14 +122,17 @@ const clean = (route, page) => {
   assert(periods.length > 0 && shardHistory(a.id).length && shardHistory(b.id).length);
 
   // Common opponents agree with every archived match of the two.
-  const all = gunzip('data/catalog.json.gz').matches;
-  const own = id => all.filter(m => m.p1 === id || m.p2 === id);
-  const expected = C.commonOpponents(own(a.id), own(b.id), a.id, b.id);
+  // The catalog is read for these two figures only, and let go with them worked out.
+  const {expected, meetings} = (() => {
+    const all = gunzip('data/catalog.json.gz').matches;
+    const own = id => all.filter(m => m.p1 === id || m.p2 === id);
+    return {expected: C.commonOpponents(own(a.id), own(b.id), a.id, b.id), meetings: C.h2h(all, a.id, b.id).length};
+  })();
   assert(expected.rows.length > 15, 'The long-career pair is paged');
   assert(both.html.includes(`role="status">${expected.rows.length} common opponents</div>`), 'The table counts every common opponent');
   assert(both.html.includes(`<a href="#player/${expected.rows[0].id}">`), 'The most-played common opponent is listed');
-  const meetings = C.h2h(all, a.id, b.id).length;
   assert(both.html.includes(`${meetings} ${meetings === 1 ? 'meeting' : 'meetings'} in the archive`), 'The tally counts every meeting');
+  both.close();
 
   // A failed archive on either side keeps the rest of the page and offers a retry.
   for (const [lost, kept] of [[b, a], [a, b]]) {
@@ -143,12 +150,14 @@ const clean = (route, page) => {
     down = false;
     const again = await page.click('retry');
     assert(!again.includes('h2h-failed') && again.includes(`role="status">${expected.rows.length} common opponents</div>`), 'Retry loads the missing archive');
+    page.close();
   }
 
   // Both archives failing is the ordinary download error.
   const none = open(hosted, route, {fail: file => file.startsWith('data/players-')});
   await none.ready;
   assert(none.html.includes('id="retry"') && !none.html.includes('compare-score'), 'With neither archive the page asks to retry');
+  none.close();
 
   // An athlete with almost no history against a long career, and the offline edition.
   for (const pair of [route, 'h2h?p1=p-10&p2=p-5038', 'h2h?p1=p-859&p2=p-7&epage=1&range=1y']) {
@@ -159,6 +168,7 @@ const clean = (route, page) => {
       assert.equal(file.requests.length, 0, 'The offline edition downloads nothing');
       const body = page => page.replace(/<footer[\s\S]*$/, '');
       assert.equal(body(web.html), body(file.html), pair + ' renders the same hosted and offline (' + language + ')');
+      web.close(); file.close();
     }
   }
   const sparse = open(hosted, 'h2h?p1=p-10&p2=p-5038');
@@ -167,5 +177,6 @@ const clean = (route, page) => {
     'An athlete with no matches gets plain empty states');
   assert(!sparse.html.includes('id="h2h-meetings"') && !sparse.html.includes('data-jump="h2h-meetings"') && !/<strong>\s*0 : 0/.test(sparse.html),
     'Two athletes who never met get no tally and no empty meetings section');
+  sparse.close();
   console.log('Passed head-to-head checks.');
 })().catch(error => { console.error(error); process.exit(1); });
