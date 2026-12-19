@@ -1012,7 +1012,15 @@ select{
   font-size:13px;
   color:var(--muted)
 }
+/* The left side keeps its width, and the links wrap as whole links against the right edge. */
+.footer-inner>div:first-child{
+  flex:none
+}
+.footer-inner>div:last-child{
+  text-align:right
+}
 .footer a{
+  display:inline-block;
   margin-left:16px
 }
 .footer .version-link{
@@ -1162,6 +1170,9 @@ summary{
   .footer-inner{
     flex-direction:column;
     gap:12px
+  }
+  .footer-inner>div:last-child{
+    text-align:left
   }
   .footer a{
     margin:0 16px 0 0

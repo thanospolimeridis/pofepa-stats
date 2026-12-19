@@ -212,6 +212,14 @@ The page loads no outside script. Once per page load it requests `https://CODE.g
 
 That section describes GoatCounter as its privacy policy does, and says that figures are kept as totals. That holds while the account's setting to collect individual page views stays off, as it is when an account is created. Ad blockers commonly block the request, so the figures are a lower bound. `tests/visits.js` checks every rule above.
 
+## Reporting a problem
+
+The footer of every page has "Αναφορά προβλήματος" ("Report a problem"), in both editions, and Coverage & sources has it again under "Corrections". It opens a new issue on this project's GitHub page (`REPORT_URL` in `src/app.js`) in a new tab; the page itself sends nothing anywhere. Greek TT Archive takes corrections the same way.
+
+The issue opens with its text already started: the page's address, including its filters, then the release and the day its sources were last checked, then "What is wrong:" for the visitor to continue. Its title is "Problem report" and the page's route (such as `player/p-859`). Issues are public, so the title never carries an athlete's or a team's name, and Coverage & sources says that reports are public. A copy opened from a file names the page on the public site, never where the file is kept. The visitor sees the whole issue and can change it before submitting; sending one takes a GitHub account.
+
+`tests/report.js` checks every rule above.
+
 ## Test coverage
 
 `COVERAGE=.qa/coverage scripts/check_all.sh` runs the same checks while recording which code they execute into that folder, then prints the share per file (`scripts/code_coverage.py`). Both workflows run the checks this way and show the tables in the run summary. Python is measured by coverage.py, in executable statements of `scripts/`; a script that no check imports counts in full as not run. JavaScript comes from V8's block coverage of `src/*.js`, counted the way c8 counts lines: every line of a file counts, and a line is missed when it lies wholly inside a block that never ran. The two figures are not added up.

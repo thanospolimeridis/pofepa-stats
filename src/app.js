@@ -127,6 +127,8 @@ window.pofepaReady = (async () => {
   // linked to what each release changed. A copy built without the file names none.
   const CHANGELOG_URL='https://github.com/thanospolimeridis/pofepa-stats/blob/main/CHANGELOG.md';
   const versionTag=()=>db.version?' · '+external(CHANGELOG_URL,'v'+db.version,'source-link version-link'):'';
+  // Where "report a problem" opens a new issue (README, "Reporting a problem").
+  const REPORT_URL='https://github.com/thanospolimeridis/pofepa-stats/issues/new';
   // Visit counting through GoatCounter (README, "Visit counter"). The hosted page tells
   // https://VISITS_CODE.goatcounter.com once per load that the site was opened, as the path "/",
   // and once per load for each kind of page opened, as "/section/NAME" with a name from
@@ -1275,10 +1277,11 @@ window.pofepaReady = (async () => {
   // (sharePictureFile), when a finger or the pointer comes down on the button or,
   // failing that, in the tap itself. Only a typeface still on its way is waited for.
   const SITE_URL='https://thanospolimeridis.github.io/pofepa-stats/';
+  const siteBase=()=>/^https?:$/.test(location.protocol||'')?location.origin+location.pathname:SITE_URL;
   const shareButton=()=>`<span class="share-control"><button type="button" class="button secondary share" data-share="picture">${
     L('Κοινοποίηση','Share')}</button><span class="share-status" role="status"></span></span>`;
   function shareCard(){
-    const base=/^https?:$/.test(location.protocol||'')?location.origin+location.pathname:SITE_URL;
+    const base=siteBase();
     const page=path=>({url:base+path,address:(base+path).replace(/^https?:\/\//,''),site:'POFEPA STATS'});
     const points=(history)=>{const d=PofepaAthleteStats.shareCard([],'',history.map(h=>({period:h.period,points:h.row[2]})));
       return d.points.length?{label:L('Βαθμοί γενικής κατάταξης','General-ranking points')+' · '+month(d.period),value:d.points.map(v=>num(v,3)).join(' / ')}:
@@ -1462,7 +1465,9 @@ window.pofepaReady = (async () => {
         L('Σύνδεση αθλητών','Player identity')}</h2><p>${
         L('Οι κατατάξεις συνδέονται με τον επίσημο αριθμό ΔΑΙ. Τα μηνιαία φύλλα αποτελεσμάτων Excel δεν έχουν ΔΑΙ: χρησιμοποιούμε ακριβές όνομα και ομάδα στους πίνακες του ίδιου μήνα. Αν η ομάδα είναι κενή, συνδέουμε μόνο μοναδικό όνομα σε αυτούς τους πίνακες και σημειώνουμε την προσωρινή συσχέτιση. Αμφίσημα ονόματα παραμένουν χωριστά. Μοναδικό ακριβές όνομα μπορεί να συνδεθεί προσωρινά όταν διαφέρει η ομάδα. Παλαιότερες λίστες χωρίς ΔΑΙ συνδέονται με ακριβές όνομα και ομάδα ή μοναδικό ακριβές όνομα. Επαναλαμβανόμενα ιστορικά ονόματα παραμένουν χωριστά. Σύνδεση μοναδικού ονόματος με διαφορετική ομάδα σημειώνεται ως προσωρινή.','Rankings link by official DAI registration number where supplied. Monthly Excel results sheets omit DAI: we match exact name and team across the same month’s ranking lists. Unique exact names can be provisionally linked when the team is blank or differs. Ambiguous names remain separate. Before registration numbers appeared, historical rows are linked by an exact name and team, or a unique exact name across registered profiles. Repeated historical names remain separate. Exact-name matches with a different team are marked provisional. No fuzzy name matching is used.')}</p><h2>${
         L('Περιορισμοί κάλυψης','Coverage limitations')}</h2><p>${
-        L('Τα ατομικά αποτελέσματα περιλαμβάνουν τις μηνιαίες λίστες και τα ελεγμένα φύλλα αγώνων. Τα ομαδικά προγράμματα ενημερώνονται ξεχωριστά και μπορεί να έχουν πιο πρόσφατα σκορ. Οι ημερομηνίες ορισμού δεν θεωρούνται ημερομηνίες διεξαγωγής. Οι αμφίσημες γραμμές, οι μη διαθέσιμες περίοδοι και τα μη αναγνώσιμα τμήματα καταγράφονται αναλυτικά παρακάτω. Δεν συμπληρώνουμε κενά με υποθετικούς αγώνες.','Singles coverage includes imported monthly workbooks and reviewed match sheets. Team schedules are collected separately and may have more recent scores. Scheduled deadlines are not treated as actual play dates. Ambiguous rows, missing periods and unparsed document sections are listed below. Gaps are not filled with inferred results.')}</p>${visitsNote()}<p>${
+        L('Τα ατομικά αποτελέσματα περιλαμβάνουν τις μηνιαίες λίστες και τα ελεγμένα φύλλα αγώνων. Τα ομαδικά προγράμματα ενημερώνονται ξεχωριστά και μπορεί να έχουν πιο πρόσφατα σκορ. Οι ημερομηνίες ορισμού δεν θεωρούνται ημερομηνίες διεξαγωγής. Οι αμφίσημες γραμμές, οι μη διαθέσιμες περίοδοι και τα μη αναγνώσιμα τμήματα καταγράφονται αναλυτικά παρακάτω. Δεν συμπληρώνουμε κενά με υποθετικούς αγώνες.','Singles coverage includes imported monthly workbooks and reviewed match sheets. Team schedules are collected separately and may have more recent scores. Scheduled deadlines are not treated as actual play dates. Ambiguous rows, missing periods and unparsed document sections are listed below. Gaps are not filled with inferred results.')}</p><h2>${L('Διορθώσεις','Corrections')}</h2><p>${
+        L('Αν ένα αποτέλεσμα, ένα όνομα ή μια ομάδα είναι λάθος, στείλτε αναφορά. Η αναφορά είναι δημόσια στο GitHub: μη γράφετε περισσότερα προσωπικά στοιχεία από όσα χρειάζονται.','If a result, a name or a team is wrong, send a report. Reports are public on GitHub: include no more personal detail than needed.')} ${
+        reportTag()}</p>${visitsNote()}<p>${
         external('https://www.pofepa.gr/',L('Ιστότοπος ΠΟΦΕΠΑ','POFΕPA website'))} · ${
         external(db.ranking_index,L('Επίσημο αρχείο κατατάξεων','Official ranking archive'))}</p><button class="button secondary" data-export="data">${
         L('Λήψη δεδομένων (JSON, gzip)','Download dataset (JSON, gzip)')}</button> <button class="button secondary" data-export="matches">${
@@ -1868,11 +1873,23 @@ window.pofepaReady = (async () => {
       L('Switch to English','Αλλαγή σε Ελληνικά')}">${L('EN','ΕΛ')}</button><p class="side-note">${
       L('Έλεγχος πηγών','Sources checked')} ${datefmt(db.coverage.as_of)}<br>${num(db.coverage.matches)} ${L('αγώνες','matches')}</p></div></header>`;
   }
+  // A new issue on the project's GitHub page, opened with the page it was sent from already
+  // written: this page's address, or the public site's when the copy was opened from a file,
+  // then the release and the day of its data. Issues are public, so the title names the page
+  // by its route and never by what the page is about.
+  function reportTag(){
+    const route=(location.hash||'').replace(/^#/,'').split('?')[0];
+    const title=L('Αναφορά προβλήματος','Problem report')+(route?' · '+route:'');
+    const lines=[L('Σελίδα','Page')+': '+siteBase()+(location.hash||''),
+      [db.version?L('Έκδοση','Version')+' v'+db.version:'',L('έλεγχος πηγών','sources checked')+' '+db.coverage.as_of].filter(Boolean).join(' · '),
+      '',L('Τι είναι λάθος:','What is wrong:'),''];
+    return external(REPORT_URL+'?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(lines.join('\n')),L('Αναφορά προβλήματος','Report a problem'));
+  }
   function footer(){
     return `<footer class="footer"><div class="wrap footer-inner"><div><b>POFEPA STATS</b>${
       versionTag()}<span id="visit-total">${visitsTag()}</span><br>${
       L('Ανεξάρτητο αρχείο · όχι επίσημη υπηρεσία ΠΟΦΕΠΑ.','Independent archive · not an official POFΕPA service.')}</div><div>${
-      link('about',L('Κάλυψη & πηγές','Coverage & sources'))}${external('https://www.pofepa.gr/','pofepa.gr')}${
+      link('about',L('Κάλυψη & πηγές','Coverage & sources'))}${reportTag()}${external('https://www.pofepa.gr/','pofepa.gr')}${
       external('https://thanospolimeridis.github.io/greek-tt-stats/','Greek TT Archive')}</div></div></footer>`;
   }
   /* Site search: one box in the header of every page. In the side menu (1180px
