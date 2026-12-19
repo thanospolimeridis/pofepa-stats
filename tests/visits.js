@@ -15,6 +15,7 @@ const embedded = name => JSON.parse(fs.readFileSync(path.join(root,'dist',name),
 const hosted = embedded('index.html');
 const HOST = 'thanospolimeridis.github.io';
 const COUNT = 'https://pofepa-stats.goatcounter.com/count?p=/';
+const SECTION = name => 'https://pofepa-stats.goatcounter.com/count?p=/section/'+name;
 const TOTAL = 'https://pofepa-stats.goatcounter.com/counter/%2F.json?start=2026-12-05';
 const NOTE = '<h2>Visit counting</h2>';
 const counted = count => ({ok:true,status:200,json:async () => ({count,count_unique:count})});
@@ -111,16 +112,23 @@ process.on('exit',() => {
 });
 
 (async () => {
-  // The published page reports one visit per load: always the path "/", whatever is opened.
+  // The published page reports one visit per load, as the path "/", and each kind of page
+  // once per load, by its name alone: never the athlete, the team or the filters.
   {
     const page = await loaded({route:'player/p-859?region=north',reply:() => counted('12 345')});
-    assert.equal(page.hits.length,1,'One count request per page load');
-    assert.equal(named(page.hits[0]),COUNT,'The request names the site root and never the route');
+    assert.deepEqual(page.hits.map(named),[COUNT,SECTION('player')],'A load reports the site and the kind of page, never the route');
     assert.deepEqual(page.reads,[TOTAL],'The count is read once, from the root path');
     await page.navigate('players');
+    await page.navigate('player/p-82');
     await page.navigate('about');
+    await page.navigate('players?q=polymeridis&sort=name');
     await page.switchLanguage();
-    assert.equal(page.hits.length,1,'Moving through the site sends nothing more');
+    await page.navigate('team/c-5693d9e79629555f');
+    await page.navigate('nonexistent');
+    await page.navigate('fixture/anything');
+    await page.navigate('search/anything');
+    assert.deepEqual(page.hits.map(named),[COUNT,SECTION('player'),SECTION('players'),SECTION('about'),SECTION('team'),SECTION('fixture')],'Each kind of page is reported once per load, and an unknown route never');
+    for(const hit of page.hits) assert(!/p-859|p-82|c-5693|anything|polymeridis|north|sort|%2F|&r=/.test(hit),'A request must carry no id, filter, search text or referrer: '+hit);
     assert.equal(page.reads.length,1,'Moving through the site reads nothing more');
   }
 
@@ -157,11 +165,11 @@ process.on('exit',() => {
   }
   for(const browser of [{doNotTrack:'0',globalPrivacyControl:false},{doNotTrack:null},{}]) {
     const page = await loaded({browser});
-    assert.deepEqual([page.hits.length,page.reads.length],[1,1],'A visit is counted for '+JSON.stringify(browser));
+    assert.deepEqual([page.hits.map(named),page.reads.length],[[COUNT,SECTION('home')],1],'A visit is counted for '+JSON.stringify(browser));
   }
   {
     const page = await loaded({without:['navigator']});
-    assert.deepEqual([page.hits.length,page.reads.length],[1,1],'A browser without navigator is counted');
+    assert.deepEqual([page.hits.length,page.reads.length],[2,1],'A browser without navigator is counted');
   }
 
   // The footer shows the number in the page's language, and keeps it through navigation.
@@ -203,7 +211,7 @@ process.on('exit',() => {
   ]) {
     const page = await loaded({reply});
     assert.equal(page.slot(),'','No count is shown for '+what);
-    assert.deepEqual([page.hits.length,page.reads.length],[1,1],'The visit is still counted for '+what);
+    assert.deepEqual([page.hits.length,page.reads.length],[2,1],'The visit is still counted for '+what);
     await page.navigate('about');
     assert.equal(page.slot(),'','No count appears later for '+what);
   }
@@ -251,9 +259,9 @@ process.on('exit',() => {
   // The About page says what is sent, in both languages.
   {
     const english = (await loaded({route:'about'})).html,greek = (await loaded({route:'about',lang:'el'})).html;
-    for(const text of [NOTE,'notifies GoatCounter, a visitor-statistics service, once each time it is opened','it does not say which athlete, team or competition you look at','GoatCounter sets no cookies and stores nothing in your browser','it receives your IP address and your browser\'s details','The page also reads from GoatCounter the number of visits counted so far','GDPR Article 6(1)(f)','Do Not Track or Global Privacy Control','<a class="source-link" href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">GoatCounter privacy policy</a>'])
+    for(const text of [NOTE,'notifies GoatCounter, a visitor-statistics service, once each time it is opened and once for each kind of page you open','says only that the site or that kind of page was opened','it does not say which athlete, team or competition you look at','GoatCounter sets no cookies and stores nothing in your browser','it receives your IP address and your browser\'s details','The page also reads from GoatCounter the number of visits counted so far','GDPR Article 6(1)(f)','Do Not Track or Global Privacy Control','<a class="source-link" href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">GoatCounter privacy policy</a>'])
       assert(english.includes(text),'The English note must say: '+text);
-    for(const text of ['<h2>Μέτρηση επισκέψεων</h2>','δεν δηλώνει ποιον αθλητή, ποια ομάδα ή ποια διοργάνωση βλέπετε','δεν χρησιμοποιεί cookies','Η σελίδα διαβάζει επίσης από την GoatCounter τον αριθμό των επισκέψεων','άρθρο 6 παρ. 1 στοιχ. στ΄ ΓΚΠΔ','Do Not Track ή Global Privacy Control','>Πολιτική απορρήτου της GoatCounter</a>'])
+    for(const text of ['<h2>Μέτρηση επισκέψεων</h2>','μία φορά για κάθε είδος σελίδας που ανοίγετε','δηλώνει μόνο ότι ανοίχτηκε ο ιστότοπος ή αυτό το είδος σελίδας','δεν δηλώνει ποιον αθλητή, ποια ομάδα ή ποια διοργάνωση βλέπετε','δεν χρησιμοποιεί cookies','Η σελίδα διαβάζει επίσης από την GoatCounter τον αριθμό των επισκέψεων','άρθρο 6 παρ. 1 στοιχ. στ΄ ΓΚΠΔ','Do Not Track ή Global Privacy Control','>Πολιτική απορρήτου της GoatCounter</a>'])
       assert(greek.includes(text),'The Greek note must say: '+text);
     assert(english.indexOf('Coverage limitations')<english.indexOf(NOTE) && english.indexOf(NOTE)<english.indexOf('data-export="data"'),'The note belongs to the About text, before its links');
   }
@@ -285,5 +293,5 @@ process.on('exit',() => {
     assert(page.html.includes(NOTE) && !page.html.includes('The page also reads from GoatCounter'),'The note then leaves out the footer count');
   }
   finished=true;
-  console.log('Passed visit counting: one request per load to the root path, referrer trimming, host and do-not-track gates, footer count and About note.');
+  console.log('Passed visit counting: one request per load to the root path, one per kind of page by name alone, referrer trimming, host and do-not-track gates, footer count and About note.');
 })().catch(error => {console.error(error);process.exitCode=1;});

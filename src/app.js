@@ -128,8 +128,10 @@ window.pofepaReady = (async () => {
   const CHANGELOG_URL='https://github.com/thanospolimeridis/pofepa-stats/blob/main/CHANGELOG.md';
   const versionTag=()=>db.version?' · '+external(CHANGELOG_URL,'v'+db.version,'source-link version-link'):'';
   // Visit counting through GoatCounter (README, "Visit counter"). The hosted page tells
-  // https://VISITS_CODE.goatcounter.com once per load that the site was opened: always as the
-  // path "/", never the route, so the counter cannot tell which athlete or team was viewed.
+  // https://VISITS_CODE.goatcounter.com once per load that the site was opened, as the path "/",
+  // and once per load for each kind of page opened, as "/section/NAME" with a name from
+  // VISIT_SECTIONS. The route's id and filters are never sent, so the counter cannot tell which
+  // athlete or team was viewed.
   // An empty VISITS_CODE switches counting off. Nothing is sent from the offline edition, from
   // a copy served anywhere but VISITS_HOST, or from a browser that asks not to be tracked.
   const VISITS_CODE='pofepa-stats';
@@ -153,6 +155,16 @@ window.pofepaReady = (async () => {
       try{const page=new URL(document.referrer);if(/^https?:$/.test(page.protocol)&&page.hostname!==location.hostname)from=page.origin+page.pathname;}catch{/* No referring page. */}
       new Image().src=`https://${VISITS_CODE}.goatcounter.com/count?p=/${from?'&r='+encodeURIComponent(from):''}&rnd=${Math.random().toString(36).slice(2,8)}`;
     }catch{/* Counting must never keep the archive from opening. */}
+  }
+  // The kinds of page counted, by route name. A route that is not listed here is not reported.
+  const VISIT_SECTIONS=new Set(['home','latest','matches','players','player','rankings','events','event','fixture','team','h2h','records','following','about']);
+  const sectionsCounted=new Set();
+  function countSection(name){
+    try{
+      if(!VISIT_SECTIONS.has(name)||sectionsCounted.has(name)||!visitsHere()||typeof Image!=='function')return;
+      sectionsCounted.add(name);
+      new Image().src=`https://${VISITS_CODE}.goatcounter.com/count?p=/section/${name}&rnd=${Math.random().toString(36).slice(2,8)}`;
+    }catch{/* Counting must never keep a page from opening. */}
   }
   let visitTotal=0;
   function visitsTag(){
@@ -184,7 +196,7 @@ window.pofepaReady = (async () => {
   function visitsNote(){
     if(!visitsOn())return '';
     return `<h2>${L('Μέτρηση επισκέψεων','Visit counting')}</h2><p>${
-      L('Για να φαίνεται πόσο χρησιμοποιείται το αρχείο, η σελίδα ειδοποιεί την υπηρεσία στατιστικών επισκεψιμότητας GoatCounter μία φορά σε κάθε άνοιγμά της. Το αίτημα δηλώνει μόνο ότι ο ιστότοπος ανοίχτηκε και, αν ήρθατε από σύνδεσμο σε άλλον ιστότοπο, τη διεύθυνση εκείνης της σελίδας· δεν δηλώνει ποιον αθλητή, ποια ομάδα ή ποια διοργάνωση βλέπετε. Η GoatCounter δεν χρησιμοποιεί cookies και δεν αποθηκεύει τίποτα στον browser σας. Μαζί με το αίτημα λαμβάνει τη διεύθυνση IP σας και στοιχεία του browser σας, και από αυτά καταγράφει μια τοποθεσία (όπως τη χώρα), τον browser, το λειτουργικό σύστημα και τη γλώσσα. Σύμφωνα με την πολιτική απορρήτου της, η διεύθυνση IP δεν γράφεται ποτέ σε δίσκο: κρατείται στη μνήμη έως οκτώ ώρες, ώστε η ίδια επίσκεψη να μη μετριέται δύο φορές. Τα στοιχεία τηρούνται ως σύνολα, σε διακομιστές στη Φινλανδία και τη Γερμανία.',"To show how much the archive is used, the page notifies GoatCounter, a visitor-statistics service, once each time it is opened. The request says only that the site was opened and, if you followed a link from another site, the address of that page; it does not say which athlete, team or competition you look at. GoatCounter sets no cookies and stores nothing in your browser. With the request it receives your IP address and your browser's details, and from them it records a location (such as the country), the browser, the operating system and the language. Its privacy policy says that the IP address is never written to disk: it is held in memory for up to eight hours so that the same visit is not counted twice. The figures are kept as totals, on servers in Finland and Germany.")}${
+      L('Για να φαίνεται πόσο χρησιμοποιείται το αρχείο, η σελίδα ειδοποιεί την υπηρεσία στατιστικών επισκεψιμότητας GoatCounter μία φορά σε κάθε άνοιγμά της και μία φορά για κάθε είδος σελίδας που ανοίγετε (όπως οι Κατατάξεις ή η σελίδα ενός αθλητή). Το αίτημα δηλώνει μόνο ότι ανοίχτηκε ο ιστότοπος ή αυτό το είδος σελίδας και, αν ήρθατε από σύνδεσμο σε άλλον ιστότοπο, τη διεύθυνση εκείνης της σελίδας· δεν δηλώνει ποιον αθλητή, ποια ομάδα ή ποια διοργάνωση βλέπετε. Η GoatCounter δεν χρησιμοποιεί cookies και δεν αποθηκεύει τίποτα στον browser σας. Μαζί με το αίτημα λαμβάνει τη διεύθυνση IP σας και στοιχεία του browser σας, και από αυτά καταγράφει μια τοποθεσία (όπως τη χώρα), τον browser, το λειτουργικό σύστημα και τη γλώσσα. Σύμφωνα με την πολιτική απορρήτου της, η διεύθυνση IP δεν γράφεται ποτέ σε δίσκο: κρατείται στη μνήμη έως οκτώ ώρες, ώστε η ίδια επίσκεψη να μη μετριέται δύο φορές. Τα στοιχεία τηρούνται ως σύνολα, σε διακομιστές στη Φινλανδία και τη Γερμανία.',"To show how much the archive is used, the page notifies GoatCounter, a visitor-statistics service, once each time it is opened and once for each kind of page you open (such as Rankings or an athlete's page). The request says only that the site or that kind of page was opened and, if you followed a link from another site, the address of that page; it does not say which athlete, team or competition you look at. GoatCounter sets no cookies and stores nothing in your browser. With the request it receives your IP address and your browser's details, and from them it records a location (such as the country), the browser, the operating system and the language. Its privacy policy says that the IP address is never written to disk: it is held in memory for up to eight hours so that the same visit is not counted twice. The figures are kept as totals, on servers in Finland and Germany.")}${
       visitsShown()?' '+L('Η σελίδα διαβάζει επίσης από την GoatCounter τον αριθμό των επισκέψεων που έχουν μετρηθεί, για να τον δείχνει στο κάτω μέρος της· με το αίτημα αυτό η GoatCounter λαμβάνει ξανά τη διεύθυνση IP σας και στοιχεία του browser σας.',"The page also reads from GoatCounter the number of visits counted so far, to show it at the foot of the page; with that request GoatCounter again receives your IP address and your browser's details."):''} ${
       L('Νομική βάση είναι το έννομο συμφέρον να είναι γνωστό πόσο χρησιμοποιείται το αρχείο (άρθρο 6 παρ. 1 στοιχ. στ΄ ΓΚΠΔ). Δεν στέλνεται τίποτα αν ο browser σας ζητά να μην παρακολουθείται (Do Not Track ή Global Privacy Control).','The legal basis is the legitimate interest in knowing how much the archive is used (GDPR Article 6(1)(f)). Nothing is sent if your browser asks not to be tracked (Do Not Track or Global Privacy Control).')} ${
       external(VISITS_PRIVACY_URL,L('Πολιτική απορρήτου της GoatCounter','GoatCounter privacy policy'))}</p>`;
@@ -2097,7 +2109,7 @@ window.pofepaReady = (async () => {
     syncNav();
     console.error(error);
   }
-  async function render(){const serial=++renderSerial;current=route();document.documentElement.lang=lang;
+  async function render(){const serial=++renderSerial;current=route();document.documentElement.lang=lang;countSection(current.name);
     const pending=prepareView(current);
     if(db.lazy){app.innerHTML=shell(`<p role="status">${L('Φόρτωση αρχείου…','Loading archive…')}</p>`,false);syncNav();}
     let loaded;try{loaded=await pending;}catch(error){if(serial===renderSerial)renderError(error);return;}
