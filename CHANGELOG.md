@@ -5,6 +5,20 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.15.0 — 2026-12-19
+
+- Leave only the where-it-is-kept sentence at the top of the Following page
+- Count and list the athletes tied to a registration or reviewed identity; unlinked names from old sheets appear when searched
+- Open a page for each team fixture, with the two teams' ranked athletes and who has met whom
+- Show who has the best individual record in a league, under its standings
+- A chosen point of an athlete's chart shows its change and that month's matches
+- Athlete and head-to-head pages can be shared as a picture
+- Mark an athlete as "This is me" for a personal card on the home page
+- Search athletes, teams and competitions from a box on every page
+- Count visits per kind of page, by its name alone and never which athlete or team
+- The site can be installed and opens without a connection
+- Keep the share picture checks within the memory the check run allows
+
 ## 0.14.1 — 2026-12-18
 
 - Make the weekly job faster and harder to stop
