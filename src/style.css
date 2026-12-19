@@ -1012,6 +1012,56 @@ select{
   font-size:13px;
   color:var(--muted)
 }
+/* The feedback form: one column of labelled fields, no wider than a comfortable line. */
+.feedback{
+  max-width:680px
+}
+.feedback .field{
+  margin-bottom:18px
+}
+.feedback .field label span,.feedback small,.form-note{
+  font-weight:400;
+  color:var(--muted)
+}
+.feedback small,.form-note{
+  font-size:13px
+}
+.feedback input,.feedback select,.feedback textarea{
+  width:100%
+}
+.feedback textarea{
+  font:inherit;
+  border:1px solid var(--input-line);
+  border-radius:10px;
+  padding:10px 12px;
+  background:var(--paper);
+  color:var(--ink);
+  min-height:160px;
+  line-height:1.5;
+  resize:vertical;
+  touch-action:manipulation
+}
+.feedback button[disabled]{
+  opacity:.6;
+  cursor:default
+}
+.feedback button.primary{
+  margin-bottom:18px
+}
+.feedback-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px
+}
+.form-error{
+  border-left:3px solid var(--loss);
+  background:var(--notice-bg);
+  color:var(--ink);
+  padding:11px 15px;
+  margin:0 0 16px;
+  font-size:14px;
+  font-weight:650
+}
 /* The left side keeps its width, and the links wrap as whole links against the right edge. */
 .footer-inner>div:first-child{
   flex:none

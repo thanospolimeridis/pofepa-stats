@@ -220,6 +220,16 @@ The issue opens with its text already started: the page's address, including its
 
 `tests/report.js` checks every rule above.
 
+## Feedback form
+
+`#feedback` («Σχόλια») lets a visitor send a message about the site: a topic, the text and, if they want a reply, an email address. The page they came from, the release and the language are sent along, and the form says so. A static site cannot receive a message itself, so the browser posts it to [Web3Forms](https://web3forms.com), which forwards it by email to the address its access key was created for. Greek TT Archive has the same form. A wrong result keeps its own route: the form points to the report link, which names the page the visitor came from.
+
+`FEEDBACK_KEY` in `src/app.js` holds the Web3Forms access key. With an empty key the form is off: its page, the footer link and the paragraph on Coverage & sources are absent, and `#feedback` is "Page not found". The key is public by design; it only lets a sender reach the inbox it belongs to. Both editions share the form. The request goes out only when the visitor presses send, and a message that cannot be sent leaves the text in place with a note to try again. A hidden field that only a script fills stops such a message from being sent.
+
+Coverage & sources says what the form sends and what Web3Forms does with it, as that service's privacy policy stated it on 18 December 2026. One of those statements depends on a setting: Web3Forms keeps a form's submissions for three years unless the form's owner changes that in the form's settings, so the sentence "up to three years" holds only while that setting is left at three years or less.
+
+`tests/feedback.js` checks every rule above without sending anything: it answers the page's request itself, with the key as written or, while none is set, one of its own.
+
 ## Test coverage
 
 `COVERAGE=.qa/coverage scripts/check_all.sh` runs the same checks while recording which code they execute into that folder, then prints the share per file (`scripts/code_coverage.py`). Both workflows run the checks this way and show the tables in the run summary. Python is measured by coverage.py, in executable statements of `scripts/`; a script that no check imports counts in full as not run. JavaScript comes from V8's block coverage of `src/*.js`, counted the way c8 counts lines: every line of a file counts, and a line is missed when it lies wholly inside a block that never ran. The two figures are not added up.

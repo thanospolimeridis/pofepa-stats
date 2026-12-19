@@ -1467,7 +1467,7 @@ window.pofepaReady = (async () => {
         L('Περιορισμοί κάλυψης','Coverage limitations')}</h2><p>${
         L('Τα ατομικά αποτελέσματα περιλαμβάνουν τις μηνιαίες λίστες και τα ελεγμένα φύλλα αγώνων. Τα ομαδικά προγράμματα ενημερώνονται ξεχωριστά και μπορεί να έχουν πιο πρόσφατα σκορ. Οι ημερομηνίες ορισμού δεν θεωρούνται ημερομηνίες διεξαγωγής. Οι αμφίσημες γραμμές, οι μη διαθέσιμες περίοδοι και τα μη αναγνώσιμα τμήματα καταγράφονται αναλυτικά παρακάτω. Δεν συμπληρώνουμε κενά με υποθετικούς αγώνες.','Singles coverage includes imported monthly workbooks and reviewed match sheets. Team schedules are collected separately and may have more recent scores. Scheduled deadlines are not treated as actual play dates. Ambiguous rows, missing periods and unparsed document sections are listed below. Gaps are not filled with inferred results.')}</p><h2>${L('Διορθώσεις','Corrections')}</h2><p>${
         L('Αν ένα αποτέλεσμα, ένα όνομα ή μια ομάδα είναι λάθος, στείλτε αναφορά. Η αναφορά είναι δημόσια στο GitHub: μη γράφετε περισσότερα προσωπικά στοιχεία από όσα χρειάζονται.','If a result, a name or a team is wrong, send a report. Reports are public on GitHub: include no more personal detail than needed.')} ${
-        reportTag()}</p>${visitsNote()}<p>${
+        reportTag()}</p>${feedbackNote()}${visitsNote()}<p>${
         external('https://www.pofepa.gr/',L('Ιστότοπος ΠΟΦΕΠΑ','POFΕPA website'))} · ${
         external(db.ranking_index,L('Επίσημο αρχείο κατατάξεων','Official ranking archive'))}</p><button class="button secondary" data-export="data">${
         L('Λήψη δεδομένων (JSON, gzip)','Download dataset (JSON, gzip)')}</button> <button class="button secondary" data-export="matches">${
@@ -1859,6 +1859,78 @@ window.pofepaReady = (async () => {
       `<div class="me-part${part.key==='form'?' me-form':''}${loading&&part.wait?' me-wait':''}" data-me-part="${part.key}"><h3>${
         part.title!=null?E(part.title):part.head}</h3><div class="me-body">${part.body}</div></div>`).join('')}</div></section>`;
   }
+  /* Feedback form (#feedback; README, "Feedback form"). The site has no server, so the browser
+   * posts the message to Web3Forms, which forwards it by email. FEEDBACK_KEY is that service's
+   * access key; it is public by design (all it can do is send mail to its owner). While it is
+   * empty the form, the links to it and its route are absent.
+   */
+  const FEEDBACK_URL='https://api.web3forms.com/submit';
+  const FEEDBACK_KEY='e4632a59-f88d-4593-a338-f8254e0a719f';
+  const FEEDBACK_PRIVACY_URL='https://web3forms.com/privacy';
+  const FEEDBACK_TOPICS=[['idea','Ιδέα ή πρόταση','Idea or suggestion'],['broken','Κάτι δεν λειτουργεί','Something does not work'],
+    ['unclear','Κάτι είναι δυσνόητο ή δύσκολο να βρεθεί','Something is unclear or hard to find'],['other','Κάτι άλλο','Something else']];
+  const feedbackOn=()=>!!FEEDBACK_KEY;
+  // What the visitor has typed lives here, so drawing the page again (a language switch, a failed
+  // send) keeps it. `from` is the page they were on before opening the form; `trap` is a field
+  // people never see.
+  const fb={topic:'idea',message:'',email:'',trap:'',status:'idle',error:'',from:''};
+  const feedbackErrors={
+    empty:['Γράψτε ένα μήνυμα πριν από την αποστολή.','Write a message before sending.'],
+    email:['Η διεύθυνση email δεν φαίνεται σωστή. Διορθώστε την ή αφήστε το πεδίο κενό.','The email address does not look right. Correct it or leave the field empty.'],
+    failed:['Το μήνυμα δεν στάλθηκε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά· το κείμενό σας δεν χάθηκε.','The message was not sent. Check your connection and try again; your text is still here.']};
+  function feedbackPage(){
+    const head=pageHead(L('Πώς να γίνει καλύτερο το αρχείο;','How can the archive be better?'),
+      L('Γράψτε τι λείπει, τι δεν δουλεύει ή τι σας δυσκόλεψε. Κάθε μήνυμα διαβάζεται.','Say what is missing, what does not work or what was hard to find. Every message is read.'));
+    if(fb.status==='sent')return head+`<div class="panel panel-pad feedback" role="status"><h2>${
+      L('Ευχαριστούμε, το μήνυμα στάλθηκε.','Thank you, your message was sent.')}</h2><p>${
+      L('Αν αφήσατε email, η απάντηση θα έρθει εκεί.','If you left an email address, the reply will come there.')}</p><p class="feedback-actions"><button class="button secondary" id="feedback-again" type="button">${
+      L('Νέο μήνυμα','Send another')}</button><a class="button secondary" href="${E(fb.from||'#home')}">${L('Επιστροφή','Go back')}</a></p></div>`;
+    const busy=fb.status==='sending';
+    const page=fb.from?L(`η σελίδα από την οποία ήρθατε (${fb.from}), `,`the page you came from (${fb.from}), `):'';
+    return head+`<form class="panel panel-pad feedback" id="feedback-form" novalidate><div class="field"><label for="fb-topic">${
+      L('Θέμα','Topic')}</label><select id="fb-topic">${
+      FEEDBACK_TOPICS.map(([key,el,en])=>`<option value="${key}"${fb.topic===key?' selected':''}>${L(el,en)}</option>`).join('')}</select></div><div class="field"><label for="fb-message">${
+      L('Το μήνυμά σας','Your message')}</label><textarea id="fb-message" rows="7" maxlength="4000" required>${E(fb.message)}</textarea></div><div class="field"><label for="fb-email">${
+      L('Email για απάντηση','Email for a reply')} <span>(${L('προαιρετικό','optional')})</span></label><input type="email" id="fb-email" autocomplete="email" maxlength="200" value="${
+      E(fb.email)}" aria-describedby="fb-email-note"><small id="fb-email-note">${
+      L('Χρησιμοποιείται μόνο για απάντηση στο μήνυμά σας.','Used only to reply to your message.')}</small></div><div hidden><label for="fb-website">Website</label><input id="fb-website" tabindex="-1" autocomplete="off" value="${
+      E(fb.trap)}"></div>${fb.error?`<p class="form-error" role="alert">${L(...feedbackErrors[fb.error])}</p>`:''}<button class="primary" id="fb-send" type="submit"${busy?' disabled':''}>${
+      busy?L('Αποστολή…','Sending…'):L('Αποστολή','Send feedback')}</button><p class="form-note">${
+      E(L(`Μαζί με το μήνυμα στέλνονται ${page}η έκδοση του ιστότοπου και η γλώσσα. Το μήνυμα παραδίδεται με email μέσω της υπηρεσίας Web3Forms.`,
+        `Sent with your message: ${page}the site version and the language. The message is delivered by email through the Web3Forms service.`))}</p><p class="form-note">${
+      L('Για λάθος αποτέλεσμα:','For a wrong result:')} ${reportTag(fb.from||location.hash||'')}</p></form>`;
+  }
+  // The field at fault, or the button to try again with, gets the keyboard once the page is drawn again.
+  const feedbackFocus=id=>render().then(()=>document.getElementById(id)?.focus?.());
+  function sendFeedback(){
+    if(fb.status==='sending')return;
+    const message=fb.message.trim(),email=fb.email.trim();
+    fb.error=!message?'empty':email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?'email':'';
+    if(fb.error){feedbackFocus(fb.error==='email'?'fb-email':'fb-message');return;}
+    // Only a script fills the hidden field: it gets the thanks and nothing is sent.
+    if(fb.trap){fb.status='sent';fb.message='';render();return;}
+    const topic=FEEDBACK_TOPICS.find(([key])=>key===fb.topic)[2];
+    const body={access_key:FEEDBACK_KEY,subject:'POFEPA Stats feedback: '+topic,from_name:'POFEPA Stats',topic,message,
+      page:fb.from||'(opened directly)',version:db.version||'',language:lang};
+    if(email)body.email=email;
+    fb.status='sending';render();
+    Promise.resolve().then(()=>fetch(FEEDBACK_URL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)}))
+      .then(response=>response.json().then(reply=>{if(!response.ok||!reply||reply.success!==true)throw new Error('Feedback was not accepted');}))
+      .then(()=>{fb.status='sent';fb.message='';},()=>{fb.status='idle';fb.error='failed';})
+      .then(()=>{if(route().name==='feedback')fb.status==='sent'?render().then(focusPage):feedbackFocus('fb-send');});
+  }
+  // What Coverage & sources says about the form: where it is, what it sends and to whom.
+  // Storage, transfers, spam filtering and the three years (the service's own setting for a
+  // form, unless its owner changes it) are as Web3Forms' privacy policy states them (18 Dec 2026).
+  function feedbackNote(){
+    if(!feedbackOn())return '';
+    return `<h2>${L('Σχόλια','Feedback')}</h2><p>${
+      L('Έχετε μια ιδέα για το αρχείο ή βρήκατε κάτι που δεν δουλεύει;','Have an idea for the archive, or found something that does not work?')} ${
+      link('feedback',L('Στείλτε σχόλια','Send feedback'))}</p><p>${
+      L('Η χρήση της φόρμας είναι προαιρετική. Στέλνει το θέμα και το μήνυμά σας, το email σας αν το δώσετε, τη σελίδα από την οποία ήρθατε, την έκδοση του ιστότοπου και τη γλώσσα. Ο browser σας τα στέλνει στην υπηρεσία Web3Forms, που τα προωθεί με email στα εισερχόμενα του διαχειριστή του ιστότοπου. Η Web3Forms λαμβάνει επίσης τη διεύθυνση IP σας και στοιχεία του browser σας. Σύμφωνα με την πολιτική απορρήτου της, μπορεί να διαβιβάσει την IP και το email σε φίλτρα ανεπιθύμητων μηνυμάτων, λειτουργεί από την Ινδία (οι διαβιβάσεις από την ΕΕ βασίζονται σε τυποποιημένες συμβατικές ρήτρες) και διατηρεί τις υποβολές έως τρία χρόνια.',
+        "Using the form is optional. It sends your topic and message, your email address if you give one, the page you came from, the site version and the language. Your browser sends these to Web3Forms, a form-to-email service, which forwards them by email to the site owner's inbox. Web3Forms also receives your IP address and your browser's details. Its privacy policy says that it may pass the IP and email address to spam filters, that it operates from India (transfers from the EU rely on Standard Contractual Clauses) and that it keeps submissions for up to three years.")} ${
+      external(FEEDBACK_PRIVACY_URL,L('Πολιτική απορρήτου της Web3Forms','Web3Forms privacy policy'))}</p>`;
+  }
   function notFound(){
     return pageHead(L('Η σελίδα δεν βρέθηκε','Page not found'))+`<a class="button" href="#home">${
       L('Επιστροφή στην αρχική','Back to overview')}</a>`;
@@ -1877,10 +1949,10 @@ window.pofepaReady = (async () => {
   // written: this page's address, or the public site's when the copy was opened from a file,
   // then the release and the day of its data. Issues are public, so the title names the page
   // by its route and never by what the page is about.
-  function reportTag(){
-    const route=(location.hash||'').replace(/^#/,'').split('?')[0];
+  function reportTag(hash=location.hash||''){
+    const route=hash.replace(/^#/,'').split('?')[0];
     const title=L('Αναφορά προβλήματος','Problem report')+(route?' · '+route:'');
-    const lines=[L('Σελίδα','Page')+': '+siteBase()+(location.hash||''),
+    const lines=[L('Σελίδα','Page')+': '+siteBase()+hash,
       [db.version?L('Έκδοση','Version')+' v'+db.version:'',L('έλεγχος πηγών','sources checked')+' '+db.coverage.as_of].filter(Boolean).join(' · '),
       '',L('Τι είναι λάθος:','What is wrong:'),''];
     return external(REPORT_URL+'?title='+encodeURIComponent(title)+'&body='+encodeURIComponent(lines.join('\n')),L('Αναφορά προβλήματος','Report a problem'));
@@ -1889,7 +1961,7 @@ window.pofepaReady = (async () => {
     return `<footer class="footer"><div class="wrap footer-inner"><div><b>POFEPA STATS</b>${
       versionTag()}<span id="visit-total">${visitsTag()}</span><br>${
       L('Ανεξάρτητο αρχείο · όχι επίσημη υπηρεσία ΠΟΦΕΠΑ.','Independent archive · not an official POFΕPA service.')}</div><div>${
-      link('about',L('Κάλυψη & πηγές','Coverage & sources'))}${reportTag()}${external('https://www.pofepa.gr/','pofepa.gr')}${
+      link('about',L('Κάλυψη & πηγές','Coverage & sources'))}${reportTag()}${feedbackOn()?link('feedback',L('Σχόλια','Feedback')):''}${external('https://www.pofepa.gr/','pofepa.gr')}${
       external('https://thanospolimeridis.github.io/greek-tt-stats/','Greek TT Archive')}</div></div></footer>`;
   }
   /* Site search: one box in the header of every page. In the side menu (1180px
@@ -2116,7 +2188,7 @@ window.pofepaReady = (async () => {
     if(current.name==='fixture'){const f=fixtureById(current.id);return fixtureOpens(f)?fixtureTitle(f):L('Η σελίδα δεν βρέθηκε','Page not found');}
     const record={player:players,event:events,team:clubs}[current.name]?.get(current.id)?.name;
     if(view===notFound||(['player','event','team'].includes(current.name)&&!record))return L('Η σελίδα δεν βρέθηκε','Page not found');
-    return record||navItems.find(n=>n[0]===current.name)?.[lang==='el'?1:2]||{about:L('Κάλυψη & πηγές','Coverage & sources'),following:L('Ακολουθώ','Following')}[current.name]||'POFEPA Stats';}
+    return record||navItems.find(n=>n[0]===current.name)?.[lang==='el'?1:2]||{about:L('Κάλυψη & πηγές','Coverage & sources'),following:L('Ακολουθώ','Following'),feedback:L('Σχόλια','Feedback')}[current.name]||'POFEPA Stats';}
   let renderSerial=0;
   function renderError(error,reload=false){
     app.innerHTML=shell(`<h1>${
@@ -2127,13 +2199,14 @@ window.pofepaReady = (async () => {
     console.error(error);
   }
   async function render(){const serial=++renderSerial;current=route();document.documentElement.lang=lang;countSection(current.name);
+    if(current.name!=='feedback')fb.from=location.hash||'#home';
     const pending=prepareView(current);
     if(db.lazy){app.innerHTML=shell(`<p role="status">${L('Φόρτωση αρχείου…','Loading archive…')}</p>`,false);syncNav();}
     let loaded;try{loaded=await pending;}catch(error){if(serial===renderSerial)renderError(error);return;}
     if(serial!==renderSerial)return;db.matches=loaded;
 
     const view={
-      home,rankings,players:playerList,player:()=>playerDetail(current.id),matches:matchList,events:eventList,event:()=>eventDetail(current.id),team:()=>teamDetail(current.id),fixture:()=>fixtureDetail(current.id),h2h:compare,about,latest:latestPage,following:followingPage,records:recordsPage
+      home,rankings,players:playerList,player:()=>playerDetail(current.id),matches:matchList,events:eventList,event:()=>eventDetail(current.id),team:()=>teamDetail(current.id),fixture:()=>fixtureDetail(current.id),h2h:compare,about,latest:latestPage,following:followingPage,records:recordsPage,...(feedbackOn()?{feedback:feedbackPage}:{})
     }[current.name]||notFound;
     let body;try{body=view();}catch(error){renderError(error,true);return;}
     document.title=pageTitle(view)+' · POFEPA Stats';
@@ -2155,6 +2228,8 @@ window.pofepaReady = (async () => {
   }
   let searchTimer;
   app.addEventListener('input',event=>{
+    const typed={'fb-message':'message','fb-email':'email','fb-website':'trap'}[event.target.id];
+    if(typed){fb[typed]=event.target.value;return;}
     if(event.target.matches('input[data-filter]')){
       clearTimeout(searchTimer);
       const {filter}=event.target.dataset,value=event.target.value;
@@ -2175,6 +2250,7 @@ window.pofepaReady = (async () => {
     },150);
   });
   app.addEventListener('change',event=>{
+    if(event.target.id==='fb-topic'){if(FEEDBACK_TOPICS.some(([key])=>key===event.target.value))fb.topic=event.target.value;return;}
     if(event.target.matches('select[data-draw-zoom]')){
       const image=document.getElementById('draw-canvas-'+event.target.dataset.drawZoom);
       image.style.width=event.target.value==='fit'?'100%':Math.round(Number(image.dataset.width)*Number(event.target.value))+'px';
@@ -2242,6 +2318,7 @@ window.pofepaReady = (async () => {
     if(button.classList?.contains('nav-more')){toggleNav(button);return;}
     if(button.id==='retry')render();
     if(button.id==='reload')location.reload();
+    if(button.id==='feedback-again'){fb.status='idle';render().then(focusPage);return;}
     if(button.id==='lang'){lang=lang==='el'?'en':'el';try{localStorage.setItem('pofepa-lang',lang);}catch{}render();}
     if(button.dataset.page!==undefined){
       const key=button.dataset.pageKey||'page',athlete=current.name==='player',rounds=current.name==='event'&&events.get(current.id)?.kind==='fixtures';
@@ -2260,6 +2337,7 @@ window.pofepaReady = (async () => {
     if(button.dataset.export)exportData(button.dataset.export,button.dataset.id);
   });
   app.addEventListener('submit',event=>{event.preventDefault();const form=event.target;
+    if(form.id==='feedback-form'){sendFeedback();return;}
     if(form.id==='home-search')location.hash=href('players',{q:new FormData(form).get('q')}).slice(1);
     if(form.id==='compare-form'){const a=pickedPlayer(form,'p1'),b=pickedPlayer(form,'p2');
       if(!a||!b||a.id===b.id){
@@ -2316,7 +2394,7 @@ window.pofepaReady = (async () => {
   // Announce the new page to screen readers and start keyboard focus there.
   function focusPage(){if(document.activeElement?.id==='site-search')return;const target=app.querySelector?.('main h1')||app.querySelector?.('main');if(!target)return;
     if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}
-  window.addEventListener('hashchange',()=>{clearTimeout(searchTimer);currentEntry=historyEntry();const top=scrollPositions.get(currentEntry)||0;
+  window.addEventListener('hashchange',()=>{clearTimeout(searchTimer);currentEntry=historyEntry();if(fb.status==='sent')fb.status='idle';fb.error='';const top=scrollPositions.get(currentEntry)||0;
     if(!top)window.scrollTo(0,0);render().then(()=>{window.scrollTo(0,top);focusPage();});});
   // The bundled typeface is wider than a fallback: measure the menu again once it is in.
   document.fonts?.ready?.then?.(syncNav);
