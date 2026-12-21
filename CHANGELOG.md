@@ -5,6 +5,10 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.17.1 — 2026-12-21
+
+- Update data from the source site (2026-12-21)
+
 ## 0.17.0 — 2026-12-20
 
 - A feedback form («Σχόλια») on every page forwards messages by email
