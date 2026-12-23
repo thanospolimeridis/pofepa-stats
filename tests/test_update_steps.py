@@ -269,11 +269,15 @@ class MainTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.dir)
         self.cache, self.staging = self.dir / 'capture', self.dir / '.update'
         self.cache.mkdir()
-        self.staging.mkdir()
         self.found = report()
         self.applied = []
         self.order = []
-        for patch in (mock.patch.object(update, 'check', side_effect=lambda *args: self.found),
+        def inspect(cache, stage, *args):
+            update.start_stage(stage, cache)
+            return self.found
+        for patch in (mock.patch.object(update, 'check', side_effect=inspect),
+                      mock.patch.object(update, 'backup'),
+                      mock.patch.object(update, 'changed_paths', return_value=[]),
                       mock.patch.object(update, 'apply', side_effect=self.apply),
                       mock.patch.object(update, 'commit', side_effect=lambda *a: self.order.append('commit') or True),
                       mock.patch.object(update, 'finish', side_effect=lambda *a: self.order.append('finish') or 2),
@@ -304,6 +308,16 @@ class MainTests(unittest.TestCase):
         self.assertEqual(code, update.NEWS)
         self.assertIn('2026-2027 · Α1 (changed): 1 new results', out)
         self.assertEqual(self.applied, [])
+
+    def test_preview_keeps_held_sources_and_any_previous_stage(self):
+        self.staging.mkdir()
+        (self.staging / 'notes').write_text('still needed')
+        self.found = report(self.HELD)
+        with mock.patch.object(update, 'hold') as hold:
+            self.assertEqual(self.main('--check')[0], 0)
+            hold.assert_not_called()
+        self.assertEqual((self.staging / 'notes').read_text(), 'still needed')
+        self.assertEqual(list(self.cache.iterdir()), [])
 
     def test_nothing_to_apply_clears_the_staging_folder(self):
         self.found = report(self.HELD)

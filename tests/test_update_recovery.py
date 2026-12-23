@@ -132,8 +132,7 @@ class Recovery(unittest.TestCase):
 
     def check(self, cache_dir, staging, *args):
         """What check() leaves: the new copy staged, the report returned."""
-        if staging.exists():
-            shutil.rmtree(staging)
+        update.start_stage(staging, cache_dir)
         (staging / 'sources').mkdir(parents=True)
         if any(c['url'] == LEAGUE for c in self.report['changes']):
             (staging / 'sources' / NAME).write_bytes(NEW)
@@ -203,8 +202,9 @@ class ApplyInterruptedTests(Recovery):
     def test_when_the_tests_fail(self):
         failing = mock.Mock(returncode=1, stderr='FAILED (failures=1)')
         argv = ['update.py', '--cache', str(self.cache), '--staging', str(self.staging), '--commit']
-        with mock.patch.object(update.subprocess, 'run', wraps=subprocess.run) as run:
-            run.side_effect = lambda args, **kw: failing if 'unittest' in args else subprocess.run(args, **kw)
+        real_run = subprocess.run
+        with mock.patch.object(update.subprocess, 'run', wraps=real_run) as run:
+            run.side_effect = lambda args, **kw: failing if 'unittest' in args else real_run(args, **kw)
             with mock.patch.object(sys, 'argv', argv), mock.patch('sys.stdout', new_callable=io.StringIO) as out:
                 self.assertEqual(update.main(), 1)
         self.assertIn('The unit tests fail', out.getvalue())
@@ -312,6 +312,27 @@ class FinishInterruptedTests(Recovery):
         self.assertEqual((self.cache / NAME).read_bytes(), NEW)
         self.assertTrue(self.in_step())
         self.assertNotIn('Update data from the source site', self.git('log', '-1', '--format=%s'))
+
+    def test_a_later_readme_edit_is_never_swept_into_recovery(self):
+        with mock.patch.object(update, 'commit', side_effect=Stopped('killed')):
+            with self.assertRaises(Stopped):
+                self.main('--commit')
+        note = self.root / 'README.md'
+        note.write_text('work in progress')
+        code, out = self.main('--commit')
+        self.assertEqual(code, 0)
+        self.assertIn('not committed', out)
+        self.assertTrue(self.in_step())
+        self.assertEqual(note.read_text(), 'work in progress')
+        self.assertEqual(self.git('log', '-1', '--format=%s').strip(), 'start')
+
+    def test_unrelated_changes_are_left_alone_before_a_new_commit(self):
+        (self.root / 'README.md').write_text('my notes')
+        code, out = self.main('--commit')
+        self.assertEqual(code, 1)
+        self.assertIn('Uncommitted update files', out)
+        self.assertFalse(self.staging.exists())
+        self.assertEqual((self.root / 'README.md').read_text(), 'my notes')
 
     def test_a_check_only_run_does_not_touch_a_waiting_update(self):
         with mock.patch.object(update, 'commit', side_effect=Stopped('killed')):

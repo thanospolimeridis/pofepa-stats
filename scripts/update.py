@@ -70,7 +70,12 @@ import fcntl
 import hashlib
 import json
 from pathlib import Path
-import shutil
+import os
+import re
+import tempfile
+import uuid
+from contextlib import contextmanager, ExitStack
+import recovery
 import subprocess
 import sys
 import time
@@ -162,10 +167,139 @@ def fixture_changes(before, after):
     return {k: v for k, v in counts.items() if v}
 
 
+OWNER = '.pofepa-stage.json'
+
+
+def staging_path(staging, cache):
+    # Reject symlinks before resolving them, including links inside the project.
+    # macOS /tmp and /var themselves can be aliases of /private paths.
+    path = staging.resolve()
+    roots = [ROOT.resolve(), cache.resolve(), Path.home().resolve()]
+    if staging.is_symlink() or any(p.is_symlink() and str(p) not in ('/tmp', '/var') for p in staging.absolute().parents):
+        raise Stop(f'Symbolic link in staging path: {staging}')
+    if any(p.is_relative_to(path) for p in roots) or any(path.is_relative_to(p) for p in
+           (roots[1], recovery.store_for(cache), *(roots[0] / n for n in
+           ('.git', 'data', 'src', 'scripts', 'docs', 'tests', 'designs', 'capture', '.github')))):
+        raise Stop(f'Protected staging path: {path}')
+    return path
+
+
+def owner(staging, cache):
+    staging_path(staging, cache)
+    marker = staging / OWNER
+    try:
+        if marker.is_symlink():
+            raise ValueError()
+        record = json.loads(marker.read_text())
+        if (record['root'] != str(ROOT.resolve()) or record['path'] != str(staging.resolve())
+                or record['cache'] != str(cache.resolve()) or not re.fullmatch('[a-f0-9]{32}', record['id'])):
+            raise ValueError()
+        return record
+    except (OSError, KeyError, TypeError, ValueError):
+        raise Stop(f'Unrecognized staging directory, left untouched: {staging}') from None
+
+
+def stage_files(staging):
+    files = {}
+    for path in staging.rglob('*'):
+        if path.is_symlink() or not (path.is_file() or path == staging / 'sources' and path.is_dir()):
+            raise Stop(f'Unexpected staging entry: {path}')
+        if path.is_file() and path != staging / OWNER:
+            if path.parent == staging and path.name not in {
+                APPLIED, 'report.json', 'control.json', 'control.log', 'new.json', 'new.log', 'merged.json'
+            }:
+                raise Stop(f'Unexpected staging file, left untouched: {path}')
+            files[path.relative_to(staging).as_posix()] = recovery.digest(path)
+    return files
+
+
+def output_hashes():
+    """Only the files produced by this run may be committed during recovery."""
+    hashes = {}
+    for name in UPDATE_PATHS:
+        path = ROOT / name
+        for item in path.rglob('*') if path.is_dir() else [path]:
+            if item.is_symlink():
+                raise Stop(f'Unexpected symlink in update output: {item}')
+            if item.is_file():
+                hashes[item.relative_to(ROOT).as_posix()] = recovery.digest(item)
+    return hashes
+
+
+def seal(staging, cache):
+    record = owner(staging, cache)
+    record['files'] = stage_files(staging)
+    if (staging / APPLIED).exists():
+        record['outputs'] = output_hashes()
+    with (staging / (OWNER + '.new')).open('x') as pending:
+        json.dump(record, pending)
+    Path(pending.name).replace(staging / OWNER)
+
+
+def verify_stage(staging, cache):
+    record = owner(staging, cache)
+    if record.get('files') != stage_files(staging):
+        raise Stop(f'Incomplete or modified staging area, left untouched: {staging}')
+    return record
+
+
+def discard_stage(staging, cache):
+    record = verify_stage(staging, cache)
+    # Delete only the recorded files. A late arrival will prevent rmdir.
+    for name in record['files']:
+        (staging / name).unlink()
+    if (staging / 'sources').exists():
+        (staging / 'sources').rmdir()
+    (staging / OWNER).unlink()
+    staging.rmdir()
+
+
+def start_stage(staging, cache):
+    staging_path(staging, cache)
+    if staging.exists():
+        record = owner(staging, cache)
+        if (staging / APPLIED).exists():
+            raise Stop(f'An interrupted update is waiting in {staging}')
+        # A previous failed check may contain useful diagnostics. Never recursively clear it.
+        aside = staging.with_name(staging.name + '-discarded-' + record['id'])
+        if aside.exists():
+            raise Stop(f'Already exists: {aside}')
+        staging.rename(aside)
+        log(f'Kept previous staging directory in {aside}')
+    staging.mkdir(parents=True, mode=0o700)
+    (staging / OWNER).write_text(json.dumps(dict(root=str(ROOT.resolve()), cache=str(cache.resolve()),
+                                               path=str(staging.resolve()), id=uuid.uuid4().hex)))
+
+
+def backup(cache):
+    try:
+        manifest = recovery.create(ROOT, cache)
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        raise Stop(f'Cannot verify recovery snapshot: {error}') from error
+    log(f'Verified recovery snapshot: {manifest}')
+
+
+@contextmanager
+def locked_cache(cache, inspect=False):
+    # A directory lock coordinates readers on a fresh archive without creating a file.
+    # The existing file lock also excludes older updater versions.
+    try:
+        with ExitStack() as stack:
+            fd = os.open(cache, os.O_RDONLY | os.O_DIRECTORY)
+            stack.callback(os.close, fd)
+            lock = cache / '.update.lock'
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if not inspect or lock.exists():
+                stream = stack.enter_context(lock.open('rb' if inspect else 'ab'))
+                fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            yield
+    except BlockingIOError:
+        sys.exit('Another update is using this cache; try again when it has finished.')
+
+
 def check(cache_dir, staging, newest_seasons=2, deep=False, catalog=None):
     """Fetch what can change, keep only what did, and describe it."""
-    if staging.exists():
-        shutil.rmtree(staging)
+    start_stage(staging, cache_dir)
     overlay = staging / 'sources'
     overlay.mkdir(parents=True)
     base, live = Cache(cache_dir, offline=True), Cache(overlay)
@@ -304,7 +438,12 @@ def unstage_index(report, overlay, books, index, keep_index=False):
     """Take a ranking index change, and the new workbooks only it links, out of the update."""
     dependent = {b['url'] for b in books if b['filename'] in index['new_workbooks']}
     items = [c for c in report['changes'] if c['kind'] == 'workbook' and c['url'] in dependent]
-    for item in items if keep_index else [index, *items]:
+    if keep_index:
+        # Keep the new bytes for comparison alongside the held ranking index.
+        for item in items:
+            item.update(held=item['url'].rsplit('/', 1)[-1], waiting_for_index=True)
+        return
+    for item in [index, *items]:
         report['changes'].remove(item)
         name = 'rankings.html' if item is index else item['url'].rsplit('/', 1)[-1]
         for path in (overlay / name, overlay / (name + '.meta.json')):
@@ -315,6 +454,13 @@ def pinned_by_reviews():
     """Catalog ids the reviewed match sheets name (players and identity matches), with the sheets naming each."""
     pins, path = {}, ROOT / 'data/match-sheet-reviews.json'
     for url, review in (json.loads(path.read_text()) if path.exists() else {}).items():
+        for correction in review.get('corrections', []):
+            pins.setdefault(correction['match'], set()).add(url)
+            for state in ('before', 'after'):
+                for side in ('p1', 'p2'):
+                    pid = correction.get(state, {}).get(side, '')
+                    if pid.startswith('u-'):
+                        pins.setdefault(pid, set()).add(url)
         for person in review.get('players', {}).values():
             for key in ('id', 'identity_match'):
                 if person.get(key):
@@ -332,27 +478,43 @@ def withhold_for_reviews(report, overlay, old_books, books, catalog):
     call; until then the old index stays and the rest of the update goes ahead.
     """
     index = next((c for c in report['changes'] if c['kind'] == 'index'), None)
-    if index is None or not index['removed_workbooks']:
+    removed = set(index['removed_workbooks']) if index else set()
+    changed = {c['url']: c for c in report['changes'] if c['kind'] == 'workbook' and not c['new']}
+    books_by_url = {b['url']: b['filename'] for b in old_books}
+    if not removed and not changed:
         return
-    leaving = {b['url']: b['filename'] for b in old_books if b['filename'] in index['removed_workbooks']}
     pins = pinned_by_reviews()
-    if not leaving or not pins:
+    if not pins:
         return
     catalog = catalog if catalog is not None else load()
     source_of = {s['id']: s['url'] for s in catalog['sources']}
-    used, sheets = set(), set()
-    for match in catalog['matches']:
+    affected = {}
+    def inspect(match):
         url = source_of.get(match['source'])
-        if url not in leaving:
-            continue
+        if url not in books_by_url or (url not in changed and books_by_url[url] not in removed):
+            return
         for record in (match['id'], *(p for p in (match['p1'], match['p2']) if p.startswith('u-'))):
             if record in pins:
-                used.add(leaving[url])
-                sheets |= pins[record]
-    if not used:
-        return
-    unstage_index(report, overlay, books, index, keep_index=True)
-    index.update(held='rankings.html', held_workbooks=sorted(used), held_sheets=sorted(sheets))
+                affected.setdefault(url, {})[record] = sorted(pins[record])
+    for match in catalog['matches']:
+        inspect(match)
+        for entry in match.get('sheet_corrections', []):
+            inspect(entry['match'])
+    for fixture in catalog.get('fixtures', []):
+        for entry in fixture.get('excluded_workbook_results', []):
+            inspect(entry['match'])
+    leaving = {}
+    for url, records in affected.items():
+        name = books_by_url[url]
+        if url in changed:
+            changed[url].update(held=name, held_records=records,
+                                held_sheets=sorted({s for sheets in records.values() for s in sheets}))
+        if name in removed:
+            leaving[name] = records
+    if leaving:
+        unstage_index(report, overlay, books, index, keep_index=True)
+        index.update(held='rankings.html', held_workbooks=sorted(leaving), held_records=leaving,
+                     held_sheets=sorted({s for rec in leaving.values() for sheets in rec.values() for s in sheets}))
 
 
 FIXTURE_LABELS = {'results': 'new results', 'scores_changed': 'changed scores', 'sheet_links': 'new match-sheet links',
@@ -396,6 +558,11 @@ def describe(report):
         elif item['kind'] == 'season':
             extra = [f'{len(v)} {k.replace("_", " ")}' for k, v in item.items() if k.endswith('_links') and v]
             lines.append(f'  Season page {item["label"]} ({state}): {", ".join(extra) or "regional headings changed"}')
+        elif item.get('waiting_for_index'):
+            lines.append(f'  Workbook {item["label"]} ({state}; held with the ranking index)')
+        elif item['kind'] == 'workbook' and item.get('held'):
+            lines.append(f'  Workbook {item["label"]} (changed; held for review of {len(item["held_records"])} '
+                         f'referenced records in {len(item["held_sheets"])} sheets)')
         elif item.get('held'):
             lines.append(f'  Document {item["label"]} ({state}; held for a {"new " if state == "changed" else ""}visual review)')
         else:
@@ -420,6 +587,8 @@ def hold(report, staging, cache_dir):
     overlay, folder = staging / 'sources', cache_dir / 'held'
     for item in report['changes']:
         if item.get('held'):
+            if folder.is_symlink() or Path(item['held']).name != item['held']:
+                raise Stop('Unsafe held source location')
             folder.mkdir(exist_ok=True)
             for name in (item['held'], item['held'] + '.meta.json'):
                 if (overlay / name).exists():
@@ -680,13 +849,15 @@ def apply(report, cache_dir, staging, as_of, run_tests=True):
         raise
     (staging / APPLIED).write_text(json.dumps({'report': report, 'delta': delta, 'removed': removed},
                                               ensure_ascii=False) + '\n', encoding='utf-8')
+    seal(staging, cache_dir)
     return delta, unclassified, removed
 
 
 def finish(staging, cache_dir):
     """Move the staged sources into capture/; safe to repeat after an interruption."""
+    verify_stage(staging, cache_dir)
     moved = promote(staging / 'sources', cache_dir) if (staging / 'sources').exists() else 0
-    shutil.rmtree(staging)
+    discard_stage(staging, cache_dir)
     return moved
 
 
@@ -697,6 +868,7 @@ def resume(staging, cache_dir, commit_it):
     """
     if not (staging / APPLIED).exists():
         return None
+    sealed = verify_stage(staging, cache_dir)
     record = json.loads((staging / APPLIED).read_text(encoding='utf-8'))
     catalog, merged = load(), load(staging / 'merged.json')
     recorded = lambda data: {s['url']: s['sha256'] for s in data['sources']}
@@ -709,9 +881,10 @@ def resume(staging, cache_dir, commit_it):
                 f'(delete it once you have looked).')
     # The same sources: moving them in puts capture/ in step with the catalog.
     # Only the update's own catalog is committed under the update's message.
-    committed = commit_it and catalog == merged and commit(record['report'], record['delta'], record.get('removed', []))
+    intact = catalog == merged and sealed.get('outputs') == output_hashes()
+    committed = commit_it and intact and commit(record['report'], record['delta'], record.get('removed', []))
     moved = finish(staging, cache_dir)
-    note = '' if catalog == merged or not commit_it else ' The catalog has other changes since, so it was not committed.'
+    note = '' if intact or not commit_it else ' The update has other changes since, so it was not committed.'
     return (f'Finished an interrupted update: {"committed it and " if committed else ""}'
             f'moved {moved} fetched sources into {cache_dir}.{note}')
 
@@ -758,13 +931,13 @@ def main():
     parser.add_argument('--repair', action='store_true', help='put back the recorded copies of out-of-step sources in capture/')
     args = parser.parse_args()
     cache_dir = args.cache.resolve()
-    with open(cache_dir / '.update.lock', 'w') as lock:
+    if args.check and (args.repair or args.commit):
+        parser.error('--check cannot be combined with --repair or --commit')
+    with locked_cache(cache_dir, args.check):
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            sys.exit('Another update is using this cache; try again when it has finished.')
-        try:
+            args.staging = staging_path(args.staging, cache_dir)
             if args.repair:
+                backup(cache_dir)
                 restored, unrepairable = repair(load(), cache_dir)
                 log(f'Put back {len(restored)} recorded source(s) in {cache_dir}.')
                 for line in unrepairable:
@@ -772,21 +945,35 @@ def main():
                 return 1 if unrepairable else 0
             if (args.staging / APPLIED).exists() and args.check:
                 raise Stop(f'An interrupted update is waiting in {args.staging}; run update.py without --check to finish it.')
+            if args.check:
+                catalog = load()
+                require_in_step(catalog, cache_dir)
+                with tempfile.TemporaryDirectory(prefix='pofepa-inspect-') as tmp:
+                    report = check(cache_dir, Path(tmp) / 'stage', 10 ** 6 if args.all_seasons else args.seasons,
+                                   args.deep, catalog)
+                    log(describe(report))
+                    return NEWS if applicable(report) else 0
             finished = resume(args.staging, cache_dir, args.commit)
             if finished:
                 log(finished)
+            if args.commit and changed_paths():
+                if finished:
+                    log('The working files have edits. Stopping before checking for further changes.')
+                    return 0
+                raise Stop('Uncommitted update files would be included in this commit. Inspect them first.')
             catalog = load()
             require_in_step(catalog, cache_dir)
             report = check(cache_dir, args.staging, 10 ** 6 if args.all_seasons else args.seasons, args.deep, catalog)
             log(describe(report))
-            if args.check:
-                return NEWS if applicable(report) else 0
+            if report['changes']:
+                backup(cache_dir)
             hold(report, args.staging, cache_dir)
             for item in report['changes']:
                 if item.get('held'):
                     log(f'Held for review: {item["url"]}\n  new copy: {item["held"]}')
             if not applicable(report):
-                shutil.rmtree(args.staging)
+                seal(args.staging, cache_dir)
+                discard_stage(args.staging, cache_dir)
                 return 0
             delta, unclassified, removed = apply(report, cache_dir, args.staging, args.as_of, not args.no_tests)
         except Stop as error:

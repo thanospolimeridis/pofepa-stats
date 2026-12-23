@@ -10,9 +10,8 @@ The job runs in its own clone of the repository on `develop` (by default next to
 checkout, named pofepa-stats-updater), and reads and extends this checkout's capture/.
 A run:
 
-1. brings the clone to origin/develop: it discards data changes an update left when it was
-   stopped before its tests passed (update.py finishes one stopped later), drops a release
-   whose push failed so it is cut again, and stops if anything else is there; when the
+1. brings the clone to origin/develop: it preserves unexpected edits,
+   finishes verified pending work, and resumes only a release the job recorded; when the
    fast-forward brings a new version of this script, the run starts again with it;
 2. runs `scripts/update.py --commit` against the shared capture/;
 3. runs every check (`scripts/check_all.sh`) and pushes `develop`;
@@ -247,34 +246,72 @@ def notify(title, text):
 
 # ---------------------------------------------------------------- the run
 
+def binding(clone, main):
+    """Only a standalone job checkout with the same fetch and push remote may run unattended."""
+    clone, main = clone.resolve(), main.resolve()
+    gitdir = clone / '.git'
+    if (clone == main or clone.is_relative_to(main) or main.is_relative_to(clone)
+            or not gitdir.is_dir() or gitdir.is_symlink() or not (main / '.git').exists()):
+        raise Stop('Use a separate updater clone, with --main pointing to the development checkout.')
+    def read(repo, *args):
+        return subprocess.run(['git', *args], cwd=repo, check=True, capture_output=True, text=True).stdout.strip()
+    remote = read(main, 'remote', 'get-url', 'origin')
+    if not remote or read(clone, 'remote', 'get-url', 'origin') != remote or read(
+            clone, 'remote', 'get-url', '--push', '--all', 'origin') != remote:
+        raise Stop('The updater remote does not match the development checkout.')
+    hook = clone / read(clone, 'rev-parse', '--git-path', 'hooks/pre-push')
+    if hook.resolve() != gitdir / 'hooks/pre-push' or hook.is_symlink():
+        raise Stop('The updater has a custom hook path. Check its release protection.')
+    return gitdir / 'pofepa-updater.json', hook, dict(main=str(main), clone=str(clone), remote=remote)
+
+
+def configure_clone(clone, main, install=False):
+    marker, hook, expected = binding(clone, main)
+    source = clone / 'scripts/hooks/pre-push'
+    if install and not hook.exists():
+        hook.parent.mkdir(exist_ok=True)
+        with hook.open('xb') as stream:
+            stream.write(source.read_bytes())
+        hook.chmod(0o755)
+    if not hook.is_file() or hook.read_bytes() != source.read_bytes() or not os.access(hook, os.X_OK):
+        raise Stop('Missing or changed updater pre-push guard. Check the hook before continuing.')
+    if install and not marker.exists():
+        with marker.open('x') as stream:
+            json.dump(expected, stream)
+    if marker.is_symlink() or not marker.is_file() or json.loads(marker.read_text()) != expected:
+        raise Stop('Unrecognized updater clone. Verify the setup before running --install.')
+
+
 def tidy(job):
-    """Deal with what an interrupted update left in the clone's working tree."""
-    paths = (job.quiet_git('diff', '--name-only', 'HEAD') or '').splitlines()  # staged or not, deletions too
+    """Never infer ownership from a filename. Only update.py may resume sealed work."""
+    paths = job.git('diff', '--name-only', 'HEAD').splitlines()
+    staged = job.git('diff', '--cached', '--name-only').splitlines()
+    extra = job.git('ls-files', '--others', '--exclude-standard').splitlines()
+    if extra or staged or any(not p.startswith(UPDATE_PATHS) for p in paths):
+        raise Stop(f'the job clone {job.clone} has uncommitted changes besides data: '
+                   f'{", ".join((extra + staged + paths)[:5])}')
     if not paths:
         return
-    if not all(path.startswith(UPDATE_PATHS) for path in paths):
-        raise Stop(f'the job clone {job.clone} has uncommitted changes besides data: {", ".join(paths[:5])}')
-    if (job.clone / '.update' / 'applied.json').exists():
-        job.log('An interrupted update got past its tests; update.py will finish it.')
+    if (job.clone / '.update' / 'applied.json').is_file():
+        job.log('An interrupted update got past its tests; update.py will verify it before recovery.')
         return
-    # Stopped before its tests passed: capture/ was not touched, so the committed catalog still matches it.
-    job.git('checkout', 'HEAD', '--', *paths)
-    job.log('Discarded the data changes of an update that was stopped before its tests passed.')
+    raise Stop(f'the job clone {job.clone} has uncommitted changes, preserved for inspection: {paths[:5]}')
 
 
-def unpublished_release(job):
-    """Drop a release commit whose push failed, so it is cut again; stop on anything else unexpected."""
-    top = job.git('log', '-1', '--format=%s', 'HEAD')
-    if not RELEASE_SUBJECT.match(top) or job.quiet_git('merge-base', '--is-ancestor', 'HEAD', f'origin/{BRANCH}') is not None:
-        return
-    tag = 'v' + top.split()[-1]
-    if job.quiet_git('rev-parse', '--verify', f'refs/tags/{tag}^{{commit}}') != job.git('rev-parse', 'HEAD'):
-        raise Stop(f'the job clone holds an unpushed "{top}" commit without its tag')
-    if job.run('git', 'ls-remote', '--exit-code', '--tags', 'origin', f'refs/tags/{tag}', check=False).returncode == 0:
-        raise Stop(f'{tag} is on GitHub but the job clone holds an unpushed "{top}" commit')
-    job.git('tag', '--delete', tag)
-    job.git('reset', '--quiet', '--hard', 'HEAD~1')
-    job.log(f'Dropped {top}, whose push did not complete; it will be cut again.')
+def inspect_only(job):
+    # No fetch, merge, checkout, recovery, release or push, even in a dirty checkout.
+    job.env.update(GIT_OPTIONAL_LOCKS='0', PYTHONDONTWRITEBYTECODE='1')
+    remote = job.git('ls-remote', 'origin', 'refs/heads/' + BRANCH).split()
+    if not remote or remote[0] != job.git('rev-parse', 'HEAD'):
+        job.log('Remote develop differs. Previewing the current local checkout only.')
+    if job.git('status', '--porcelain', '--untracked-files=no'):
+        job.log('Local edits detected. No cleanup or sync will be performed.')
+    if publish_record(job).exists():
+        job.log('A release awaits recovery. Leaving it unchanged.')
+
+
+def publish_record(job):
+    return job.clone / '.git' / 'pofepa-publication.json'
 
 
 def ready(job):
@@ -292,7 +329,8 @@ def ready(job):
         if attempt == 5:
             raise Stop('could not reach GitHub', retry=True)
         time.sleep(60)
-    unpublished_release(job)
+    if publish_record(job).is_file():
+        return []  # reconcile this exact release before considering another update
     if job.quiet_git('merge-base', '--is-ancestor', 'HEAD', f'origin/{BRANCH}') is not None:
         job.git('merge', '--ff-only', '--quiet', f'origin/{BRANCH}')
     elif job.quiet_git('merge-base', '--is-ancestor', f'origin/{BRANCH}', 'HEAD') is None:
@@ -353,20 +391,80 @@ def since_release(job):
 
 
 def publish(job):
-    """Cut the patch release, push it to main and wait for the site to show it."""
+    """Record the exact approved commit before the atomic push. Never recut a failed release."""
+    proof = job.clone / 'dist/provenance.json'
+    if not proof.is_file():
+        raise Stop('Release checks did not produce a dataset fingerprint.')
+    dataset = json.loads(proof.read_text()).get('dataset_sha256', '')
+    if not re.fullmatch('[0-9a-f]{64}', dataset):
+        raise Stop('Missing dataset fingerprint from release checks.')
     job.run(sys.executable, 'scripts/release.py', 'patch')
     version = (job.clone / 'VERSION').read_text(encoding='utf-8').strip()
     head = job.git('rev-parse', 'HEAD')
     if job.quiet_git('rev-parse', '--verify', f'refs/tags/v{version}^{{commit}}') != head:
         raise Stop(f'release {version} is not tagged at HEAD')
+    path = publish_record(job)
+    record = dict(version=version, head=head, parent=job.git('rev-parse', 'HEAD^'),
+                  main=job.git('rev-parse', 'origin/main'), retried=False)
+    record['dataset'] = dataset
+    with path.open('x') as stream:
+        json.dump(record, stream)
+    push_release(job, version)
+    return confirm(job, record)
+
+
+def push_release(job, version):
+    if job.git('status', '--porcelain', '--untracked-files=no'):
+        raise Stop('The release checkout changed. Inspect it before publishing.')
     job.run('git', 'push', '--atomic', 'origin', BRANCH, f'{BRANCH}:main', f'v{version}', env={'PUBLISH': '1'})
+
+
+def recover_publication(job, status):
+    if job.no_push or job.dry_run:
+        raise Stop('An earlier release is awaiting publication; the trial leaves it alone.')
+    path = publish_record(job)
+    record = json.loads(path.read_text())
+    head, version = record['head'], record['version']
+    if (not re.fullmatch(r'\d+\.\d+\.\d+', version) or job.git('show', 'HEAD:VERSION') != version
+            or not re.fullmatch('[0-9a-f]{64}', record.get('dataset', ''))
+            or job.git('rev-parse', 'HEAD') != head or job.git('rev-parse', 'HEAD^') != record['parent']
+            or job.quiet_git('rev-parse', '--verify', f'refs/tags/v{version}^{{commit}}') != head
+            or job.git('status', '--porcelain', '--untracked-files=no')):
+        raise Stop('Pending release differs from the job record. Inspect the checkout before resuming.')
+    main = job.git('rev-parse', 'origin/main')
+    if main != head:
+        if main != record['main'] or job.git('rev-parse', 'origin/develop') != record['parent']:
+            raise Stop('The remote moved since the failed push. Inspect the pending release.')
+        job.log(f'Retrying the original atomic push of {version}.')
+        push_release(job, version)
+    elif job.git('rev-parse', 'origin/develop') != head:
+        raise Stop('Develop moved while deployment was unresolved. Confirm the live release manually.')
+    status.update(version=version, outcome='recovering deployment')
+    _, problem = confirm(job, record, recovering=True)
+    if problem:
+        raise Stop(problem, retry=not record['retried'])
+    job.log(f'Verified the earlier deployment of {version}.')
+    status['recovered'] = version
+
+
+def confirm(job, record, recovering=False):
+    version, head = record['version'], record['head']
+    path = publish_record(job)
     run_id = None
     for _ in range(36):
         result = job.run('gh', 'run', 'list', '--workflow', 'publish.yml', '--branch', 'main', '--limit', '5',
-                         '--json', 'databaseId,headSha', check=False)
-        found = [r['databaseId'] for r in json.loads(result.stdout or '[]') if r['headSha'] == head]
+                         '--json', 'databaseId,headSha,conclusion', check=False)
+        found = [r for r in json.loads(result.stdout or '[]') if r['headSha'] == head]
         if found:
-            run_id = found[0]
+            run_id = found[0]['databaseId']
+            if recovering and found[0].get('conclusion') in ('failure', 'timed_out', 'cancelled'):
+                if record['retried']:
+                    raise Stop(f'Publish run {run_id} failed again. Review the job before another deployment.')
+                record['retried'] = True
+                temp = path.with_suffix('.tmp')
+                temp.write_text(json.dumps(record))
+                temp.replace(path)
+                job.run('gh', 'run', 'rerun', str(run_id), '--failed')
             break
         time.sleep(10)
     if run_id is None:
@@ -377,10 +475,11 @@ def publish(job):
     for _ in range(10):
         try:
             with urllib.request.urlopen(f'{SITE}/data/catalog.json.gz?v={version}', timeout=60) as response:
-                live = json.loads(gzip.decompress(response.read())).get('version')
-            if live == version:
+                live = json.loads(gzip.decompress(response.read()))
+            if live.get('version') == version and live.get('dataset_sha256') == record['dataset']:
+                path.unlink()
                 return version, None
-        except Exception as error:  # noqa: BLE001 - reported below if it never succeeds
+        except Exception as error:  # noqa: BLE001 - reported below
             job.log(f'Reading the live catalog: {error}')
         time.sleep(30)
     return version, f'{version} was published, but the site does not show it yet'
@@ -388,7 +487,7 @@ def publish(job):
 
 def live_problem(job):
     """Why the live site does not show the release on main, or None."""
-    released = job.quiet_git('show', f'origin/main:VERSION')
+    released = job.quiet_git('show', 'origin/main:VERSION')
     if not released:
         return None
     try:
@@ -425,9 +524,22 @@ def sync_main(job):
     return None
 
 
+def release_checks(job):
+    job.run('bash', 'scripts/check_all.sh', timeout=3600, env={'POFEPA_CACHE': str(job.cache.resolve())})
+    if job.quiet_git('status', '--porcelain', '--untracked-files=no'):
+        raise Stop('the checks left tracked files changed in the job clone')
+
+
 def run(job, status):
     """Do the run, recording what happened in status; return the notification text."""
-    ready(job)
+    if job.dry_run:
+        inspect_only(job)
+    else:
+        configure_clone(job.clone, job.main)
+        ready(job)
+        if publish_record(job).exists():
+            recover_publication(job, status)
+            ready(job)
     status['start'] = job.git('rev-parse', '--short', 'HEAD')
     update = [sys.executable, 'scripts/update.py', '--cache', job.cache]
     result = job.run(*update, '--check' if job.dry_run else '--commit', check=False, timeout=3600)
@@ -443,14 +555,11 @@ def run(job, status):
     if job.dry_run:
         # The final check sees develop as it is: a dry run applies nothing.
         publish_ok, reason, _ = decide(job, [(DATA_SUBJECT + 'dry run)', output)] if result.returncode == 3 else [])
-        job.run('git', 'push', '--dry-run', 'origin', BRANCH)
         news = 'something new to apply' if result.returncode == 3 else 'nothing new'
         return f'Dry run: {news}{"; " + fixtures if fixtures else ""}. Would {"publish" if publish_ok else "not publish"}: {reason}.'
     pending = job.git('log', '--format=%s', f'origin/{BRANCH}..HEAD').splitlines()
     if pending:
-        job.run('bash', 'scripts/check_all.sh', timeout=3600)
-        if job.quiet_git('status', '--porcelain', '--untracked-files=no'):
-            raise Stop('the checks left tracked files changed in the job clone')
+        release_checks(job)
         if job.no_push:
             publish_ok, reason, _ = decide(job)
             status['outcome'] = 'checked, not pushed'
@@ -463,10 +572,12 @@ def run(job, status):
     publish_ok, reason, commits = decide(job)
     summary = (fixtures or 'new data') if pending else 'data an earlier run could not publish'
     if publish_ok and not job.no_push:
+        if not pending:
+            release_checks(job)
         version, problem = publish(job)
         status.update(version=version, outcome='published' if not problem else 'publish problem')
         if problem:
-            raise Stop(problem)
+            raise Stop(problem, retry=True)
         return f'Published {version}: {summary}.'
     note = live_problem(job)
     also = f' Also: {note}.' if note else ''
@@ -530,7 +641,7 @@ def main_entry(args):
     lock_file.write(json.dumps({'pid': os.getpid(), 'started': datetime.now().isoformat(timespec='seconds')}))
     lock_file.flush()
     job = Run(clone, main, dry_run=args.dry_run, no_push=args.no_push, cache=args.cache)
-    keep_awake()
+    awake = keep_awake()
     status = {'started': datetime.now().isoformat(timespec='seconds'), 'dry_run': job.dry_run, 'log': str(job.log_path)}
     code, retry = 0, False
     try:
@@ -548,7 +659,11 @@ def main_entry(args):
         job.log(traceback.format_exc())
         message, code, retry = f'Failed: {type(error).__name__}: {error}', 2, True
         status['outcome'] = 'failed'
-    if not job.dry_run:
+    finally:
+        if awake is not None:
+            awake.terminate()
+            awake.wait()
+    if not job.dry_run and not job.no_push and (code == 0 or status.get('pushed')) and clone.resolve() != main.resolve():
         try:
             problem = sync_main(job)
         except Exception as error:  # noqa: BLE001
@@ -568,10 +683,11 @@ def main_entry(args):
         message += ' A catch-up run tries again.'
     status.update(finished=datetime.now().isoformat(timespec='seconds'), message=message, exit=code, retry=retry)
     job.log('\n' + message)
-    (LOGS / 'last-run.json').write_text(json.dumps(status, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (LOGS / ('last-preview.json' if job.dry_run else 'last-run.json')).write_text(json.dumps(status, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     notify(title, message)
-    for old in sorted(LOGS.glob('*.log'))[:-KEEP_LOGS]:
-        old.unlink()
+    if not job.dry_run:
+        for old in sorted(LOGS.glob('*.log'))[:-KEEP_LOGS]:
+            old.unlink()
     job.log_file.close()
     lock_file.close()
     return code
@@ -622,6 +738,8 @@ def install(args):
     python = main / '.venv/bin/python'
     if not python.exists():
         raise SystemExit(f'Expected the project virtual environment at {python}')
+    if clone.resolve() == main.resolve() or clone.resolve().is_relative_to(main.resolve()):
+        raise SystemExit('Choose a separate updater clone outside the main checkout.')
     if not clone.exists():
         url = subprocess.run(['git', 'remote', 'get-url', 'origin'], cwd=main, capture_output=True, text=True, check=True).stdout.strip()
         subprocess.run(['git', 'clone', '--quiet', '--branch', BRANCH, url, str(clone)], check=True)
@@ -629,6 +747,7 @@ def install(args):
         bring_up_to_date(clone)
     if not (clone / 'scripts/weekly_update.py').exists():
         raise SystemExit(f'{clone} has no scripts/weekly_update.py; push it to {BRANCH} and pull the clone first.')
+    configure_clone(clone, main, install=True)
     LOGS.mkdir(parents=True, exist_ok=True)
     PLIST.parent.mkdir(parents=True, exist_ok=True)
     PLIST.write_bytes(plistlib.dumps(plist(python, clone, main, args.hour, args.minute)))

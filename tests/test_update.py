@@ -308,11 +308,12 @@ class CheckTests(unittest.TestCase):
         index = next(c for c in report['changes'] if c['kind'] == 'index')
         self.assertEqual((index['held_workbooks'], index['held_sheets']), (['rl_be_10-2026.xlsx'], [sheet]))
         self.assertEqual([c['url'] for c in update.applicable(report)], [LEAGUE])  # the rest goes ahead
-        self.assertNotIn('rl_be_10-2026v2.xlsx', self.staged())
+        self.assertIn('rl_be_10-2026v2.xlsx', self.staged())
         line = next(l for l in update.describe(report).splitlines() if 'Ranking index' in l)
         self.assertIn('(changed; held because it drops rl_be_10-2026.xlsx, which reviewed match sheet(s) YPG-MB2.jpg', line)
         update.hold(report, self.staging, self.cache)
         self.assertEqual((self.cache / 'held/rankings.html').read_text(), self.site[INDEX])
+        self.assertEqual((self.cache / 'held/rl_be_10-2026v2.xlsx').read_bytes(), self.site[reissued])
         self.assertNotIn('rankings.html', self.staged())
         # With no review naming its records, a re-issued workbook is an ordinary change.
         (self.dir / 'data/match-sheet-reviews.json').write_text('{}')

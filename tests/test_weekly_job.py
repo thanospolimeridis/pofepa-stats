@@ -32,7 +32,8 @@ UPDATE_OUTPUT = ('Checked 96 sources, downloading 3 (seasons 2026-2027, 2025-202
                  '  Document 2026-2027 · Δ-Ε-ΣΤ (changed; held for a new visual review)\n'
                  'Team fixtures: 3 new results.\n')
 # Git settings of the machine running the tests (signing, hooks, templates) stay out.
-GIT_ENV = {'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_CONFIG_NOSYSTEM': '1', 'GIT_AUTHOR_NAME': 'Test',
+GIT_ENV = {'GIT_CONFIG_COUNT': '2', 'GIT_CONFIG_KEY_0': 'gc.auto', 'GIT_CONFIG_VALUE_0': '0',
+           'GIT_CONFIG_KEY_1': 'maintenance.auto', 'GIT_CONFIG_VALUE_1': 'false', 'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_CONFIG_NOSYSTEM': '1', 'GIT_AUTHOR_NAME': 'Test',
            'GIT_AUTHOR_EMAIL': 'test@example.invalid', 'GIT_COMMITTER_NAME': 'Test',
            'GIT_COMMITTER_EMAIL': 'test@example.invalid'}
 
@@ -87,7 +88,7 @@ class Job(weekly_update.Run):
 
 def site(version):
     """urlopen as the published site answers it: its catalog names this version."""
-    return lambda *args, **kwargs: io.BytesIO(gzip.compress(json.dumps({'version': version}).encode()))
+    return lambda *args, **kwargs: io.BytesIO(gzip.compress(json.dumps({'version': version, 'dataset_sha256': 'a' * 64}).encode()))
 
 
 class Repositories(unittest.TestCase):
@@ -107,14 +108,20 @@ class Repositories(unittest.TestCase):
             self.addCleanup(patch.stop)
         seed = self.dir / 'seed'
         seed.mkdir()
+        (seed / '.gitignore').write_text('dist/\n')
         git(seed, 'init', '--quiet', '--initial-branch', 'develop')
         commit(seed, 'Start the archive', 'VERSION', '0.1.0')
+        (seed / 'scripts/hooks').mkdir(parents=True)
+        shutil.copyfile(ROOT / 'scripts/hooks/pre-push', seed / 'scripts/hooks/pre-push')
+        git(seed, 'add', 'scripts/hooks/pre-push', '.gitignore')
+        git(seed, 'commit', '--amend', '--no-edit', '-q')
         git(seed, 'tag', 'v0.1.0')
         git(seed, 'branch', 'main')
         self.origin = self.dir / 'origin.git'
         git(self.dir, 'clone', '--quiet', '--bare', str(seed), str(self.origin))
         self.clone = self.clone_of('updater')
         self.main = self.clone_of('checkout')
+        weekly_update.configure_clone(self.clone, self.main, install=True)
         # The final check passes unless a test says otherwise.
         Job.answers = {'scripts/data_guard.py': lambda job, args: (0, 'Nothing published in v0.1.0 is lost or rewritten.\n')}
 
@@ -267,6 +274,8 @@ class RunTests(Repositories):
 
     def checks(self, code=0, spoil=False):
         def answer(job, args):
+            (job.clone / 'dist').mkdir(exist_ok=True)
+            (job.clone / 'dist/provenance.json').write_text(json.dumps({'dataset_sha256': 'a' * 64}))
             if spoil:
                 (job.clone / 'VERSION').write_text('rebuilt\n')
             return code, 'All checks passed.'
@@ -338,6 +347,29 @@ class RunTests(Repositories):
         self.assertIn('scripts/data_guard.py', [c[1] for c in job.commands])  # a trial reaches the final check too
         self.assertEqual(status['outcome'], 'checked, not pushed')
         self.assertEqual(self.origin_head(), before)
+
+    def test_preview_keeps_all_edits_tags_and_remote_tracking_refs(self):
+        commit(self.clone, 'Release 0.1.1', 'README.md', 'original')
+        git(self.clone, 'tag', 'v0.1.1')
+        (self.clone / 'README.md').write_text('staged')
+        git(self.clone, 'add', 'README.md')
+        (self.clone / 'README.md').write_text('unstaged')
+        (self.clone / 'private').write_text('preserved')
+        self.push_from('Diverging remote')
+        self.updates(commit_data=False, output='Nothing new to apply.\n')
+        def state():
+            return (git(self.clone, 'show-ref'), git(self.clone, 'diff'), git(self.clone, 'diff', '--cached'),
+                    (self.clone / 'private').read_text())
+        before = state()
+        self.run_job(dry_run=True)
+        self.assertEqual(state(), before)
+
+    def test_wrong_checkout_or_remote_is_rejected(self):
+        with self.assertRaisesRegex(Stop, 'separate'):
+            weekly_update.configure_clone(self.main, self.main)
+        git(self.clone, 'remote', 'set-url', '--push', 'origin', 'wrong')
+        with self.assertRaisesRegex(Stop, 'remote'):
+            self.run_job()
 
     def test_dry_run_reports_without_applying(self):
         before = self.origin_head()
@@ -428,21 +460,38 @@ class RunTests(Repositories):
 class RecoveryTests(RunTests):
     """A run after one that failed part-way picks up where it stopped."""
 
-    def test_a_release_whose_push_failed_is_cut_again(self):
-        data_commit(self.clone)
-        git(self.clone, 'push', '--quiet', 'origin', 'develop')
-        (self.clone / 'VERSION').write_text('0.1.1\n')  # what release.py left before the push failed
-        git(self.clone, 'commit', '--quiet', '-am', 'Release 0.1.1')
-        git(self.clone, 'tag', '--annotate', 'v0.1.1', '-m', 'Release 0.1.1')
-        self.updates(commit_data=False, output='Nothing new to apply.\n')
+    def test_a_release_whose_push_failed_is_resumed_without_recutting(self):
+        self.updates()
+        self.checks()
         self.releases()
         self.publish_runs()
+        with mock.patch.object(weekly_update, 'push_release', side_effect=Stop('push failed')):
+            with self.assertRaisesRegex(Stop, 'push failed'):
+                self.run_job()
+        head = git(self.clone, 'rev-parse', 'HEAD')
+        self.updates(commit_data=False, output='Nothing new to apply.\n')
         with mock.patch.object(weekly_update.urllib.request, 'urlopen', side_effect=site('0.1.1')):
-            message, status, job = self.run_job()
-        self.assertEqual(message, 'Published 0.1.1: data an earlier run could not publish.')
-        self.assertIn('Dropped Release 0.1.1, whose push did not complete', Path(job.log_path).read_text())
-        self.assertEqual(self.origin_head('main'), git(self.clone, 'rev-parse', 'HEAD'))
-        self.assertEqual(git(self.origin, 'rev-parse', 'v0.1.1^{commit}'), self.origin_head('main'))
+            _, status, job = self.run_job()
+        self.assertEqual(status['recovered'], '0.1.1')
+        self.assertEqual(self.origin_head('main'), head)
+        self.assertFalse(weekly_update.publish_record(job).exists())
+        self.assertNotIn('scripts/release.py', [c[1] for c in job.commands])
+
+    def test_deploy_failure_retries_only_the_matching_failed_run_once(self):
+        self.updates()
+        self.checks()
+        self.releases()
+        self.publish_runs(passed=False)
+        with self.assertRaisesRegex(Stop, 'Publish run failed'):
+            self.run_job()
+        head = self.origin_head('main')
+        Job.answers['gh list'] = lambda *_: (0, json.dumps([dict(headSha=head, databaseId=42, conclusion='failure')]))
+        Job.answers['gh rerun'] = lambda *_: (0, '')
+        with self.assertRaisesRegex(Stop, 'Publish run failed'):
+            self.run_job()
+        with self.assertRaisesRegex(Stop, 'failed again'):
+            self.run_job()
+        self.assertEqual(self.origin_head('main'), head)
 
     def test_a_release_already_on_github_is_not_dropped(self):
         data_commit(self.clone)
@@ -451,10 +500,11 @@ class RecoveryTests(RunTests):
         git(self.clone, 'commit', '--quiet', '-am', 'Release 0.1.1')
         git(self.clone, 'tag', '--annotate', 'v0.1.1', '-m', 'Release 0.1.1')
         git(self.clone, 'push', '--quiet', 'origin', 'v0.1.1')
-        with self.assertRaisesRegex(Stop, 'v0.1.1 is on GitHub'):
+        with self.assertRaisesRegex(Stop, 'not data updates'):
             self.run_job()
 
     def test_data_a_failed_publish_left_on_develop_is_published_by_a_quiet_run(self):
+        self.checks()
         data_commit(self.clone)
         git(self.clone, 'push', '--quiet', 'origin', 'develop')
         self.updates(commit_data=False, output='Nothing new to apply.\n')
@@ -463,7 +513,7 @@ class RecoveryTests(RunTests):
         with mock.patch.object(weekly_update.urllib.request, 'urlopen', side_effect=site('0.1.1')):
             message, status, job = self.run_job()
         self.assertEqual(message, 'Published 0.1.1: data an earlier run could not publish.')
-        self.assertNotIn('scripts/check_all.sh', [c[1] for c in job.commands])  # nothing new to check
+        self.assertIn('scripts/check_all.sh', [c[1] for c in job.commands])  # gate an unpublished update too
 
     def test_a_quiet_run_says_what_keeps_data_unpublished(self):
         data_commit(self.clone, body=UPDATE_OUTPUT + '\nRemoved:\n  - source https://www.pofepa.gr/x.html\n')
@@ -495,7 +545,7 @@ class RecoveryTests(RunTests):
                 self.updates()
                 self.checks()
                 message, status, job = self.run_job()
-                self.assertIn(f'Pushed to develop, not published: the final check against v0.1.0 ', message)
+                self.assertIn('Pushed to develop, not published: the final check against v0.1.0 ', message)
                 self.assertIn(reason if 'failed' not in reason else 'failed', message)
                 self.assertEqual(self.origin_head(), git(self.clone, 'rev-parse', 'HEAD'))  # develop is pushed
                 self.assertEqual(self.origin_head('main'), git(self.origin, 'rev-parse', 'v0.1.0'))  # main is not
@@ -513,17 +563,16 @@ class RecoveryTests(RunTests):
         self.assertIn('not published: the final check against v0.1.0 could not run (no python)', message)
         self.assertEqual(self.origin_head('main'), git(self.origin, 'rev-parse', 'v0.1.0'))
 
-    def test_data_changes_of_an_update_stopped_before_its_tests_are_discarded(self):
+    def test_data_changes_without_a_receipt_are_preserved(self):
         (self.clone / 'README.md').write_text('figures from a stopped update\n')
         git(self.clone, 'add', 'README.md')
         git(self.clone, 'commit', '--quiet', '-m', 'Add README')
         git(self.clone, 'push', '--quiet', 'origin', 'develop')
         (self.clone / 'README.md').write_text('half-written figures\n')
         self.updates(commit_data=False, output='Nothing new to apply.\n')
-        message, _, job = self.run_job()
-        self.assertTrue(message.startswith('Nothing new on pofepa.gr.'))
-        self.assertEqual((self.clone / 'README.md').read_text(), 'figures from a stopped update\n')
-        self.assertIn('Discarded the data changes of an update that was stopped', Path(job.log_path).read_text())
+        with self.assertRaisesRegex(Stop, 'preserved for inspection'):
+            self.run_job()
+        self.assertEqual((self.clone / 'README.md').read_text(), 'half-written figures\n')
 
     def test_an_update_past_its_tests_is_left_for_update_py_to_finish(self):
         (self.clone / 'README.md').write_text('committed\n')
@@ -532,6 +581,7 @@ class RecoveryTests(RunTests):
         (self.clone / 'README.md').write_text('updated figures\n')
         (self.clone / '.update').mkdir()
         (self.clone / '.update' / 'applied.json').write_text('{}')
+        (self.clone / '.git/info/exclude').write_text('.update/\n')
         weekly_update.tidy(self.job())
         self.assertEqual((self.clone / 'README.md').read_text(), 'updated figures\n')
 
@@ -550,7 +600,7 @@ class RecoveryTests(RunTests):
 
     def test_commands_the_job_runs_do_not_inherit_its_restart_marker(self):
         with mock.patch.dict(os.environ, {weekly_update.RESTARTED: '1'}):
-            self.assertNotIn(weekly_update.RESTARTED, weekly_update.Run(self.clone, self.main).env)
+            self.assertNotIn(weekly_update.RESTARTED, self.job().env)
 
     def test_the_restart_runs_the_new_script_in_place(self):
         args = argparse.Namespace(main=self.main, dry_run=False, no_push=False, cache=None)
@@ -614,7 +664,8 @@ class MainEntryTests(Repositories):
         args = argparse.Namespace(**{'main': self.main, 'dry_run': False, 'no_push': False, 'cache': None, **options})
         with mock.patch.object(weekly_update, 'open', create=True, side_effect=self.track(open)):
             code = weekly_update.main_entry(args)
-        return code, json.loads((self.dir / 'logs/last-run.json').read_text())
+        target = 'last-preview.json' if args.dry_run else 'last-run.json'
+        return code, json.loads((self.dir / 'logs' / target).read_text())
 
     def track(self, opener):
         def tracked(*args, **kwargs):
@@ -632,8 +683,9 @@ class MainEntryTests(Repositories):
         self.assertEqual(status['exit'], 0)
         weekly_update.notify.assert_called_once_with('POFEPA Stats update', 'Nothing new on pofepa.gr.')
 
-    def test_a_stopped_run_exits_one_and_still_syncs_the_checkout(self):
-        sha = self.push_from('New data')
+    def test_a_stopped_run_exits_one_and_leaves_the_checkout_untouched(self):
+        sha = git(self.main, 'rev-parse', 'HEAD')
+        self.push_from('New data')
         commit(self.clone, 'Local experiment')
         git(self.clone, 'reset', '--quiet', '--soft', 'HEAD~1')  # an uncommitted change stops ready()
         code, status = self.enter()
@@ -672,11 +724,15 @@ class MainEntryTests(Repositories):
 
     def test_a_dry_run_leaves_the_checkout_alone(self):
         self.push_from('New data')
+        self.record(datetime.now())
+        original = (self.dir / 'logs/last-run.json').read_bytes()
         before = git(self.main, 'rev-parse', 'HEAD')
         Job.answers['scripts/update.py'] = lambda job, args: (0, 'Nothing new to apply.\n')
         code, status = self.enter(dry_run=True)
         self.assertEqual(code, 0)
         self.assertTrue(status['dry_run'])
+        self.assertEqual((self.dir / 'logs/last-run.json').read_bytes(), original)
+        self.assertEqual(git(self.clone, 'rev-parse', 'HEAD'), before)
         self.assertEqual(git(self.main, 'rev-parse', 'HEAD'), before)
 
     def test_only_the_newest_logs_are_kept(self):
@@ -789,7 +845,8 @@ class InstallTests(unittest.TestCase):
         (self.main / '.venv/bin/python').touch()
         self.plist = self.dir / 'LaunchAgents' / 'job.plist'
         self.calls = []
-        for patch in (mock.patch.object(weekly_update, 'ROOT', self.main),
+        for patch in (mock.patch.object(weekly_update, 'configure_clone'),
+                      mock.patch.object(weekly_update, 'ROOT', self.main),
                       mock.patch.object(weekly_update, 'LOGS', self.dir / 'logs'),
                       mock.patch.object(weekly_update, 'PLIST', self.plist),
                       mock.patch.object(weekly_update.subprocess, 'run', side_effect=self.subprocess)):
@@ -866,7 +923,7 @@ class InstallCloneTests(Repositories):
         super().setUp()
         (self.main / '.venv/bin').mkdir(parents=True)
         (self.main / '.venv/bin/python').touch()
-        (self.clone / 'scripts').mkdir()
+        (self.clone / 'scripts').mkdir(exist_ok=True)
         run = subprocess.run
         for patch in (mock.patch.object(weekly_update, 'ROOT', self.main),
                       mock.patch.object(weekly_update.subprocess, 'run',
