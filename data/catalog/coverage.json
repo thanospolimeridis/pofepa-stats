@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-21",
+ "as_of": "2026-12-23",
  "ranking_periods": [
   "2011-10",
   "2011-11",
@@ -144,10 +144,10 @@
  "players": 9170,
  "ranked_players": 3891,
  "provisional_players": 5279,
- "fixtures": 20444,
- "reported_fixtures": 17393,
+ "fixtures": 20496,
+ "reported_fixtures": 17449,
  "ranking_rows": 751602,
- "events": 931,
+ "events": 932,
  "match_date_min": "2011-10-26",
  "match_date_max": "2026-11-30",
  "excluded_rows": {
@@ -454,12 +454,6 @@
   }
  ],
  "deferred": [
-  {
-   "label": "Δυτική Μακεδονία - Ήπειρος - Ιόνια Νησιά",
-   "url": "http://files.ping-pong.gr/2026-2027/CUP-DMAK-2026-27.pdf",
-   "reason": "source_unavailable",
-   "detail": "http://files.ping-pong.gr/2026-2027/CUP-DMAK-2026-27.pdf: not fetched"
-  },
   {
    "label": "2012-13 K-MAKP",
    "url": "https://www.pofepa.gr/2012-13-k-makp.html",
@@ -3996,34 +3990,15 @@
    "season": "2026-2027",
    "pages": 3,
    "has_bracket": true,
-   "bracket_candidates": 51,
+   "bracket_candidates": 86,
    "bracket_parsed": 0,
-   "text_characters": 6115,
-   "warnings": [
-    {
-     "page": 2,
-     "table": 3,
-     "reason": "conflicting_matrix_scores",
-     "pair": [
-      "1",
-      "3"
-     ]
-    },
-    {
-     "page": 2,
-     "table": 3,
-     "reason": "conflicting_matrix_scores",
-     "pair": [
-      "2",
-      "3"
-     ]
-    }
-   ],
+   "text_characters": 6960,
+   "warnings": [],
    "review_status": "results_imported",
    "review_issues": [],
    "review_notes": "",
-   "reviewed_at": "2026-11-26",
-   "fixtures": 18
+   "reviewed_at": "2026-12-23",
+   "fixtures": 29
   },
   {
    "source": "s-f2e1501fe83fdc04",
@@ -4031,25 +4006,25 @@
    "season": "2026-2027",
    "pages": 2,
    "has_bracket": true,
-   "bracket_candidates": 38,
+   "bracket_candidates": 56,
    "bracket_parsed": 0,
-   "text_characters": 4320,
+   "text_characters": 4730,
    "warnings": [],
    "review_status": "results_imported",
    "review_issues": [],
    "review_notes": "",
-   "reviewed_at": "2026-11-26",
-   "fixtures": 13
+   "reviewed_at": "2026-12-23",
+   "fixtures": 17
   },
   {
    "source": "s-96bd6d0c9e74537e",
    "url": "http://files.ping-pong.gr/2026-2027/CUP-DMAK-ANEX-2026-27.pdf",
    "season": "2026-2027",
-   "pages": 1,
+   "pages": 2,
    "has_bracket": true,
-   "bracket_candidates": 23,
+   "bracket_candidates": 30,
    "bracket_parsed": 0,
-   "text_characters": 2352,
+   "text_characters": 2673,
    "warnings": [
     {
      "page": 1,
@@ -4064,8 +4039,8 @@
    "review_status": "results_imported",
    "review_issues": [],
    "review_notes": "",
-   "reviewed_at": "2026-11-26",
-   "fixtures": 7
+   "reviewed_at": "2026-12-23",
+   "fixtures": 11
   },
   {
    "source": "s-f31eef764bb7abea",
@@ -4073,15 +4048,15 @@
    "season": "2026-2027",
    "pages": 1,
    "has_bracket": true,
-   "bracket_candidates": 1,
-   "bracket_parsed": 1,
-   "text_characters": 1075,
+   "bracket_candidates": 10,
+   "bracket_parsed": 10,
+   "text_characters": 2177,
    "warnings": [],
    "review_status": "results_imported",
    "review_issues": [],
    "review_notes": "",
-   "reviewed_at": "2026-11-26",
-   "fixtures": 1
+   "reviewed_at": "2026-12-23",
+   "fixtures": 10
   },
   {
    "source": "s-5e84205e29bcc9f8",
@@ -4091,12 +4066,12 @@
    "has_bracket": true,
    "bracket_candidates": 23,
    "bracket_parsed": 23,
-   "text_characters": 4428,
+   "text_characters": 4429,
    "warnings": [],
    "review_status": "results_imported",
    "review_issues": [],
    "review_notes": "",
-   "reviewed_at": "2026-11-26",
+   "reviewed_at": "2026-12-23",
    "fixtures": 23
   },
   {
@@ -4105,15 +4080,15 @@
    "season": "2026-2027",
    "pages": 1,
    "has_bracket": true,
-   "bracket_candidates": 43,
-   "bracket_parsed": 43,
-   "text_characters": 15933,
+   "bracket_candidates": 45,
+   "bracket_parsed": 45,
+   "text_characters": 16477,
    "warnings": [],
    "review_status": "results_imported",
    "review_issues": [],
    "review_notes": "",
-   "reviewed_at": "2026-11-26",
-   "fixtures": 43
+   "reviewed_at": "2026-12-23",
+   "fixtures": 47
   },
   {
    "source": "s-6d844be585ef6d05",
@@ -4121,15 +4096,15 @@
    "season": "2026-2027",
    "pages": 1,
    "has_bracket": true,
-   "bracket_candidates": 16,
-   "bracket_parsed": 15,
-   "text_characters": 2726,
+   "bracket_candidates": 20,
+   "bracket_parsed": 19,
+   "text_characters": 3481,
    "warnings": [],
    "review_status": "results_imported",
    "review_issues": [],
    "review_notes": "",
-   "reviewed_at": "2026-11-26",
-   "fixtures": 16
+   "reviewed_at": "2026-12-23",
+   "fixtures": 20
   },
   {
    "source": "s-076a3ed10707b3f2",
@@ -4137,15 +4112,41 @@
    "season": "2026-2027",
    "pages": 1,
    "has_bracket": true,
-   "bracket_candidates": 3,
-   "bracket_parsed": 3,
-   "text_characters": 1599,
+   "bracket_candidates": 6,
+   "bracket_parsed": 6,
+   "text_characters": 2016,
    "warnings": [],
    "review_status": "results_imported",
    "review_issues": [],
    "review_notes": "",
-   "reviewed_at": "2026-11-26",
-   "fixtures": 3
+   "reviewed_at": "2026-12-23",
+   "fixtures": 6
+  },
+  {
+   "source": "s-b87c25cb9d8499e8",
+   "url": "http://files.ping-pong.gr/2026-2027/CUP-DMAK-2026-27.pdf",
+   "season": "2026-2027",
+   "pages": 2,
+   "has_bracket": true,
+   "bracket_candidates": 24,
+   "bracket_parsed": 0,
+   "text_characters": 2940,
+   "warnings": [
+    {
+     "page": 1,
+     "table": 1,
+     "reason": "conflicting_matrix_scores",
+     "pair": [
+      "2",
+      "4"
+     ]
+    }
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "Page 1, Group A, pairing 4–2. The detailed row gives 3–4, confirmed by the reverse 4–3 entry. The summary cell at row 4, column 2 reads 2–4.",
+   "reviewed_at": "2026-12-23",
+   "fixtures": 13
   },
   {
    "source": "s-8e4ea14f7df8e32b",
@@ -4167,7 +4168,7 @@
    "source": "s-738699cf0bd23e21",
    "url": "http://files.ping-pong.gr/2025-2026/PLAY-OFF-CRETE-2025-2026.pdf",
    "season": "2025-2026",
-   "pages": 1,
+   "pages": 2,
    "has_bracket": true,
    "bracket_candidates": 0,
    "bracket_parsed": 0,
@@ -5079,7 +5080,7 @@
    "source": "s-0b2b25982ababfc1",
    "url": "http://files.ping-pong.gr/2020-2021/CUP-KRITI-2020-2021.pdf",
    "season": "2020-2021",
-   "pages": 1,
+   "pages": 2,
    "has_bracket": false,
    "bracket_candidates": 11,
    "bracket_parsed": 11,
@@ -5991,7 +5992,7 @@
    "source": "s-93dac39e020ffbf2",
    "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_kyp_pelop.pdf",
    "season": "2013-2014",
-   "pages": 1,
+   "pages": 2,
    "has_bracket": false,
    "bracket_candidates": 6,
    "bracket_parsed": 6,
@@ -6087,11 +6088,11 @@
   }
  ],
  "match_sheets": {
-  "linked": 13768,
+  "linked": 13773,
   "reviewed": 1992,
   "imported_sheets": 1689,
   "held": 303,
-  "pending": 11775,
+  "pending": 11780,
   "issues": [
    {
     "source": "s-0233d63549960870",
@@ -9137,12 +9138,12 @@
   ],
   "seasons": {
    "2026-2027": {
-    "linked": 602,
+    "linked": 607,
     "reviewed": 396,
     "accepted": 326,
     "held": 70,
     "unavailable": 0,
-    "pending": 206
+    "pending": 211
    },
    "2025-2026": {
     "linked": 1604,

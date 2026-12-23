@@ -1,6 +1,6 @@
 """Discover result seasons from the site's results menu, not guessed URLs."""
 import re
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
 

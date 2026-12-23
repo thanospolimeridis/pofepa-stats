@@ -1,0 +1,48 @@
+{
+  "https://www.pofepa.gr/2026-27-crete-d.html": {
+    "printed": "ΧΑΝΙΑ *",
+    "team": "ΧΑΝΙΑ",
+    "notice": "* Η ομάδα XANIA με δύο μηδενισμούς αποβάλλεται από το πρωτάθλημα.",
+    "decision": "expelled",
+    "rule": "http://files.ping-pong.gr/GENERAL/NESKA-2026v10.pdf",
+    "article": "11.1",
+    "rule_sha256": "bc0efde95f28ff8f9eea515d27a8bae54f9dd5362312badcb1d529369f4356c7",
+    "prior": {
+      "f-6d660564606fb6d7": {
+        "home": "CRETΑN DENTISTS",
+        "away": "ΧΑΝΙΑ",
+        "score": [
+          5,
+          1
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA26-27/CDR-CHN.jpg",
+        "sha256": "e6c8d3e67f3be16136cb964cc3b38b54e25a128283092b08530ca678086a4be4"
+      }
+    },
+    "reviewed_at": "2026-12-23",
+    "sha256": "c4e6d4874ce969cf11f3f431d7943811598508e978a714da3166f5496ebb4158",
+    "fixtures": [
+      "f-6d660564606fb6d7",
+      "f-8524c5a6cd714fe5",
+      "f-98316565bf544a71",
+      "f-4d81bdcca7156587",
+      "f-f6124fb7c42b07fc",
+      "f-2e103bb66709da66",
+      "f-1957fb3b13363291",
+      "f-32a49cd575a963ac",
+      "f-7ccb34fa6f080ca1",
+      "f-d9ceaa80e6d590f3"
+    ]
+  },
+  "https://www.pofepa.gr/2026-2027-st1.html": {
+    "printed": "BASEMENT SHOGUNS (-)",
+    "team": "BASEMENT SHOGUNS",
+    "notice": "(-) Η ομάδα BASEMENT SHOGUNS έχει μια (1) συμμετοχή στο πρωτάθλημα με δύο (2) αθλητές",
+    "decision": "short_lineup",
+    "reviewed_at": "2026-12-23",
+    "sha256": "8e2b3801ebd1c969f7ed4fadbcab018f1e97f5f0ba6278d2d542821e8da47f66",
+    "fixtures": [
+      "f-cb21819d93c28471"
+    ]
+  }
+}

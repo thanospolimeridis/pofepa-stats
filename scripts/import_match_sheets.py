@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from collect import Cache, key, uid, parse_fixture_tables
+from collect import Cache, uid, parse_fixture_tables
 from dataset import load, save
 from validate import validate
 from reconcile_match_sheets import reconcile
@@ -91,6 +91,7 @@ def import_reviews(data, cache, reviews=None, issues=None, unavailable=None):
         if snapshot['list'] == 'ΓΕΝΙΚΟΣ':
             for row in snapshot['rows']:
                 ranking_proofs[row[0]].append((snapshot['period'], snapshot['source']))
+    consumed = {}
     report = []
     for url, review in reviews.items():
         document_url = review.get('document_url', url)
@@ -196,6 +197,9 @@ def import_reviews(data, cache, reviews=None, issues=None, unavailable=None):
                 data['matches'].append(m)
                 by_pair[(review['date'], tuple(sorted(ids)))].append(m)
                 counts['imported'] += 1
+            if m['id'] in consumed:
+                raise ValueError(f"Duplicate game {m['id']}: {consumed[m['id']]} and {url} row {number}")
+            consumed[m['id']] = f'{url} row {number}'
             rubbers.append({'kind': 'singles', 'row': number, 'match': m['id'], 'score': score, 'players': ids})
         if scores != review['team_score']:
             raise ValueError(f'Rubber totals disagree with team score: {url}: {scores}')

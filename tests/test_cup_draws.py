@@ -1,6 +1,4 @@
 """Source fidelity and lazy/offline packaging for original cup drawings."""
-import gzip
-import json
 from pathlib import Path
 import sys
 import unittest
@@ -22,7 +20,7 @@ class CupDrawTests(unittest.TestCase):
         attach_draws(cls.data)
 
     def test_every_pdf_cup_has_all_source_pages_and_matching_provenance(self):
-        self.assertEqual(len(self.data['cup_draws']), 103)
+        self.assertEqual(len(self.data['cup_draws']), 104)
         sources = {s['id']: s for s in self.data['sources']}
         total = 0
         for event in self.data['events']:
@@ -50,7 +48,7 @@ class CupDrawTests(unittest.TestCase):
                         self.assertFalse(attr.startswith('on'))
                         if attr.endswith('href'):
                             self.assertTrue(value.startswith(('#', 'data:image/')), value)
-        self.assertEqual(total, 131)
+        self.assertEqual(total, 134)
         self.assertEqual(len(self.data['cup_draws']['e-872537db429e91ee']['pages'][0]['links']), 24)
 
     def test_draws_stay_out_of_initial_download(self):

@@ -309,6 +309,13 @@
       "competition_type": "cup",
       "page": "https://www.pofepa.gr/2026-2027.html"
     },
+    "http://files.ping-pong.gr/2026-2027/CUP-DMAK-2026-27.pdf": {
+      "region": "western-macedonia-epirus-ionian",
+      "heading": "Δυτική Μακεδονία - Ήπειρος - Ιόνια Νησιά",
+      "label": "Δυτική Μακεδονία - Ήπειρος - Ιόνια Νησιά",
+      "competition_type": "cup",
+      "page": "https://www.pofepa.gr/2026-2027.html"
+    },
     "https://www.pofepa.gr/2025-2026-a1.html": {
       "region": "attica-south",
       "heading": "Αττική & Νότια Ελλάδα",

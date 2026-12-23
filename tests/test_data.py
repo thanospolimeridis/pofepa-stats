@@ -1,6 +1,4 @@
 import copy
-from collections import defaultdict
-from datetime import date
 import json
 from pathlib import Path
 import sys
@@ -9,7 +7,10 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from collect import key, no_opponent, parse_fixture_tables, registry_id, resolve_player, score_status
-from validate import bye, validate
+from validate import bye, check_rubbers, validate
+from audit_sources import originals
+from review_queue import queue
+from update import withhold_for_reviews
 from dataset import load
 
 
@@ -63,6 +64,70 @@ class DatasetTests(unittest.TestCase):
 
     def test_committed_dataset_validates(self):
         validate(self.data)
+
+    def test_sheet_rows_refer_to_different_workbook_games(self):
+        fixture = copy.deepcopy(next(f for f in self.data['fixtures'] if f['id'] == 'f-e466fa337d429097'))
+        games = {r['row']: r for r in fixture['rubbers']}
+        for row, mid, pid in [(6, 'm-b6fac5013ac7d990', 'p-1604'), (8, 'm-32746499a5d68d3f', 'p-468')]:
+            self.assertEqual((games[row]['match'], games[row]['players']), (mid, ['p-1981', pid]))
+        matches = [m for m in self.data['matches'] if m['id'] in {r.get('match') for r in games.values()}]
+        check_rubbers([fixture], matches)
+        games[8]['match'] = games[6]['match']
+        with self.assertRaisesRegex(ValueError, 'duplicate singles'):
+            check_rubbers([fixture], matches)
+        games[8]['match'] = 'm-32746499a5d68d3f'
+        games[8]['players'].reverse()
+        with self.assertRaisesRegex(ValueError, 'participants or score'):
+            check_rubbers([fixture], matches)
+        games[8]['score'].reverse()
+        with self.assertRaisesRegex(ValueError, 'sheet total'):
+            check_rubbers([fixture], matches)
+        games[8]['row'] = 10
+        with self.assertRaisesRegex(ValueError, 'supporting sheet'):
+            check_rubbers([fixture], matches)
+
+    def test_prior_result_remains_visible_without_affecting_the_league(self):
+        rules = json.loads((ROOT / 'data/fixture-decisions.json').read_text())
+        fixtures = {f['id']: f for f in self.data['fixtures']}
+        for rule in rules.values():
+            for fid in rule['fixtures']:
+                f = fixtures[fid]
+                self.assertIn(rule['printed'], f['source_text'].values())
+                self.assertIn(rule['team'], [f['home'], f['away']])
+                self.assertEqual(f['administrative_status'], rule['decision'])
+                if rule['decision'] == 'expelled':
+                    self.assertEqual((f['status'], f['score']), ('void', None))
+                    self.assertEqual(f.get('original_result'), rule['prior'].get(fid))
+
+    def test_reviews_protect_replaced_bytes_including_exclusions(self):
+        reviews = json.loads((ROOT / 'data/match-sheet-reviews.json').read_text())
+        expected = {c['match'] for r in reviews.values() for c in r.get('corrections', [])}
+        books = [dict(url=s['url'], filename=s['url'].split('/')[-1]) for s in self.data['sources']
+                 if s['url'].lower().endswith(('.xls','.xlsx'))]
+        changes = [dict(kind='workbook', url=b['url'], new=False) for b in books]
+        withhold_for_reviews({'changes':changes}, None, books, books, self.data)
+        held = [c for c in changes if c.get('held')]
+        self.assertGreaterEqual(len(held), 16)
+        self.assertGreaterEqual(len(expected), 289)
+        self.assertFalse(expected - {mid for c in held for mid in c['held_records']})
+
+    def test_unexplained_or_duplicate_corrections_fail_before_fetch(self):
+        corrected = copy.deepcopy(next(m for m in self.data['matches'] if m.get('sheet_corrections')))
+        data = dict(matches=[corrected],fixtures=[])
+        with self.assertRaisesRegex(ValueError, 'Unexplained'):
+            originals(data, None, {})
+        corrected['sheet_corrections'] *= 2
+        with self.assertRaisesRegex(ValueError, 'Invalid correction history'):
+            originals(data, None, {})
+
+    def test_review_queue_matches_all_outstanding_sources(self):
+        coverage = self.data['coverage']['match_sheets']
+        for status in ('pending','held','unavailable'):
+            rows = queue(self.data, status)
+            self.assertEqual(len(rows), coverage[status])
+            self.assertEqual(len({r['url'] for r in rows}), len(rows))
+        for season in ('2026-2027','2025-2026'):
+            self.assertEqual(len(queue(self.data, season=season)), coverage['seasons'][season]['pending'])
 
     def test_region_age_positions_are_distinct_source_records(self):
         matches = [s for s in self.data["snapshots"] if s["period"] == "2026-06" and s["list"] == "BET 40-49"]

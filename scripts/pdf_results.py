@@ -138,7 +138,6 @@ def table_rows(path, source_id, event_id, uid):
                     score = reported_score(raw)
                     if score is None:
                         continue
-                    draw_pair = re.split(r'\s*[-–]\s*',row[pair_index]) if pair_index is not None else []
                     if separate_names:
                         home, away = names, row[name_index+1]
                     elif ' - ' in names:
@@ -327,6 +326,7 @@ def extract_pdf(path, source_id, event_id, uid):
     bracket, candidates = bracket_rows(path, source_id, event_id, uid, diagnostics)
     fixtures.extend(bracket)
     with pymupdf.open(path) as document:
+        page_count = document.page_count  # preserve trailing blank pages too
         for number, page in enumerate(document, 1):
             repair = font_repairs(document, page)
             for fixture in fixtures:
@@ -356,5 +356,5 @@ def extract_pdf(path, source_id, event_id, uid):
         kept.append(fixture)
         seen[fp] = fixture
     fixtures = kept
-    return fixtures, dict(pages=len(text.rstrip('\f\n').split('\f')), has_bracket=bool(re.search('ΤΕΛΙΚΟΣ|ΤΕΛΙΚΟΙ', text)),
+    return fixtures, dict(pages=page_count, has_bracket=bool(re.search('ΤΕΛΙΚΟΣ|ΤΕΛΙΚΟΙ', text)),
         bracket_candidates=candidates, bracket_parsed=len(bracket), text_characters=len(text.strip()), warnings=warnings, unmatched_brackets=diagnostics)

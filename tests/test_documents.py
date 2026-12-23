@@ -76,7 +76,7 @@ class ReviewedArchiveTests(unittest.TestCase):
 
     def test_every_reviewed_document_has_a_source_and_record_count(self):
         reviews=self.data['coverage']['document_reviews']
-        self.assertEqual(len(reviews),131)
+        self.assertEqual(len(reviews),132)
         self.assertEqual(sum(r['review_status']=='standings_only' for r in reviews),6)
         for r in reviews:
             fixtures=[f for f in self.data['fixtures'] if f['source']==r['source']]

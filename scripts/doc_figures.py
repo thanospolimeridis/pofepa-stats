@@ -21,6 +21,7 @@ CLAIMS = {
     ],
     'docs/SOURCES.md': [
         (r'All {n} distinct linked workbooks', 'workbooks'), (r'All {n} linked PDFs', 'pdfs'),
+        (r'linked PDFs \({n} pages\)', 'pdf_pages'),
         (r'The documents supply {n} team results', 'document_results'), (r'team results: {n} from PDFs', 'pdf_results'),
         (r'There are {n} distinct linked sheets', 'linked'), (r'The reviewed batches cover {n} sheets', 'imported_sheets'),
         (r'contributing {n} played singles', 'imported'), (r'corroborating {n} existing workbook results', 'corroborated'),
@@ -46,7 +47,7 @@ def facts(data):
         'walkovers': sheets['excluded_walkovers'], 'team_walkovers': sheets['excluded_team_walkovers'], 'held': sheets['held'],
         'linked': sheets['linked'], 'pending': sheets['pending'], 'unavailable': sheets['unavailable'],
         'workbooks': len(c['workbook_inventory']), 'ranking_rows': c['ranking_rows'], 'reported': c['reported_fixtures'],
-        'pdfs': len(pdfs), 'images': len(images), 'document_results': sum(r.get('fixtures', 0) for r in c['document_reviews']),
+        'pdfs': len(pdfs), 'pdf_pages': sum(r['pages'] for r in pdfs), 'images': len(images), 'document_results': sum(r.get('fixtures', 0) for r in c['document_reviews']),
         'pdf_results': sum(r.get('fixtures', 0) for r in pdfs),
     }
 

@@ -12,3 +12,6 @@ data/catalog.old/
 .update-discarded-*/
 .claude/*
 !.claude/skills/
+
+# Local layout gallery and working files, included in recovery snapshots.
+/designs/

@@ -553,6 +553,7 @@
 {"id":"e-367d8baa7f33b4f5","name":"Δ-Ε-ΣΤ","season":"2026-2027","kind":"fixtures","sources":["s-367d8baa7f33b4f5"]}
 {"id":"e-6d844be585ef6d05","name":"Κεντρική Μακεδονία","season":"2026-2027","kind":"fixtures","sources":["s-6d844be585ef6d05"]}
 {"id":"e-076a3ed10707b3f2","name":"Κρήτη","season":"2026-2027","kind":"fixtures","sources":["s-076a3ed10707b3f2"]}
+{"id":"e-b87c25cb9d8499e8","name":"Δυτική Μακεδονία - Ήπειρος - Ιόνια Νησιά","season":"2026-2027","kind":"fixtures","sources":["s-b87c25cb9d8499e8"],"competition_region":"western-macedonia-epirus-ionian","competition_type":"cup"}
 {"id":"e-830e618336743fb6","name":"Α1 ΚΑΤΗΓΟΡΙΑ ΑΤΤΙΚΗΣ 2025-2026","season":"2025-2026","kind":"fixtures","sources":["s-830e618336743fb6"]}
 {"id":"e-3492e67fa9abc4ea","name":"Α2 ΚΑΤΗΓΟΡΙΑ ΑΤΤΙΚΗΣ 2025-2026","season":"2025-2026","kind":"fixtures","sources":["s-3492e67fa9abc4ea"]}
 {"id":"e-add7ca6117846962","name":"Β ΚΑΤΗΓΟΡΙΑ ΑΤΤΙΚΗΣ 2025-2026","season":"2025-2026","kind":"fixtures","sources":["s-add7ca6117846962"]}

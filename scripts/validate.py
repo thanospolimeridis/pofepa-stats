@@ -23,6 +23,45 @@ def fixture_side_ok(name, club, clubs):
     return bool(LETTER.search(name or "")) and club in clubs
 
 
+def check_rubbers(fixtures, matches):
+    """A sheet line represents a played match at most once, in either player order."""
+    by_id = {m['id']: m for m in matches}
+    used = {}
+    for f in fixtures:
+        if not f.get('rubbers'):
+            continue
+        rows, total = set(), [0, 0]
+        for r in f['rubbers']:
+            where = f"{f['id']} row {r['row']}"
+            if r['row'] in rows:
+                raise ValueError(f'{where}: repeated sheet row')
+            rows.add(r['row'])
+            a, b = r['score']
+            if a == b or min(a, b) < 0:
+                raise ValueError(f'{where}: invalid score')
+            total[int(b > a)] += 1
+            if r['kind'] != 'singles' or r.get('status', 'played') != 'played':
+                continue
+            mid = r.get('match')
+            if mid in used:
+                raise ValueError(f'{where}: duplicate singles match {mid}, already used at {used[mid]}')
+            used[mid] = where
+            m = by_id.get(mid)
+            if not m or m['date'] != f['date']:
+                raise ValueError(f'{where}: missing or misdated singles match {mid}')
+            direction = 1 if r['players'][0] == m['p1'] else -1
+            if (r['players'] != [m['p1'], m['p2']][::direction] or r['score'] != m['score'][::direction]):
+                raise ValueError(f'{where}: singles participants or score disagree with {mid}')
+            # Workbook affiliation can differ from the team represented on this sheet.
+            proofs = m['evidence'] + m.get('document_evidence', [])
+            if not any(p.get('fixture') == f['id'] and p.get('row') == r['row']
+                       and p.get('source') == f.get('match_sheet_source', f['source']) for p in proofs):
+                raise ValueError(f'{where}: no supporting sheet evidence for {mid}')
+        if total != f['score']:
+            raise ValueError(f"{f['id']}: sheet total {total} differs from team score {f['score']}")
+    return len(used)
+
+
 def validate(data):
     def require(test, message):
         if not test:
@@ -56,9 +95,19 @@ def validate(data):
         require(bool(match["evidence"]), "Missing match evidence")
         require(all(e["source"] in indices["sources"] and isinstance(e["row"], int) and e["row"] > 0 for e in match["evidence"]), "Invalid corroborating source")
         require(all(s in indices["sources"] for group in match["identity_sources"] for s in group), "Invalid identity source")
+    club_names = {club['id']: club['name'] for club in data['clubs']}
     for fixture in data["fixtures"]:
         require(fixture["event"] in indices["events"] and fixture["source"] in indices["sources"], "Invalid fixture reference")
         require((fixture["status"] == "reported") == (fixture["score"] is not None), "Fixture status mismatch")
+        require(fixture['status'] in {'reported', 'scheduled', 'void'}, 'Unknown fixture status')
+        require((fixture['status'] == 'void') == (fixture.get('administrative_status') == 'expelled'),
+                'Missing expulsion decision')
+        if historical := fixture.get('original_result'):
+            require(fixture['status'] == 'void' and all(historical[k] == fixture[k] for k in ('home', 'away', 'sheet_url'))
+                    and re.fullmatch('[0-9a-f]{64}', historical['sha256']), 'Invalid historical score evidence')
+        if fixture.get('rubbers'):
+            require([club_names.get(c) for c in fixture['clubs']] == [fixture['home'], fixture['away']],
+                    'Sheet clubs differ from the fixture teams')
         require(fixture['home'] and fixture['away'], 'Missing fixture team')
         require(len(fixture['clubs']) == 2 and all(fixture_side_ok(name, club, indices['clubs']) for name, club in zip((fixture['home'], fixture['away']), fixture['clubs'])), 'Invalid fixture team or club')
         if fixture['score'] is not None:
@@ -66,6 +115,7 @@ def validate(data):
         for rubber in fixture.get('rubbers',[]):
             require(rubber['kind'] in ('singles','doubles'), 'Invalid rubber type')
             if rubber['kind']=='singles' and rubber.get('status','played')=='played':require(rubber['match'] in indices['matches'],'Missing corroborated singles match')
+    check_rubbers(data['fixtures'], data['matches'])
     for match in data['matches']:
         for proof in match.get('document_evidence',[]):
             require(proof['source'] in indices['sources'] and proof['fixture'] in indices['fixtures'],'Invalid document evidence')

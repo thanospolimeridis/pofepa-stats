@@ -11,63 +11,124 @@
   },
   {
     "url": "http://files.ping-pong.gr/2026-2027/CUP-ATTIKI-ANEX-2026-27.pdf",
-    "sha256": "274c9dcd1fcc9d33c5a30e2b050d037835d7fbec9f962e5b1d73b5b5d31320b9",
+    "sha256": "3009d77757cdc6d2a2d1b08745cf2c6ce785f581d663d79587501f1e08b716f6",
     "pages": 3,
-    "reviewed_at": "2026-11-26",
+    "reviewed_at": "2026-12-23",
     "status": "results_imported",
-    "expected_fixtures": 18,
-    "fixture_digest": "01ba7c6bf451987aabc02de3bb5e0fc190aad145773ba46c9357a0f1f85157a9"
+    "expected_fixtures": 29,
+    "fixture_digest": "1d15e672f12776ab096f580916212d3b76619a3864bd9a0421bed90fdc78eb13"
   },
   {
     "url": "http://files.ping-pong.gr/2026-2027/CUP-KMAK-ANEX-2026-27.pdf",
-    "sha256": "bcf651d52f9f7c61692eb3d8c508d4866dc40835d6cbf4fdd29ccad894c2d4d6",
+    "sha256": "114fbfe7e7ba5d91611982586cfd26503905ddb676ae7e3d0fa5cb13c60a5143",
     "pages": 2,
-    "reviewed_at": "2026-11-26",
+    "reviewed_at": "2026-12-23",
     "status": "results_imported",
-    "expected_fixtures": 13,
-    "fixture_digest": "e167b458b7fb69adf1ee998bbb5673353509cd0e29fbdbccbc2f7e0d7f0b43ac"
+    "expected_fixtures": 17,
+    "fixture_digest": "e04f7cca9ecbff7faebf958245f33460b5b7596f32f2ca8d7c150872c609b774"
   },
   {
     "url": "http://files.ping-pong.gr/2026-2027/CUP-DMAK-ANEX-2026-27.pdf",
-    "sha256": "2f4d92afb5c9e135c552ded51d70c778f8af8cd05451510f7dd2b76ada84a545",
-    "pages": 1,
-    "reviewed_at": "2026-11-26",
+    "sha256": "23fc2fb8987a918c2a35fdbf1acdba5ed89f19f4d88fef62b06046dd100bc663",
+    "pages": 2,
+    "reviewed_at": "2026-12-23",
     "status": "results_imported",
-    "expected_fixtures": 7,
-    "fixture_digest": "a6fea3d824a858888c6ddf309941aa8edabcb9ffddb94b1000d1005fe9aebc9a"
+    "expected_fixtures": 11,
+    "fixture_digest": "3df1f43f73733172092b2a9d36b4a7f39c6d267519d0d0a6d4f0fcd5cfac893a"
   },
   {
     "url": "http://files.ping-pong.gr/2026-2027/CUP-ATTIKI-A1A2-2026-27.pdf",
-    "sha256": "ea0ce4ce37f4d189febc6e19c31f76b036230f4a5c9bfb6182a7e8c211dd3888",
+    "sha256": "1d8ee14412dd03863bb17c891e025c17b990893eea1cf2bdc5450abcd07a4497",
     "pages": 1,
-    "reviewed_at": "2026-11-26",
+    "reviewed_at": "2026-12-23",
     "status": "results_imported",
-    "expected_fixtures": 1,
-    "fixture_digest": "5357edc83e97acb9583943b8af3c1749fc3c8b08f8bb8a5b6f487f6bb14d4db2"
+    "expected_fixtures": 10,
+    "fixture_digest": "0061e64848beaa721abb149dd5811bbac2fa9fc1b60b7c3f975a4a2a7015b88d",
+    "fixture_ids": {
+      "f-b5a8bfb875fe0973": "f-b592691dc277e621",
+      "f-b3e935a9a01b01c9": "f-b5a8bfb875fe0973"
+    }
   },
   {
     "url": "http://files.ping-pong.gr/2026-2027/CUP-ATTIKI-BC-2026-27.pdf",
-    "sha256": "7abf085048bf380bfaf0002e7914d44742c470139a9fe7684c770d9397c09dc5",
+    "sha256": "38027ac5d3b6dfd77ca1fd2c591ce0cbd499513403b701cfde178d78577fc0ca",
     "pages": 1,
-    "reviewed_at": "2026-11-26",
+    "reviewed_at": "2026-12-23",
     "status": "results_imported",
     "expected_fixtures": 23,
     "fixture_digest": "abceeb5015a7d7fd4648bd8cc99787cc6b126e3f02c06b7395bedaa0d70c87cf"
   },
   {
     "url": "http://files.ping-pong.gr/2026-2027/CUP-ATTIKI-DEST-2026-27.pdf",
-    "sha256": "53bb5edf82dd69a0ae20a5c5c8bf4edb2f8e35dd1481dadbe6569406daf61601",
+    "sha256": "783ead65eb2506f3a2fb9f8a5f63fa8843ee710218985daa9301268bd05f588b",
     "pages": 1,
-    "reviewed_at": "2026-11-26",
+    "reviewed_at": "2026-12-23",
     "status": "results_imported",
-    "expected_fixtures": 43,
-    "fixture_digest": "5463d39d8ce8d95efd324790a52f85afa29c49aa22998ebf22316511df1783b5"
+    "additional_fixtures": [
+      {
+        "home": "TEAM DIONYSOS",
+        "away": "ΑΝΘΟΥΠΟΛΗ 2019",
+        "score": [
+          4,
+          1
+        ],
+        "page": 1,
+        "bbox": [
+          582.17,
+          383.12,
+          593.65,
+          391.96
+        ],
+        "placement": true
+      },
+      {
+        "home": "ΕΣΠΕΡΟΣ - GEAR 5th",
+        "away": "POWERSPIN",
+        "score": [
+          4,
+          2
+        ],
+        "page": 1,
+        "bbox": [
+          582.17,
+          479.86,
+          593.65,
+          488.7
+        ],
+        "placement": true
+      }
+    ],
+    "expected_fixtures": 47,
+    "fixture_digest": "667cdd7d43d4477733ce6dff4cbb8a611903510c887a253b3e35aa691a247559",
+    "fixture_ids": {
+      "f-979db74c61262db2": "f-e344cf2907438268",
+      "f-ba859e2b15ad5c9d": "f-050fea7cc82bdc21",
+      "f-ad682b0f32fedbe4": "f-85a6b81dfdca31ff",
+      "f-dc368db43a6481a1": "f-e859d699aeb8a721",
+      "f-220544a7d3a3557e": "f-db04ec37aade96f9",
+      "f-dcde5db28293e095": "f-ae16ea9220dd040a",
+      "f-c4fbcbf8e5b2fa67": "f-a0ce5ef8f3cf346b",
+      "f-08d74283b3cff21d": "f-5240be7cb948e5de",
+      "f-243b303a0962eeba": "f-b63a1b32da0a4d9d",
+      "f-c19046b66b7ed1e0": "f-007d8a3b71b210ed",
+      "f-eb38c267046bd259": "f-d3500f0dc345b341",
+      "f-b64581b01cbbf301": "f-44edbc6c2335ac4d",
+      "f-416be9f682a9e4b0": "f-7ac1017c692f6658",
+      "f-b79b97dbe3e51b6e": "f-c2c88e7d2c830924",
+      "f-9cb7a363d70477d7": "f-8051979246a585dc",
+      "f-163ddcd44363fd9e": "f-ffbcaa20ee566eac",
+      "f-8dbdf64a60ddce91": "f-0ae0a04084a5930e",
+      "f-2367b9dd554fd6d5": "f-9fd67f2f0340ed20",
+      "f-1e2ce4c72b387e43": "f-9f999278fbb0f9a6",
+      "f-174062e945bde5c0": "f-bcdb318abd5eec32",
+      "f-70389a88e728eac3": "f-969d5d850f6c8110"
+    }
   },
   {
     "url": "http://files.ping-pong.gr/2026-2027/CUP-KMAK-2026-27.pdf",
-    "sha256": "0da21e66c8ef5696d782169c9385cee50ffc71180ee95bb249aa046d1b4c6fa2",
+    "sha256": "22e9e08e388fb7ef5981347e2e2515d66335d8ec49dc3c6698b02d4595b5337e",
     "pages": 1,
-    "reviewed_at": "2026-11-26",
+    "reviewed_at": "2026-12-23",
     "status": "results_imported",
     "additional_fixtures": [
       {
@@ -86,17 +147,36 @@
         ]
       }
     ],
-    "expected_fixtures": 16,
-    "fixture_digest": "7edfc50614ba74b28500eac24efef99951e800ce50e5c6b1e02966a7777f353a"
+    "expected_fixtures": 20,
+    "fixture_digest": "3a7ba9ddfb06a08b875a310a055df8d8e455227fde640266548d56deeb2b7d49",
+    "fixture_ids": {
+      "f-a579eae01d81231a": "f-4ebbe3898a598b7a",
+      "f-4f7493f70a9fa8e9": "f-05473281fded4f98",
+      "f-1f078d4709d71953": "f-d1b82a9f5a529a3f",
+      "f-a3aa3d6df691978a": "f-d3cf4a6144aeaa28",
+      "f-cbf09fcc35475d53": "f-84c9d8b8d41a2e64",
+      "f-7056b902c629e8ba": "f-9f64ab0b98eb7348",
+      "f-a4d65655b941bb74": "f-588f0234536e3a46",
+      "f-cb93bda996c27b61": "f-c7f6075732a26153",
+      "f-fb7919de609bb431": "f-5c17ed2cd058deb3",
+      "f-7e070658ef3351ac": "f-0031d17b7610f45d",
+      "f-39aa5c47e14a3a09": "f-fa0d9e7930f50390",
+      "f-cb6c7c8d4d892357": "f-7e070658ef3351ac",
+      "f-a94798e02e812754": "f-39aa5c47e14a3a09"
+    }
   },
   {
     "url": "http://files.ping-pong.gr/2026-2027/CUP-KRITI-2026-27.pdf",
-    "sha256": "be1f669c819184752f524da35d7bb11f9a6aa053f60af32e281e31b89089a71a",
+    "sha256": "acde5451ec08fb8908700110c7b0c7c43830a0cd74754baa69f52bae2b602b26",
     "pages": 1,
-    "reviewed_at": "2026-11-26",
+    "reviewed_at": "2026-12-23",
     "status": "results_imported",
-    "expected_fixtures": 3,
-    "fixture_digest": "3e9d81d81919c973aba347c6451c4de1f6bba200c151e765c1d2a07d55da7ea4"
+    "expected_fixtures": 6,
+    "fixture_digest": "c862d4d2d8a89a2353fa6288efb25143bd33efe93fe097fe8fff2d0c8ab50059",
+    "fixture_ids": {
+      "f-b066b294e1bb46dd": "f-c61ad8a5b932a0c5",
+      "f-af080d0c74a0b2aa": "f-bf498da6497fb779"
+    }
   },
   {
     "url": "http://files.ping-pong.gr/2025-2026/PLAY-OFF-ATTIKH-2025-2026.pdf",
@@ -2373,5 +2453,15 @@
     ],
     "expected_fixtures": 1,
     "fixture_digest": "a4c15d7eb0d709bd8f0e5c5385e685db37a7e8dc9043c9807321c4cf50b2d598"
+  },
+  {
+    "url": "http://files.ping-pong.gr/2026-2027/CUP-DMAK-2026-27.pdf",
+    "pages": 2,
+    "status": "results_imported",
+    "sha256": "70320e344097acc24f749505c8181a53389da0dcc8311fb3dab7c83f43a6b252",
+    "reviewed_at": "2026-12-23",
+    "expected_fixtures": 13,
+    "fixture_digest": "558a6a59cbe7cae4b8ea33c1cfbfb27289aaecf3df5528bd02c84dec57ce40f1",
+    "notes": "Page 1, Group A, pairing 4–2. The detailed row gives 3–4, confirmed by the reverse 4–3 entry. The summary cell at row 4, column 2 reads 2–4."
   }
 ]

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import calendar
 from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
 import hashlib
@@ -451,7 +450,34 @@ def parse_fixture_tables(html, source_id, source_url, event_id, skipped=None):
                 fixtures[-1]["score_text"] = note
     for fixture in fixtures:
         fixture['home'], fixture['away'] = team_name(fixture['home']), team_name(fixture['away'])
+    apply_fixture_decisions(fixtures, source_url, soup)
     return fixtures
+
+
+def apply_fixture_decisions(fixtures, url, soup):
+    """Apply a reviewed marker only on its page, with its notice and fixture ids."""
+    rule = json.loads((ROOT / 'data/fixture-decisions.json').read_text()).get(url)
+    if not rule:
+        return
+    marked = [(f, side) for f in fixtures for side in ('home', 'away') if f[side] == rule['printed']]
+    notice = rule['notice'] in clean(soup.get_text(' ', strip=True))
+    if not marked and not notice:  # an earlier edition, before the decision
+        return
+    if not notice or [f['id'] for f, _ in marked] != rule['fixtures']:
+        raise ValueError(f'Fixture decision needs review: {url}')
+    for f, side in marked:
+        f['source_text'] = {side: f[side]}
+        f[side] = rule['team']
+        f['administrative_status'] = rule['decision']
+        if rule['decision'] == 'expelled':
+            if f['score'] or f['sheet_url']:
+                raise ValueError(f"Unexpected result after expulsion: {f['id']}")
+            f['status'] = 'void'
+            if prior := rule['prior'].get(f['id']):
+                if any(f[k] != prior[k] for k in ('home', 'away')):
+                    raise ValueError(f"Historical result no longer matches: {f['id']}")
+                f['original_result'] = prior
+                f['sheet_url'] = prior['sheet_url']
 
 
 def unaligned_rounds(title, url, skipped):
@@ -467,7 +493,7 @@ def order_deferred(deferred):
 
 
 def collect(cache, as_of):
-    sources, players, clubs, events, snapshots, matches, fixtures, issues = {}, {}, {}, {}, [], [], [], []
+    players, clubs, events, snapshots, matches, fixtures, issues = {}, {}, {}, [], [], [], []
     def club_id(name):
         if not name or bye(name):
             return ""

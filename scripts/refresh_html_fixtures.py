@@ -25,7 +25,8 @@ PROTECTED = ('rubbers', 'date', 'match_sheet_source')
 
 
 def same_result(a, b):
-    return (a['home'], a['away'], a['score']) == (b['home'], b['away'], b['score'])
+    return all(a.get(key) == b.get(key) for key in
+               ('home', 'away', 'score', 'administrative_status', 'original_result'))
 
 
 def refresh(data, cache, issues):

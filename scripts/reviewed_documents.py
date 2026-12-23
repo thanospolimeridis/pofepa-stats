@@ -47,6 +47,17 @@ def extract_document(path, source_id, event_id, uid, reviews=None):
             continue
         result.append(f)
         seen[fp]=f
+    # A revised draw can move a printed score to another line, even reusing
+    # a previous score's position. Keep the existing public fixture links.
+    remap = review.get('fixture_ids', {})
+    if remap.keys() - {f['id'] for f in result}:
+        raise ValueError(f"Unknown reviewed position: {review['url']}")
+    for f in result:
+        f['id'] = remap.get(f['id'], f['id'])
+    if len({f['id'] for f in result}) != len(result):
+        raise ValueError(f"Duplicate reviewed position: {review['url']}")
+    if info['pages'] != review.get('pages', info['pages']):
+        raise ValueError(f"Reviewed page count changed: {review['url']}")
     if 'expected_fixtures' in review and len(result)!=review['expected_fixtures']:
         raise ValueError(f"Reviewed fixture count changed: {review['url']}: {len(result)} != {review['expected_fixtures']}")
     if review.get('fixture_digest') and fixture_digest(result)!=review['fixture_digest']:
