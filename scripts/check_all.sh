@@ -31,6 +31,12 @@ node_step() {
   fi
 }
 
+# Full release checks use the local archive. Hosted CI has no original files.
+if [ -n "${POFEPA_CACHE:-}" ]; then
+  python_step scripts/audit_sources.py --cache "$POFEPA_CACHE"
+  python_step scripts/audit_documents.py --cache "$POFEPA_CACHE"
+  python_step scripts/audit_match_sheets.py --cache "$POFEPA_CACHE"
+fi
 python_step -m unittest discover -s tests
 python_step scripts/build.py
 for suite in tests/*.js; do

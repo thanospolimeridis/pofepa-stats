@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Compare every ranking and singles result with its original cached cells."""
 from collections import defaultdict
+import argparse
+import copy
 import hashlib
+import json
+from collect import Cache
+from reconcile_match_sheets import reconcile
 from pathlib import Path
 import re
 
@@ -13,26 +18,77 @@ from validate import bye
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def audit():
+def originals(data, cache, reviews):
+    """Undo only documented changes. Replay from the saved evidence, then compare."""
+    original, corrected, excluded = [], {}, {}
+    for match in data['matches']:
+        prior = match.get('sheet_corrections', [])
+        if prior:
+            if len(prior) != 1 or prior[0]['match']['id'] != match['id']:
+                raise ValueError(f"Invalid correction history for {match['id']}")
+            corrected[match['id']] = match
+            original.append(prior[0]['match'])
+        else:
+            original.append(match)
+    for f in data['fixtures']:
+        for entry in f.get('excluded_workbook_results', []):
+            mid = entry['match']['id']
+            if mid in excluded:
+                raise ValueError(f'Duplicate exclusion: {mid}')
+            excluded[mid] = (f['id'], entry)
+            original.append(entry['match'])
+    if len({m['id'] for m in original}) != len(original):
+        raise ValueError('Duplicate original singles evidence')
+    expected = {c['match'] for r in reviews.values() for c in r.get('corrections', [])}
+    if expected != corrected.keys() | excluded.keys():
+        raise ValueError(f'Unexplained correction history: {expected ^ (corrected.keys() | excluded.keys())}')
+    trial = dict(data, matches=[copy.deepcopy(m) if m['id'] in expected else m for m in original],
+                 fixtures=[{k: v for k, v in f.items() if k not in ('rubbers', 'excluded_workbook_results')}
+                           for f in data['fixtures']])
+    reconcile(trial, cache, reviews)
+    if {m['id'] for m in trial['matches']} != {m['id'] for m in data['matches']}:
+        raise ValueError('Replayed match inventory differs')
+    for m in trial['matches']:
+        if m['id'] in corrected:
+            # Sheet corroboration is appended after reconciliation and checked by the sheet replay.
+            published = {k: v for k, v in corrected[m['id']].items() if k != 'document_evidence'}
+            if published != m:
+                raise ValueError(f"Correction replay differs: {m['id']}")
+    replayed = {x['match']['id']: (f['id'], x) for f in trial['fixtures']
+                for x in f.get('excluded_workbook_results', [])}
+    if replayed != excluded:
+        raise ValueError('Walkover exclusion replay differs')
+    print(f'Replayed {len(corrected)} corrections and {len(excluded)} exclusions.')
+    return original
+
+
+def audit(directory=ROOT / 'capture'):
     data = load()
-    paths = {hashlib.sha256(p.read_bytes()).hexdigest(): p for p in (ROOT / 'capture').iterdir()
+    matches = originals(data, Cache(directory, offline=True),
+                        json.loads((ROOT / 'data/match-sheet-reviews.json').read_text()))
+    paths = {hashlib.sha256(p.read_bytes()).hexdigest(): p for p in directory.iterdir()
              if p.is_file() and p.suffix in ('.xls', '.xlsx', '.pdf', '.html', '.jpg', '.jpeg', '.png')}
     players = {p['id']: p for p in data['players']}
     clubs = {c['id']: c['name'] for c in data['clubs']}
     snapshots, evidence = defaultdict(list), defaultdict(list)
     for snap in data['snapshots']:
         snapshots[snap['source']].append(snap)
-    for match in data['matches']:
+    for match in matches:
         for row in match['evidence']:
-            evidence[row['source']].append((match, row))
+            if row.get('kind') != 'match_sheet':
+                evidence[row['source']].append((match, row))
     ranking_count = result_count = 0
     for source in data['sources']:
-        assert source['sha256'] in paths, source['url']
+        if source['sha256'] not in paths:
+            raise ValueError(f"Missing original bytes for {source['url']}")
         if source['id'] not in snapshots:
             continue
-        book = open_book(paths[source['sha256']])
-        sheets = {s.title: list(s.iter_rows(values_only=True)) for s in book}
-        book.close()
+        book_path = paths[source['sha256']]
+        book = open_book(book_path)
+        try:
+            sheets = {s.title: list(s.iter_rows(values_only=True)) for s in book}
+        finally:
+            book.close()
         for snap in snapshots[source['id']]:
             raw = sheets[snap['sheet']]
             header = [clean(v) for v in raw[0]]
@@ -44,31 +100,43 @@ def audit():
                 if rank is not None:
                     previous = rank
             for pid, rank, points, club, category, row_number in snap['rows']:
+                where = f"{book_path.name} / {snap['sheet']} / row {row_number}"
                 row = raw[row_number - 1]
                 cell = lambda label: row[header.index(label)]
-                assert rank == expected_ranks[row_number], (snap['id'], row_number)
+                if not (rank == expected_ranks[row_number]):
+                    raise ValueError(f"{where}: rank differs")
                 raw_points = cell('Βαθμοί')
-                assert points == (None if clean(raw_points) == '-' else float(raw_points))
-                assert key(cell('Ονοματεπώνυμο')) in {key(players[pid]['name']), *map(key, players[pid]['aliases'])}
+                if not (points == (None if clean(raw_points) == '-' else float(raw_points))):
+                    raise ValueError(f"{where}: points differs")
+                if not (key(cell('Ονοματεπώνυμο')) in {key(players[pid]['name']), *map(key, players[pid]['aliases'])}):
+                    raise ValueError(f"{where}: player name differs")
                 if 'ΔΑΙ' in header and cell('ΔΑΙ'):
-                    assert str(int(cell('ΔΑΙ'))) == players[pid]['registration']
-                assert clean(cell('Κατηγορία')) == category
+                    if not (str(int(cell('ΔΑΙ'))) == players[pid]['registration']):
+                        raise ValueError(f"{where}: registration differs")
+                if not (clean(cell('Κατηγορία')) == category):
+                    raise ValueError(f"{where}: category differs")
                 expected_club = clean(cell('Ομάδα'))
-                assert clubs.get(club, '') == ('' if bye(expected_club) else expected_club)
+                if not (clubs.get(club, '') == ('' if bye(expected_club) else expected_club)):
+                    raise ValueError(f"{where}: club differs")
                 ranking_count += 1
         for match, proof in evidence[source['id']]:
+            where = f"{book_path.name} / {proof['sheet']} / row {proof['row']} / {match['id']}"
             rows = sheets[proof['sheet']]
             row = rows[proof['row'] - 1]
             layout = proof['layout'].split('-')[0]
             scores = list(map(int, re.split(r'[-:]', str(row[3])))) if layout == 'combined' else list(map(number, row[int(layout):int(layout) + 2]))
-            assert sorted([(key(row[1]), scores[0]), (key(row[2]), scores[1])]) == sorted(zip(map(key, match['names']), match['score']))
+            if not (sorted([(key(row[1]), scores[0]), (key(row[2]), scores[1])]) == sorted(zip(map(key, match['names']), match['score']))):
+                raise ValueError(f"{where}: opponents or score differs")
             raw_date = rows[proof['date_row'] - 1][0]
-            assert result_date(raw_date).isoformat() == match['date']
+            if not (result_date(raw_date).isoformat() == match['date']):
+                raise ValueError(f"{where}: date differs")
             result_count += 1
-    assert ranking_count == data['coverage']['ranking_rows']
-    assert result_count == sum(e.get('kind')!='match_sheet' for m in data['matches'] for e in m['evidence'])
+    if ranking_count != data['coverage']['ranking_rows'] or result_count != sum(map(len, evidence.values())):
+        raise ValueError('Unverified ranking rows or original workbook results')
     print(f'Verified {len(data["sources"])} source hashes, {ranking_count:,} ranking rows and {result_count:,} original result rows for {len(data["matches"]):,} distinct singles matches.')
 
 
 if __name__ == '__main__':
-    audit()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cache', type=Path, default=ROOT / 'capture')
+    audit(parser.parse_args().cache)

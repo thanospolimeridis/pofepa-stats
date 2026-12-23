@@ -34,6 +34,7 @@ The weekly job publishes nothing unless it exits 0.
 import argparse
 from collections import Counter, defaultdict
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -79,8 +80,44 @@ def team_results(data):
 
 
 def ranking_rows(data):
-    """(month, list, region, athlete) -> (rank, points, club, category); the source row number is left out."""
-    return {(s['period'], s['list'], s['region'], row[0]): tuple(row[1:5]) for s in data['snapshots'] for row in s['rows']}
+    """Count every occurrence, even if an athlete appears twice on one sheet."""
+    return Counter((s['period'], s['list'], s['region'], *row[:5])
+                   for s in data['snapshots'] for row in s['rows'])
+
+
+def ranking_changes(before, after):
+    then, now = ranking_rows(before), ranking_rows(after)
+    removed, added = Counter(), Counter()
+    for row, n in (then - now).items():
+        removed[row[:4]] += n
+    for row, n in (now - then).items():
+        added[row[:4]] += n
+    for key in removed.keys() | added.keys():
+        changed = min(removed[key], added[key])
+        yield key, removed[key] - changed, changed, added[key] - changed
+
+
+def decision(f):
+    """Keep the sporting effect of a note, independent of punctuation and dates."""
+    if f.get('administrative_status'):
+        return f['administrative_status']
+    note = norm((f.get('score_text') if f.get('score') else f.get('schedule_note')) or '')
+    if re.search(r'Α\s*[./]\s*Α', note):
+        return 'walkover'
+    if 'ΜΗΔ' in note or 'ΑΝΤΙΚΑΝΟΝΙΚ' in note:
+        return 'zeroed'
+    return ''
+
+
+def protected_links(data):
+    rows = Counter()
+    matches = {m['id']: m for m in data['matches']}
+    for f in data['fixtures']:
+        for r in f.get('rubbers', []):
+            m = matches.get(r.get('match'))
+            rows[(f['id'], r['row'], tuple(f.get('clubs', [])), tuple(r.get('players', [])),
+                  tuple(r['score']), r.get('status', 'played'), result_key(m) if m else None)] += 1
+    return rows
 
 
 def athletes(data):
@@ -124,13 +161,27 @@ def lost(before, after):
             current = ', '.join(f'{a}-{b}' for a, b in now.get(key, {})) or 'gone'
             rewritten.append(f'{events.get(key[0], {}).get("name", key[0])}: {key[1]} – {key[2]} {score[0]}-{score[1]} (now {current})')
     lines += listed('team result(s) gone or changed', rewritten)
-    rows_then, rows_now = ranking_rows(before), ranking_rows(after)
+    current = {f['id']: f for f in after['fixtures']}
+    decisions = []
+    for f in before['fixtures']:
+        new = current.get(f['id'])
+        if not new and (decision(f) or f.get('sheet_url')):
+            decisions.append(f"{f['id']}: lost decision or match sheet")
+        if new and f.get('original_result') and f['original_result'] != new.get('original_result'):
+            decisions.append(f"{f['id']}: changed historical score evidence")
+        if new and decision(f) != decision(new) and (f.get('score') or decision(f)):
+            decisions.append(f"{f['id']} {f['home']} – {f['away']}: {decision(f) or 'ordinary'} → {decision(new) or 'ordinary'}")
+        if new and f.get('sheet_url') and f['sheet_url'] != new.get('sheet_url'):
+            decisions.append(f"{f['id']}: changed match sheet")
+    lines += listed('fixture decision(s) or source link(s) changed', decisions)
+    links = protected_links(before) - protected_links(after)
+    lines += listed('reviewed game(s) gone or reassigned', [f'{k[0]} row {k[1]}' for k in links.elements()])
     per_list = defaultdict(Counter)
-    for key, value in rows_then.items():
-        if key not in rows_now:
-            per_list[key[:3]]['gone'] += 1
-        elif rows_now[key] != value:
-            per_list[key[:3]]['changed'] += 1
+    for key, gone_count, changes, _ in ranking_changes(before, after):
+        if gone_count:
+            per_list[key[:3]]['gone'] += gone_count
+        if changes:
+            per_list[key[:3]]['changed'] += changes
     for (period, name, region), counts in sorted(per_list.items()):
         lines.append(f'ranking {period} {name} ({region}): ' + ', '.join(f'{n} row(s) {k}' for k, n in sorted(counts.items())))
     people = athletes(before)
@@ -155,14 +206,15 @@ def closed_changes(before, after):
     then, now = old(before), old(after)
     lines += listed(f'result(s) before {first_open} gone or changed', [show_result(k, names) for k in then - now])
     lines += listed(f'result(s) before {first_open} added', [show_result(k, names) for k in now - then])
-    rows = lambda data: {k: v for k, v in ranking_rows(data).items() if k[0] < first_open}
-    rows_then, rows_now = rows(before), rows(after)
-    changed = Counter(k[:3] for k in rows_then.keys() | rows_now.keys() if rows_then.get(k) != rows_now.get(k))
+    changed = Counter()
+    for key, gone, edited, added in ranking_changes(before, after):
+        if key[0] < first_open:
+            changed[key[:3]] += gone + edited + added
     for (period, name, region), n in sorted(changed.items()):
         lines.append(f'ranking {period} {name} ({region}) is closed but {n} row(s) changed')
     events = {**competitions(before), **competitions(after)}
     closed = {e for e, event in events.items() if event.get('season') not in open_seasons}
-    fixtures = lambda data: Counter((f['event'], f['home'], f['away'], tuple(f.get('score') or ()), f.get('status'))
+    fixtures = lambda data: Counter((f['event'], f['home'], f['away'], tuple(f.get('score') or ()), f.get('status'), decision(f))
                                     for f in data['fixtures'] if f['event'] in closed)
     f_then, f_now = fixtures(before), fixtures(after)
     show = lambda k: f'{events[k[0]]["name"]}: {k[1]} – {k[2]} {"-".join(map(str, k[3])) or k[4]}'
@@ -203,7 +255,8 @@ def sample(data):
                 and m['p1'].startswith('p-') and m['p2'].startswith('p-')):
             date, a, b, score = result_key(m)
             picked['results'][year] = [date, a, b, list(score)]
-    for key, value in sorted(ranking_rows(data).items()):
+    for record in sorted(ranking_rows(data), key=lambda r: r[:4]):
+        key, value = record[:4], record[4:]
         if (key[0] < first_open and key[3].startswith('p-') and None not in value[:2]
                 and key[0][:4] not in picked['ranking_rows']):
             picked['ranking_rows'][key[0][:4]] = [list(key), list(value)]
@@ -219,7 +272,7 @@ def missing_from(data, pinned):
     """Pinned archive records the catalog no longer holds as they were."""
     have, rows, teams = results(data), ranking_rows(data), team_results(data)
     gone = [f'result {r}' for r in pinned['results'] if have[(r[0], r[1], r[2], tuple(r[3]))] == 0]
-    gone += [f'ranking row {k}' for k, v in pinned['ranking_rows'] if rows.get(tuple(k)) != tuple(v)]
+    gone += [f'ranking row {k}' for k, v in pinned['ranking_rows'] if not rows[(*k, *v)]]
     gone += [f'team result {t}' for t in pinned['team_results'] if teams.get(tuple(t[:3]), {}).get(tuple(t[3]), 0) == 0]
     return gone
 

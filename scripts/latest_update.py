@@ -17,7 +17,7 @@ catalog itself identifies. Ranks quoted here are the official positions of the
 latest general ranking published before each match's month (the same comparison
 the athlete pages use); nothing is recalculated.
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
 import json
 from pathlib import Path
 
@@ -35,16 +35,42 @@ RANKING_ROWS = 15
 def record(before, after):
     """The ids of what `after` adds to `before` (two collections or two catalogs)."""
     # A reported result is a fixture with a score, as scripts/data_guard.py counts them.
-    scored = {f['id'] for f in before.get('fixtures', []) if f.get('score')}
+    # PDF layout changes can move a result to a new id. Match by content
+    # after reserving existing ids so that repeated pairings count once each.
+    def team_key(f):
+        return f['event'], f['home'], f['away'], tuple(f['score'])
+    prior = {f['id']: f for f in before.get('fixtures', []) if f.get('score')}
+    scored = [f for f in after.get('fixtures', []) if f.get('score')]
+    unchanged = {f['id'] for f in scored if f['id'] in prior and team_key(prior[f['id']]) == team_key(f)}
+    spare = Counter(team_key(prior[fid]) for fid in prior.keys() - unchanged)
+    fixtures = []
+    for f in scored:
+        if f['id'] not in unchanged:
+            key = team_key(f)
+            if spare[key]:
+                spare[key] -= 1
+            else:
+                fixtures.append(f['id'])
     ids = {m['id'] for m in before.get('matches', [])}
-    results = {result_key(m) for m in before.get('matches', [])}
+    # Reserve unchanged ids first. A re-keyed row consumes exactly one old
+    # occurrence, leaving additional same-day identical games visible.
+    kept = ids.intersection(m['id'] for m in after.get('matches', []))
+    remaining = Counter(result_key(m) for m in before.get('matches', []) if m['id'] not in kept)
+    new = []
+    for m in after.get('matches', []):
+        if m['id'] in kept:
+            continue
+        key = result_key(m)
+        if remaining[key]:
+            remaining[key] -= 1
+        else:
+            new.append(m['id'])
     periods = set(before.get('coverage', {}).get('ranking_periods', []))
     return {
         'as_of': after['coverage']['as_of'],
         'previous_as_of': before.get('coverage', {}).get('as_of'),
-        'fixtures': [f['id'] for f in after.get('fixtures', []) if f.get('score') and f['id'] not in scored],
-        'matches': [m['id'] for m in after.get('matches', [])
-                    if m['id'] not in ids and result_key(m) not in results],
+        'fixtures': fixtures,
+        'matches': new,
         'ranking_periods': sorted(set(after['coverage'].get('ranking_periods', [])) - periods),
     }
 

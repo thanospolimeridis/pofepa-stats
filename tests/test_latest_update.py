@@ -50,6 +50,19 @@ RANKINGS = {'m-up': {'snapshot': 'national:2026-09:ΓΕΝΙΚΟΣ', 'ranks': [9,
 
 
 class RecordTests(unittest.TestCase):
+    def test_stable_and_reissued_identical_games_keep_multiplicity(self):
+        before, after = catalog(), catalog()
+        after['matches'].insert(0, dict(after['matches'][0], id='extra'))
+        self.assertEqual(record(before, after)['matches'], ['extra'])
+        after['matches'][1]['id'] = 'reissued'
+        self.assertEqual(len(record(before, after)['matches']), 1)
+
+    def test_repositioned_draw_and_repeat_pair_do_not_lose_multiplicity(self):
+        before, after = catalog(), catalog()
+        a = after['fixtures'][0]
+        after['fixtures'] = [dict(a, away='E'), dict(a, id='moved'), dict(a, id='repeat')]
+        self.assertEqual(record(before, after)['fixtures'], ['f-1', 'repeat'])
+
     def test_new_results_by_score_and_content(self):
         before = catalog()
         after = copy.deepcopy(before)

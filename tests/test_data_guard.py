@@ -1,5 +1,4 @@
 """scripts/data_guard.py: what counts as published data lost, rewritten, or changed in a closed period."""
-import copy
 import io
 import json
 import os
@@ -112,6 +111,28 @@ class LostTests(unittest.TestCase):
     def test_a_registered_athlete_gone_is_listed_and_a_placeholder_is_not(self):
         self.after['players'] = [p for p in self.after['players'] if p['id'] not in ('p-3', 'u-old')]
         self.assertEqual(data_guard.lost(self.before, self.after), ['1 athlete(s) gone: ΓΑΜΑ ΓΙΩΡΓΟΣ (p-3)'])
+
+    def test_duplicate_ranking_values_keep_all_occurrences(self):
+        for d in (self.before, self.after):
+            rows = d['snapshots'][0]['rows']
+            rows.append([*rows[0][:5], 302])
+            rows.append([rows[0][0], 352, *rows[0][2:5], 303])
+        current = self.after['snapshots'][0]['rows']
+        current.reverse()
+        self.assertFalse(data_guard.problems(self.before, self.after))
+        current[-1][2] += 1
+        self.assertTrue(data_guard.lost(self.before, self.after))
+        self.assertTrue(data_guard.closed_changes(self.before, self.after))
+        current.pop()
+        self.assertTrue(data_guard.lost(self.before, self.after))
+
+    def test_forfeits_and_scoreless_decisions(self):
+        self.before['fixtures'][1]['score_text'] = '5-3 (α.α.)'
+        self.assertTrue(data_guard.lost(self.before, self.after))
+        self.after['fixtures'][1]['score_text'] = '5-3 α / α'
+        self.assertFalse(data_guard.lost(self.before, self.after))
+        self.before['fixtures'][2]['schedule_note'] = 'μηδενισμός'
+        self.assertTrue(data_guard.lost(self.before, self.after))
 
     def test_examples_are_capped(self):
         self.before['matches'] = [match(f'm-{n}', f'2026-10-{n + 1:02d}', 'p-1', 'p-2', ['Α', 'Β'], [3, 0])
