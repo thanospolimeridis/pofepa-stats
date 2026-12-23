@@ -171,7 +171,9 @@
   function leagueStandings(fixtures, {name = ''} = {}) {
     const counts = {results:0, unreported:0, voided:0, unscoredWalkovers:0, byes:0, walkovers:0, zeroed:0, draws:0};
     if (LATER_PHASE.test(fold(name))) return {kind:'playoff', groups:[], counts, points:false, merged:0, laterPhase:null};
-    const rounds = fixtureRounds(fixtures);
+    const eligible = fixtures.filter(f => f.status !== 'void');
+    counts.voided = fixtures.length - eligible.length;
+    const rounds = fixtureRounds(eligible);
     const keysOf = rows => rows.flatMap(f => [0, 1].filter(i => f.clubs?.[i]).map(i => teamKey(i ? f.away : f.home) || f.clubs[i]));
     const segments = [];
     let max = 0;
@@ -378,7 +380,7 @@
   const teamBye = f => !f.clubs?.[0] || !f.clubs?.[1];
   const validTeamScore = s => Array.isArray(s) && s.length === 2 && s.every(n => Number.isInteger(n) && n >= 0);
   // No score, but the note settles it: both teams zeroed, or a walkover recorded without a score.
-  const settledWithoutScore = f => { const note = fold(f.schedule_note); return /μηδενισμ/.test(note) || /α\s*[./]\s*α/.test(note); };
+  const settledWithoutScore = f => { if (f.status === 'void') return true; const note = fold(f.schedule_note); return /μηδενισμ/.test(note) || /α\s*[./]\s*α/.test(note); };
   // The newest season that has any fixtures in the archive: older seasons are
   // finished, so their rows without a score are byes or results never reported.
   function newestFixtureSeason(fixtures, seasonOf) {
@@ -410,6 +412,7 @@
     const athletes = new Map();
     let sheets = 0, reported = 0;
     for (const f of fixtures) {
+      if (f.status === 'void') continue;
       if (f.status === 'reported' || f.rubbers?.length) reported++;
       if (!f.rubbers?.length || (f.clubs?.[0] && f.clubs[0] === f.clubs[1])) continue;
       sheets++;
@@ -534,7 +537,7 @@
     let sheets = 0;
     for (const f of fixtures) {
       const side = f.clubs?.indexOf(club) ?? -1;
-      if (side < 0 || !f.rubbers?.length || f.clubs[0] === f.clubs[1]) continue;
+      if (f.status === 'void' || side < 0 || !f.rubbers?.length || f.clubs[0] === f.clubs[1]) continue;
       sheets++;
       for (const r of f.rubbers) {
         const id = r.players?.[side];

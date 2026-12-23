@@ -50,7 +50,7 @@ class CacheTests(unittest.TestCase):
         return path
 
     def test_refresh_replaces_atomically_and_keeps_the_previous_bytes(self):
-        path = self.seed()
+        self.seed()
         with mock.patch.object(collect, 'urlopen', return_value=Response(b'new bytes')):
             sid, got = Cache(self.dir, refresh=True).get(URL, 'page.html')
         self.assertEqual(got.read_bytes(), b'new bytes')
@@ -66,7 +66,7 @@ class CacheTests(unittest.TestCase):
         self.assertFalse((self.dir / 'replaced').exists())
 
     def test_failed_refresh_falls_back_to_the_cached_copy(self):
-        path = self.seed()
+        self.seed()
         with mock.patch.object(collect, 'urlopen', side_effect=URLError('offline')), mock.patch('sys.stderr'):
             sid, got = Cache(self.dir, refresh=True).get(URL, 'page.html')
         self.assertEqual(got.read_bytes(), b'reviewed bytes')

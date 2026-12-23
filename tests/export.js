@@ -67,26 +67,35 @@ function parseCsv(text) {
   return {header,rows:rows.map(values => Object.fromEntries(header.map((name,index) => [name,values[index]])))};
 }
 
-async function clickExport(route,kind,lang='en') {
+async function clickExport(route,kind,lang='en',navigateWhileLoading=false) {
+  let complete,changeRoute,finish;
+  const downloaded = new Promise(resolve => {finish=resolve;});
+  const site = navigateWhileLoading?{...payload,lazy:true,recent_matches:matches}:payload;
   const handlers = {},errors = [],timers = [],downloads = [],blobs = new Map(),revoked = [];
   const app = {innerHTML:'',addEventListener:(type,handler) => {handlers[type]=handler;}};
   const context = {
-    Pofepa,PofepaEvidence,PofepaAthleteStats,Blob,URLSearchParams,Intl,
+    Pofepa:navigateWhileLoading?{...Pofepa,expandMatchList:()=>matches}:Pofepa,
+    PofepaEvidence,PofepaAthleteStats,Blob,Response,DecompressionStream,URLSearchParams,Intl,
     document:{
       documentElement:{},
-      getElementById:id => id === 'site-data' ? {textContent:JSON.stringify(payload)} : app,
+      getElementById:id => id === 'site-data' ? {textContent:JSON.stringify(site)} : app,
       querySelector:() => ({addEventListener(){}}),
       createElement:tag => {
         assert.equal(tag,'a');
-        return {href:'',download:'',click(){downloads.push({url:this.href,filename:this.download});}};
+        return {href:'',download:'',click(){downloads.push({url:this.href,filename:this.download});finish();}};
       }
     },
     URL:{createObjectURL:blob => {const url='blob:test-'+blobs.size;blobs.set(url,blob);return url;},revokeObjectURL:url => revoked.push(url)},
-    location:{hash:'#'+route},window:{addEventListener(){},scrollTo(){}},
+    location:{hash:'#'+route},window:{addEventListener(name,fn){if(name==='hashchange')changeRoute=fn;},scrollTo(){}},
     localStorage:{getItem:() => lang},
     console:{error:error => errors.push(error)},
     setTimeout:callback => {timers.push(callback);return timers.length;},clearTimeout(){},
-    fetch:() => {throw new Error('Non-lazy export test must not access the network');}
+    fetch:path => {
+      assert(navigateWhileLoading);
+      if(path==='data/match-list.json.gz')return new Response(zlib.gzipSync('{}'));
+      assert.equal(path,'data/matches.json.gz');
+      return new Promise(resolve=>{complete=()=>resolve(new Response(zlib.gzipSync(JSON.stringify(matches))));});
+    }
   };
   vm.runInNewContext(code,context,require('./lib/source.js')('app.js',{timeout:10000}));
   await context.window.pofepaReady;
@@ -97,6 +106,14 @@ async function clickExport(route,kind,lang='en') {
   assert(buttonHtml,`Rendered ${route} lacks its ${kind} CSV button`);
   const dataset = Object.fromEntries([...buttonHtml.matchAll(/data-([a-z]+)="([^"]*)"/g)].map(m => [m[1],m[2]]));
   handlers.click({target:{closest:selector => {if(selector==='[data-rank-point]')return null;assert.equal(selector,'button');return {dataset};}}});
+  if(navigateWhileLoading){
+    context.location.hash='#matches?season=2024-2025';
+    changeRoute();
+    complete();
+    let timeout;
+    try{await Promise.race([downloaded,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Missing delayed CSV')),5000);})]);}
+    finally{clearTimeout(timeout);}
+  }
   await Promise.resolve();
   assert.equal(downloads.length,1,'Click must trigger exactly one captured download');
   const download = downloads[0],blob = blobs.get(download.url);
@@ -156,6 +173,8 @@ async function datasetDownload(sitePayload,fetcher = () => {throw new Error('Off
   assert.equal(hosted.requests.length,1);
 
   const result = await clickExport('matches?season=2025-2026','matches');
+  const delayed = await clickExport('matches?season=2025-2026','matches','en',true);
+  assert.equal(delayed.text,result.text,'Switching season while the download is pending must retain the original filters');
   assert.equal(result.rows.length,4,'Season export must exclude other-season result');
   for (const field of ['document_sources','correction_flags','correction_original_state','correction_reasons']) assert(result.header.includes(field));
   for (const [index,match] of corrected.entries()) {

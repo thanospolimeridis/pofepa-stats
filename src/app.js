@@ -54,9 +54,16 @@ window.pofepaReady = (async () => {
     const r=e?.competition_region;
     return r&&r!=='unspecified'?(r==='nationwide'?regionName('national'):competitionRegionName(r)):fallback;
   };
-  const eventTitle=e=>e.competition_type==='cup'&&!search(e.name,'κυπελλ')?L('Κύπελλο · ','Cup · ')+e.name:e.name;
-  const typeName=t=>t==='BET'?L('Βετεράνοι','Veterans'):t==='ANE'?L('Ανεξάρτητοι','Independent'):t==='WOMEN'?L('Γυναίκες','Women'):L('Γενικός πίνακας','Overall ranking');
-  const listName=s=>/^BET |^ANE /.test(s)?typeName(s.split(' ')[0])+' · '+s.slice(4):s==='ΓΥΝΑΙΚΩΝ'?L('Γυναίκες · όλες οι ηλικίες','Women · all ages'):s==='ΓΕΝΙΚΟΣ'?L('Γενικός πίνακας','Overall ranking'):s;
+  function eventTitle(e){
+    // The federation's western Crete heading repeats last year's dates.
+    // Keep the original in the catalog and use the reviewed season for display.
+    if(e.id==='e-66dcedb84af0e353'&&e.season==='2026-2027')return e.name.replace(/2025-2026$/,e.season);
+    return e.competition_type==='cup'&&!search(e.name,'κυπελλ')?L('Κύπελλο · ','Cup · ')+e.name:e.name;
+  }
+  const allAges={BET_ALL:'ΣΥΓΚΕΝΤΡΩΤΙΚΟΣ ΒΕΤΕΡΑΝΩΝ',ANE_ALL:'ΣΥΓΚΕΝΤΡΩΤΙΚΟΣ ΑΝΕΞΑΡΤΗΤΩΝ'};
+  const rankingList=(kind,age)=>Object.hasOwn(allAges,kind)?allAges[kind]:kind==='WOMEN'?'ΓΥΝΑΙΚΩΝ':kind==='GENERAL'?'ΓΕΝΙΚΟΣ':kind+' '+age;
+  const typeName=t=>Object.hasOwn(allAges,t)?typeName(t.slice(0,3))+L(' · όλες οι ηλικίες',' · all ages'):t==='BET'?L('Βετεράνοι','Veterans'):t==='ANE'?L('Ανεξάρτητοι','Independent'):t==='WOMEN'?L('Γυναίκες','Women'):L('Γενικός πίνακας','Overall ranking');
+  const listName=s=>Object.values(allAges).includes(s)?typeName(Object.keys(allAges).find(k=>allAges[k]===s)):/^BET |^ANE /.test(s)?typeName(s.split(' ')[0])+' · '+s.slice(4):s==='ΓΥΝΑΙΚΩΝ'?L('Γυναίκες · όλες οι ηλικίες','Women · all ages'):s==='ΓΕΝΙΚΟΣ'?L('Γενικός πίνακας','Overall ranking'):s;
   const navItems=[['home','Αρχική','Overview'],['latest','Νέα','What’s new'],['matches','Αγώνες','Matches'],['players','Αθλητές','Players'],['rankings','Κατατάξεις','Rankings'],['events','Διοργανώσεις','Events'],['h2h','Σύγκριση','Head to head'],['records','Ρεκόρ','Records']];
   // "This is me": the athlete a visitor marked as themselves, kept only in this
   // browser (localStorage) beside the follow list and read whenever it is needed,
@@ -263,7 +270,11 @@ window.pofepaReady = (async () => {
   }).join(''))+'</div>';
   }
   // The walkover or zeroing note the source prints beside a score ("α.α.", "μηδενισμός …"), without the score.
-  const resultNote=f=>{const note=String(f.score_text||'').replace(/^\s*\d+\s*[-–:]\s*\d+\s*/,'').trim();
+  const resultNote=f=>{
+    if(f.administrative_status==='expelled')return L('Αποβολή ΧΑΝΙΑ · εκτός βαθμολογίας (άρθρο 11.1)','ΧΑΝΙΑ expelled · excluded from standings (Article 11.1)')+
+      (f.original_result?' · '+L('Αρχικό σκορ ','Original score ')+f.original_result.score.join('–'):'');
+    if(f.administrative_status==='short_lineup')return L('BASEMENT SHOGUNS · δύο αθλητές','BASEMENT SHOGUNS · two players');
+    const note=String(f.score_text||'').replace(/^\s*\d+\s*[-–:]\s*\d+\s*/,'').trim();
     return /α\s*[./]\s*α|μηδ|αντικανονικ/i.test(Pofepa.fold(note))?note:'';};
   function fixtureTable(rows,{showRound=true}={}){
     return table([...(showRound?[L('Αγωνιστική','Round')]:[]),L('Γηπεδούχος','Home team'),L('Σκορ','Score'),L('Φιλοξενούμενος','Away team'),L('Ημερομηνία / ορισμός','Date / deadline'),L('Πηγή','Source')],rows.map(f=>`<tr>${
@@ -568,13 +579,13 @@ window.pofepaReady = (async () => {
     const kind=param('class','BET');const relevant=db.snapshots.filter(s=>s.region===region&&s.period===period);
     const ages=relevant.filter(s=>s.list.startsWith(kind+' ')).map(s=>s.list.slice(4));
     const age=ages.includes(param('age'))?param('age'):ages.includes('40-49')?'40-49':ages[0];
-    const list=kind==='WOMEN'?'ΓΥΝΑΙΚΩΝ':kind==='GENERAL'?'ΓΕΝΙΚΟΣ':kind+' '+age;
+    const list=rankingList(kind,age);
     const snap=relevant.find(s=>s.list===list);
     const rows=(snap?.rows||[]).filter(r=>search(players.get(r[0]).name+' '+players.get(r[0]).registration+' '+(clubs.get(r[3])?.name||''),param('q'))).sort((a,b)=>(a[1]??Infinity)-(b[1]??Infinity));
     return pageHead(L('Κατατάξεις ανά ηλικία & περιοχή','Rankings by age & region'))+
       `<div class="toolbar">${
         select('region',L('Περιοχή','Region'),['national','south','north'].map(r=>[r,regionName(r)]),region)}${
-        select('class',L('Αγωνιστική κατηγορία','Player division'),['BET','ANE','WOMEN','GENERAL'].map(t=>[t,typeName(t)]),kind)}${
+        select('class',L('Αγωνιστική κατηγορία','Player division'),['BET','ANE','WOMEN','GENERAL',...Object.keys(allAges)].map(t=>[t,typeName(t)]),kind)}${
         ages.length?select('age',L('Ηλικιακή κατηγορία','Age bracket'),ages.map(a=>[a,a]),age):''}${
         select('period',L('Μήνας πηγής','Source month'),periods.map(p=>[p,month(p)]),period)}${
         field('q',L('Αναζήτηση','Search'),param('q'),L('Όνομα, ΔΑΙ ή ομάδα','Name, ID or team'))}</div>`+
@@ -899,7 +910,7 @@ window.pofepaReady = (async () => {
         field('q',L('Αναζήτηση','Search'),param('q'),view==='singles'?L('Όνομα αθλητή','Player name'):L('Όνομα ομάδας','Team name'))}${
         select('season',L('Περίοδος','Season'),[['',L('Όλες οι περίοδοι','All seasons')],...seasons.map(s=>[s,s])],season)}${
         competitionSelect(competitions,event)}${
-        view==='singles'?select('region',L('Περιοχή πηγής','Source region'),[['',L('Όλες οι περιοχές','All regions')],...['national','south','north'].map(r=>[r,regionName(r)])],param('region')):select('status',L('Κατάσταση','Status'),[['',L('Όλες','All')],['reported',L('Με αποτέλεσμα','Reported results')],['scheduled',L('Χωρίς αποτέλεσμα','No result yet')]],param('status'))}</div>`+paged(rows,r=>view==='singles'?matchTable(r):fixtureTable(r));
+        view==='singles'?select('region',L('Περιοχή πηγής','Source region'),[['',L('Όλες οι περιοχές','All regions')],...['national','south','north'].map(r=>[r,regionName(r)])],param('region')):select('status',L('Κατάσταση','Status'),[['',L('Όλες','All')],['reported',L('Με αποτέλεσμα','Reported results')],['scheduled',L('Χωρίς αποτέλεσμα','No result yet')],['void',L('Ακυρώθηκε','Void')]],param('status'))}</div>`+paged(rows,r=>view==='singles'?matchTable(r):fixtureTable(r));
   }
   function eventList(){
     const seasons=[...new Set(db.events.map(e=>e.season))].sort().reverse();
@@ -934,9 +945,11 @@ window.pofepaReady = (async () => {
     const cup=e.competition_type==='cup',teams=e.kind==='fixtures',standings=teams&&!cup?Pofepa.leagueStandings(rows,{name:e.name}):null;
     // One table, at least one result and no later phase: the header can name its size and who leads it.
     const group=standings?.kind==='table'&&standings.groups.length===1&&!standings.laterPhase?standings.groups[0]:null;
+    const voided=teams?rows.filter(f=>f.status==='void').length:0;
     const top=group?.[0],leads=top?.played&&group[1]?.position!==top.position;
     const chips=[E(e.season),...(region?[E(competitionRegionName(region))]:[]),
-      ...(!rows.length?[]:teams?[`${num(rows.filter(f=>f.status==='reported').length)} / ${num(rows.length)} ${L('αποτελέσματα','results')}`]:[plural(rows.length,'αγώνας','αγώνες','match','matches')]),
+      ...(!rows.length?[]:teams?[`${num(rows.filter(f=>f.status==='reported').length)} / ${num(rows.length-voided)} ${L('αποτελέσματα','results')}`]:[plural(rows.length,'αγώνας','αγώνες','match','matches')]),
+      ...(voided?[plural(voided,'ακύρωση','ακυρώσεις','void fixture','void fixtures')]:[]),
       ...(group?[plural(group.length,'ομάδα','ομάδες','team','teams')]:[]),
       ...(leads?[`${L('1η θέση','1st')} · ${clubs.has(top.club)?link('team/'+top.club,top.name):E(top.name)}`]:[])];
     return breadcrumb([L('Διοργανώσεις','Competitions'),'events'],...(region?[[competitionRegionName(region),'events',{region,season:e.season}]]:[]))+
@@ -1049,6 +1062,7 @@ window.pofepaReady = (async () => {
   const fixturePreviewLink=f=>fixtureOpens(f)?`<a class="fixture-preview-link" href="${E(href('fixture/'+f.id))}" aria-label="${
     E(L('Προεπισκόπηση','Preview')+': '+fixtureTitle(f))}">${L('Προεπισκόπηση','Preview')}</a>`:'';
   function fixtureScore(f){
+    if(f.status==='void')return link('fixture/'+f.id,L('Ακυρώθηκε','Void'));
     if(!f.score)return fixtureDue(f)?fixturePreviewLink(f):'—';
     const score=f.score.join(' – ');
     return fixtureOpens(f)?`<a class="fixture-score-link" href="${E(href('fixture/'+f.id))}" aria-label="${E(fixtureTitle(f)+' '+score)}">${score}</a>`:score;
@@ -1107,7 +1121,7 @@ window.pofepaReady = (async () => {
       ...(f.date?[datefmt(f.date)]:!f.score&&text(f.deadline)?[L('Προθεσμία','Deadline')+' '+text(f.deadline)]:[]),...(!f.score&&text(f.schedule_note)?[text(f.schedule_note)]:[])];
     const team=(i,label)=>`<div class="fixture-team"><small>${label}</small>${cLink(f.clubs[i])}</div>`;
     const board=`<div class="panel fixture-score">${team(0,L('Γηπεδούχος','Home team'))}<div class="fixture-score-mid">${
-      f.score?`<strong>${f.score.map(n=>num(n)).join(' – ')}</strong>${note?`<small>${E(note)}</small>`:''}`:Pofepa.fixtureAwaited(f)?`<small>${
+      f.status==='void'?`<small>${E(note)}</small>`:f.score?`<strong>${f.score.map(n=>num(n)).join(' – ')}</strong>${note?`<small>${E(note)}</small>`:''}`:Pofepa.fixtureAwaited(f)?`<small>${
         L('Δεν έχει δηλωθεί αποτέλεσμα','Not yet reported')}</small>`:'<strong aria-hidden="true">–</strong>'}</div>${team(1,L('Φιλοξενούμενος','Away team'))}</div>`;
     const rosters=`<section class="fixture-rosters" aria-labelledby="fixture-rosters-title"><div class="section-title"><h2 id="fixture-rosters-title">${
       L('Αθλητές στην κατάταξη','Ranked players')} · ${month(latestPeriod)}</h2></div><div class="fixture-sides">${
@@ -1689,7 +1703,7 @@ window.pofepaReady = (async () => {
   const followNote=()=>L('Η λίστα αποθηκεύεται μόνο σε αυτόν τον browser και δεν στέλνεται πουθενά.','This list is kept only in this browser and is never sent anywhere.');
   function pointsChange(now,before){
     if(now==null||before==null||now===before)return '';
-    return ` · <span class="${now>before?'gain':'loss'}">${now>before?'+':'−'}${num(Math.abs(now-before),2)}</span> ${L('από την προηγούμενη επίσκεψη','since your previous visit')}`;
+    return ` · <span class="${now>before?'gain':'loss'}">${now>before?'+':'−'}${num(Math.abs(now-before),3)}</span> ${L('από την προηγούμενη επίσκεψη','since your previous visit')}`;
   }
   function followingPage(){
     const ids=Object.keys(follows.players),teams=Object.keys(follows.clubs),shown=8;
@@ -1703,7 +1717,7 @@ window.pofepaReady = (async () => {
     const failed=`<p class="muted">${L('Τα αποτελέσματα δεν φορτώθηκαν. Δοκιμάστε ξανά αργότερα.','The results could not be loaded. Please try again later.')}</p>`;
     const athleteCards=ids.map(id=>{
       const p=players.get(id),now=followNow('players',id),before=followSeen.players[id]||{},rank=latestRows.get(id);
-      const info=`<p class="muted">${cLink(p.club)}${rank?` · ${L('Θέση','Rank')} ${num(rank[1])} · ${num(rank[2],2)} ${L('βαθμοί','points')} (${E(month(latestPeriod))})${
+      const info=`<p class="muted">${cLink(p.club)}${rank?` · ${L('Θέση','Rank')} ${num(rank[1])} · ${num(rank[2],3)} ${L('βαθμοί','points')} (${E(month(latestPeriod))})${
         pointsChange(now?.points,before.points)}`:''}</p>`;
       let body=failed;
       if(now){
@@ -1740,7 +1754,7 @@ window.pofepaReady = (async () => {
     if(!ids.length&&!teams.length)return '';
     const line=id=>{const e=follows.players[id],played=statsByPlayer.get(id)?.played,extra=e.played!=null&&played>e.played?played-e.played:0;
       const points=latestRows.get(id)?.[2],diff=e.points!=null&&points!=null&&points!==e.points?points-e.points:null;
-      const notes=[extra?'+'+plural(extra,'αποτέλεσμα','αποτελέσματα','result','results'):'',diff!=null?`<span class="${diff>0?'gain':'loss'}">${diff>0?'+':'−'}${num(Math.abs(diff),2)}</span> ${L('βαθμοί','points')}`:''].filter(Boolean);
+      const notes=[extra?'+'+plural(extra,'αποτέλεσμα','αποτελέσματα','result','results'):'',diff!=null?`<span class="${diff>0?'gain':'loss'}">${diff>0?'+':'−'}${num(Math.abs(diff),3)}</span> ${L('βαθμοί','points')}`:''].filter(Boolean);
       return `<li><span class="grow">${pLink(id)}</span><span class="muted">${notes.join(' · ')||L('τίποτα νέο','nothing new')}</span></li>`;};
     return `<section class="panel tile" aria-labelledby="home-following"><h2 id="home-following">${L('Ακολουθώ','Following')}</h2><p class="muted">${
       L('Από την προηγούμενη επίσκεψη','Since your previous visit')}</p><ol class="tile-list">${ids.slice(0,6).map(line).join('')}${
@@ -2178,7 +2192,7 @@ window.pofepaReady = (async () => {
       const periods=[...new Set(all.map(s=>s.period))].sort().reverse(),period=periods.includes(r.params.get('period'))?r.params.get('period'):periods[0];
       const kind=r.params.get('class')||'BET',relevant=all.filter(s=>s.period===period),ages=relevant.filter(s=>s.list.startsWith(kind+' ')).map(s=>s.list.slice(4));
       const age=ages.includes(r.params.get('age'))?r.params.get('age'):ages.includes('40-49')?'40-49':ages[0];
-      const list=kind==='WOMEN'?'ΓΥΝΑΙΚΩΝ':kind==='GENERAL'?'ΓΕΝΙΚΟΣ':kind+' '+age;
+      const list=rankingList(kind,age);
       const snap=relevant.find(s=>s.list===list);if(snap&&!snap.rows)snap.rows=await fetchData(snap.archive);
     }
     return db.recent_matches;
@@ -2358,8 +2372,10 @@ window.pofepaReady = (async () => {
   async function exportData(kind,id){let content,mime,filename;
     if(kind==='data')return exportDataset();
     {
+      // Resolve the filters at click time, before the hosted archive arrives.
+      const keep=kind==='matches'&&current.name==='matches'?matchFilters('singles').keep:null;
       let rows=kind==='player'?(matchesByPlayer.get(id)||[]).filter(m=>!param('season')||events.get(m.event).season===param('season')):db.lazy?await fetchData('data/matches.json.gz'):db.matches;
-      if(kind==='matches'&&current.name==='matches')rows=rows.filter(matchFilters('singles').keep);
+      if(keep)rows=rows.filter(keep);
       const quote=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';
       const evidenceColumns=['document_sources','correction_flags','correction_original_state','correction_reasons'];
       content='\ufeff'+[['date','player_1','player_2','games_1','games_2','event','region','source','sheet_row','identity_1','identity_2',...evidenceColumns],...rows.map(m=>{

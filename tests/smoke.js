@@ -32,6 +32,7 @@ const manifest=JSON.parse(fs.readFileSync('dist/index.html','utf8').match(/<scri
 db.version='test';db.ranking_index='https://www.pofepa.gr/';
 const event=db.events.find(e=>e.kind==='singles'), fixtureEvent=db.events.find(e=>e.kind==='fixtures');
 const routes=['home','rankings','rankings?region=north&class=BET&age=40-49','rankings?region=south&class=ANE&age=70%2B','rankings?class=WOMEN','rankings?class=GENERAL','rankings?region=nonsense','players','players?q=polymeridis','players?q=nevermatch123','player/p-859','player/p-859?region=north','player/missing','matches','matches?view=teams&status=reported','matches?view=teams&status=scheduled','events','event/'+event.id,'event/'+fixtureEvent.id,'teams','team/'+db.clubs[0].id,'h2h','h2h?p1=p-859&p2=p-7','h2h?p1=p-859&p2=p-859','about','bad-route','latest','following'];
+routes.push('rankings?class=BET_ALL','rankings?class=ANE_ALL','fixture/f-6d660564606fb6d7','event/e-66dcedb84af0e353');
 routes.push('players?category=BET%2040-49','players?category=ANE%2050-59','player/p-859?range=3m','player/p-859?season=2025-2026','player/p-859?season=missing','player/p-1912','player/p-2926','player/p-313','player/p-1692');
 routes.push('events?region=crete&season=2025-2026','events?region=central-macedonia&season=2026-2027','events?season=all&kind=all','events?kind=singles');
 routes.push('event/e-872537db429e91ee','event/e-076a3ed10707b3f2','event/e-c3a3dcdc39edcc8e','event/e-df9707fab1c9c47f','event/e-5d1c3230f89cd9aa','event/e-d7de6d7827232949','events?competition=cup');
@@ -126,6 +127,9 @@ for(const language of ['el','en']) for(const route of routes){
     assert.equal((charts[0][0].match(/tabindex=/g)||[]).length,1,'The chart is a single tab stop');
     assert(/^<svg [^>]*tabindex="0"[^>]*aria-describedby="ranking-readout"/.test(charts[0][0]),'The chart itself takes focus and describes the readout');
   }
+  if(route==='event/e-66dcedb84af0e353')assert(app.innerHTML.includes('ΚΡΗΤΗ ΔΥΤΙΚΟΣ ΟΜΙΛΟΣ 2026-2027')&&app.innerHTML.includes('11.1'));
+  if(route==='fixture/f-6d660564606fb6d7')assert(app.innerHTML.includes('5–1')&&app.innerHTML.includes('11.1'));
+  if(route.endsWith('_ALL'))assert(app.innerHTML.includes('<tbody><tr>')&&!app.innerHTML.includes('id="filter-age"'));
   if(route==='rankings?region=north&class=BET&age=40-49')assert(app.innerHTML.includes('ΠΟΛΥΜΕΡΙΔΗΣ ΑΘΑΝΑΣΙΟΣ'));
   if(route==='events'||route==='teams'){
     assert.equal((app.innerHTML.match(/class="competition-group"/g)||[]).length,9,'Current season must expose the nine original regional groups');
@@ -356,6 +360,10 @@ console.log('Passed stale deployment recovery check.');
   const firstCard=page.html.match(/<section class="panel follow-card">[\s\S]*?<\/section>/)[0];
   assert.equal((firstCard.match(/<tr><td>/g)||[]).length,Math.min(8,record.matches.length),'A baseline of nothing seen shows the newest results as new');
   assert(firstCard.includes(record.matches.length+' new results'));
+  const pts=page.saved.p['p-859'].pt;
+  assert(firstCard.includes(new Intl.NumberFormat('en-GB',{maximumFractionDigits:3}).format(pts)+' points'));
+  const small=await run('#following',JSON.stringify({v:1,p:{'p-859':{s:[],n:0,pt:pts-0.001}},c:{}}));
+  assert(small.html.includes('+0.001'), 'Following keeps the third decimal even for small changes');
   assert.equal(page.requests.filter(p=>p==='data/fixtures.json.gz').length,1,'Followed teams load the fixtures once');
   assert.deepEqual(page.saved.p['p-859'].s.length,record.matches.length,'Seen results advance to everything loaded');
   assert.equal(page.saved.p['p-859'].n,athlete.stats.played);

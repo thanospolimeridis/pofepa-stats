@@ -81,6 +81,7 @@ function browser({source = workerCode,name = 'sw.js',files} = {}) {
         if(state.storage==='full') throw new Error('QuotaExceededError');
         entries.set(url,{body,headers:[...response.headers]});
       },
+      async delete(url) {return entries.delete(url);},
       async keys() {return [...entries.keys()].map(url => ({url}));}
     };
   }
@@ -102,7 +103,7 @@ function browser({source = workerCode,name = 'sw.js',files} = {}) {
     skipWaiting:async () => {calls.push('skipWaiting');},
     addEventListener:(type,listener) => {listeners[type]=listener;}
   };
-  vm.runInNewContext(source,{self,caches,fetch:network,URL,Response},named(name,{timeout:10000}));
+  vm.runInNewContext(source,{self,caches,fetch:network,URL,Response,DecompressionStream,crypto:require('node:crypto').webcrypto},named(name,{timeout:10000}));
   // An install or activate event, finished when everything the worker asked to wait for is.
   // Until it is activated a worker sees no request: a first visit loads with no worker at all.
   let active = false;
@@ -123,17 +124,26 @@ function browser({source = workerCode,name = 'sw.js',files} = {}) {
     try {return await answer;} finally {await Promise.all(waits);}
   }
   // The same request as the page sees it end: answered by the worker, or else by the network.
-  const load = async (target,options) => await ask(target,options) ?? network(new URL(target,SCOPE).href);
+  const loading = new Set();
+  const load = (target,options) => {
+    const task = ask(target,options).then(response => response ?? network(new URL(target,SCOPE).href));
+    loading.add(task);
+    const done = () => loading.delete(task);
+    task.then(done,done);
+    return task;
+  };
   // {cache name: the addresses it holds}, with this site's prefix and scope left out.
   const kept = () => Object.fromEntries([...stores].map(([cacheName,cache]) => [cacheName.replace(PREFIX,''),[...cache.entries.keys()].map(short)]));
-  return {site,stores,listeners,hits,calls,state,caches,lifecycle,ask,load,kept,
+  return {site,stores,listeners,hits,calls,state,caches,lifecycle,ask,load,kept, idle:()=>Promise.all(loading),
     async start() {await lifecycle('install');await lifecycle('activate');}};
 }
 // A whole deployment of the made-up site: every file names the revision it was published with.
+const bootstrap = revision => ({file:'bootstrap',revision,lazy:true,players:[],snapshots:[]});
 function deploy(world,revision) {
   world.site.clear();
   for(const page of ['','index.html']) world.site.set(page,pageOf(revision));
   for(const file of ['bootstrap','players-001','players-002','catalog']) world.site.set(`data/${file}.json.gz`,gz({file,revision}));
+  world.site.set('data/bootstrap.json.gz',gz(bootstrap(revision)));
   world.site.set('offline.html','<!doctype html><html><body>offline edition</body></html>');
   world.site.set('manifest.webmanifest','{}');
 }
@@ -356,7 +366,7 @@ process.on('exit',() => {
 
     // Answers that are not the file are passed on and never kept: a kept file is not asked for again.
     const other = `data/players-002.json.gz?data=${R1}`;
-    for(const bad of [{status:503,body:'Unavailable'},{status:404,body:'Not found'},{status:503,body:gz({file:'players-002',revision:R1})},'<html>Sign in to the hotel network</html>','',Buffer.from([0x1f])]) {
+    for(const bad of [{status:503,body:'Unavailable'},{status:404,body:'Not found'},{status:503,body:gz({file:'players-002',revision:R1})},'<html>Sign in to the hotel network</html>','',Buffer.from([0x1f]),gz({}).subarray(0,-1),zlib.gzipSync('{'),gz(null)]) {
       world.site.set('data/players-002.json.gz',bad);
       const response = await world.ask(other);
       assert.equal(response.status,bad.status||200);
@@ -367,6 +377,16 @@ process.on('exit',() => {
     assert.deepEqual(await unzip(await world.ask(other)),{file:'players-002',revision:R1},'so a retry reaches the host');
     assert.deepEqual(world.kept(),{[R1]:['',address,other]});
     assert.equal((await (await world.caches.open(PREFIX+R1)).match(SCOPE+other)).headers.get('Content-Type'),'application/gzip');
+    const saved=world.stores.get(PREFIX+R1).entries;
+    for(const headers of [[],saved.get(SCOPE+other).headers]){
+      saved.set(SCOPE+other,{body:gz({}).subarray(0,-2),headers});
+      assert.deepEqual(await unzip(await world.ask(other)),{file:'players-002',revision:R1},'Damaged entries refetch');
+    }
+    const style='data/play.json.gz';
+    world.site.set(style,gz('body{color:inherit}'));
+    await world.ask(style+'?data='+R1);
+    world.state.online=false;
+    assert.equal(await unzip(await world.ask(style+'?data='+R1)),'body{color:inherit}');
     console.log('Passed data checks: kept copy first, per revision.');
   }
 
@@ -421,29 +441,36 @@ process.on('exit',() => {
     // Should the connection drop right here, the copy that still opens is the old one, whole.
     world.state.online=false;
     assert.equal(await revisionIn(await world.ask('',navigate)),R1,'A page kept with its data comes before one kept alone');
-    assert.deepEqual(await unzip(await world.ask(file('bootstrap',R1))),{file:'bootstrap',revision:R1});
+    assert.deepEqual(await unzip(await world.ask(file('bootstrap',R1))),bootstrap(R1));
     world.state.online=true;
 
-    // The new page loads its first data file: it has taken over, and every older cache goes.
+    await world.ask(file('players-002',R2));
+    world.site.set('data/bootstrap.json.gz',gz({}));
+    await world.ask(file('bootstrap',R2));
+    world.state.online=false;
+    assert.equal(await revisionIn(await world.ask('',navigate)),R1,'A shard and invalid bootstrap do not replace the offline site');
+    world.state.online=true;
+    deploy(world,R2);
+    // A verified bootstrap allows the new page to take over.
     assert.equal(await revisionIn(await world.ask('',navigate)),R2);
     world.hits.length=0;
-    assert.deepEqual(await unzip(await world.ask(file('bootstrap',R2))),{file:'bootstrap',revision:R2});
+    assert.deepEqual(await unzip(await world.ask(file('bootstrap',R2))),bootstrap(R2));
     assert.deepEqual(world.hits,[file('bootstrap',R2)],'New data are fetched, not read from the old cache');
-    assert.deepEqual(world.kept(),{[R2]:['',file('bootstrap',R2)],...foreign},'The old revision is deleted, other sites untouched');
+    assert.deepEqual(world.kept(),{[R2]:['',file('players-002',R2),file('bootstrap',R2)],...foreign},'The old revision is deleted, other sites untouched');
     world.state.online=false;
     assert.equal(await revisionIn(await world.ask('',navigate)),R2,'Without a connection the new page opens');
-    assert.deepEqual(await unzip(await world.ask(file('bootstrap',R2))),{file:'bootstrap',revision:R2},'with its own data');
+    assert.deepEqual(await unzip(await world.ask(file('bootstrap',R2))),bootstrap(R2),'with its own data');
     world.state.online=true;
 
     // The old tab, still open, goes on as without a worker. What it fetches now is kept apart
     // under its own revision, where the new page never reads, and goes at the next visit.
     assert.deepEqual(await unzip(await world.ask(file('players-001',R1))),{file:'players-001',revision:R2});
-    assert.deepEqual(world.kept(),{[R2]:['',file('bootstrap',R2)],...foreign,[R1]:[file('players-001',R1)]});
+    assert.deepEqual(world.kept(),{[R2]:['',file('players-002',R2),file('bootstrap',R2)],...foreign,[R1]:[file('players-001',R1)]});
     world.state.online=false;
     assert.equal(await revisionIn(await world.ask('',navigate)),R2,'A cache without its page is never opened from');
     world.state.online=true;
     assert.equal(await revisionIn(await world.ask('',navigate)),R2);
-    assert.deepEqual(world.kept(),{[R2]:['',file('bootstrap',R2)],...foreign},'The next visit clears it');
+    assert.deepEqual(world.kept(),{[R2]:['',file('players-002',R2),file('bootstrap',R2)],...foreign},'The next visit clears it');
 
     // An earlier release put back on the site (README, "Releases and versions") takes over the same way.
     deploy(world,R1);
@@ -588,9 +615,9 @@ process.on('exit',() => {
     await world.start();
     assert.deepEqual(world.kept(),{[OLD]:['']},'The worker reads the revision from the real page');
     workers.listeners.controllerchange.listener();
-    await settle();await settle();
+    await world.idle();
     const firstView = tab.requests.filter((address,index,all) => all.indexOf(address)===index);
-    assert.deepEqual(world.kept(),{[OLD]:['',...firstView]},'After one visit the page and all it loaded are kept');
+    assert.deepEqual(world.kept()[OLD].sort(),['',...firstView].sort(),'After one visit the page and all it loaded are kept');
     assert(firstView.includes(`${hosted.bootstrap}?data=${OLD}`));
 
     // The deployment. The open tab then opens an athlete it has not loaded: the file comes from

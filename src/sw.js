@@ -6,7 +6,7 @@
  *   - A data file (data/*.json.gz?data=<revision>) is answered from what is kept; otherwise it
  *     is fetched and kept. The address is matched whole, revision included.
  *   - Each data revision has one cache: the page of that revision and the data it loaded. Once
- *     a revision's cache holds both, every other cache of this site is deleted.
+ *     a revision holds its page and verified bootstrap, earlier caches can be retired.
  *   - Any other request, and every other host, is left to the browser as if there were no worker.
  * A later version that names or fills its caches differently has to delete these itself.
  */
@@ -30,18 +30,47 @@ const dataFile = url => url.pathname.startsWith(SCOPE.pathname + 'data/') && url
 function revisionOf(html) {
   try {
     const payload = JSON.parse(html.match(/<script type="application\/json" id="site-data">(.*?)<\/script>/s)[1]);
-    return payload.bootstrap && REVISION.test(payload.revision) && /<\/html>\s*$/.test(html) ? payload.revision : null;
+    return payload.bootstrap === 'data/bootstrap.json.gz' && REVISION.test(payload.revision) && /<\/html>\s*$/.test(html) ? payload.revision : null;
   } catch {
     return null;
   }
 }
 
-/* A new page takes over here: once the cache of `revision` holds its page and some of its
- * data, it can open without a connection, and the caches of every other revision go. Until
- * then they stay, so a deployment met just before the connection dropped costs nothing. */
+const BOOTSTRAP = SCOPE.pathname + 'data/bootstrap.json.gz';
+const VERIFIED = 'X-Pofepa-Validated-SHA256';
+
+async function checksum(bytes) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Validate the complete gzip stream and JSON once. On subsequent reads a digest
+// detects damaged bytes without parsing the large archives twice per visit.
+async function validate(bytes, url) {
+  const stream = new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'));
+  const value = await new Response(stream).json();
+  // The optional Explore stylesheet is packaged as a JSON string.
+  if (url.pathname === SCOPE.pathname + 'data/play.json.gz') return typeof value === 'string' && value.length > 0;
+  return value !== null && typeof value === 'object' &&
+    (url.pathname !== BOOTSTRAP || (value.lazy === true && Array.isArray(value.snapshots) && Array.isArray(value.players)));
+}
+
+async function verified(cache, url) {
+  const response = await cache.match(url.href);
+  if (!response) return;
+  const bytes = await response.arrayBuffer(), digest = response.headers.get(VERIFIED);
+  const valid = digest ? digest === await checksum(bytes) : await validate(bytes, url).catch(() => false);
+  if (valid) return new Response(bytes, {headers:response.headers});
+  await cache.delete(url.href);
+}
+
+async function ready(cache, revision) {
+  return verified(cache, new URL(BOOTSTRAP + '?data=' + revision, SCOPE));
+}
+
+// An unrelated shard cannot make a new page usable offline.
 async function takeOver(cache, revision) {
-  const held = await cache.keys();
-  if (held.length < 2 || !held.some(request => request.url === PAGE)) return;
+  if (!await cache.match(PAGE) || !await ready(cache, revision)) return;
   for (const name of await caches.keys()) {
     if (name.startsWith(PREFIX) && name !== PREFIX + revision) await caches.delete(name);
   }
@@ -56,12 +85,13 @@ async function keepPage(response) {
 }
 
 async function keepData(cache, url, response) {
-  const bytes = await response.arrayBuffer(), start = new Uint8Array(bytes.slice(0, 2));
-  // Every data file is gzip. Anything else answered under its name is not kept, because a
-  // kept file is never asked for again.
-  if (start[0] !== 0x1f || start[1] !== 0x8b) return;
-  await cache.put(url.href, new Response(bytes, {headers: {'Content-Type': response.headers.get('Content-Type') || 'application/gzip'}}));
-  await takeOver(cache, url.searchParams.get('data'));
+  const bytes = await response.arrayBuffer();
+  if (!await validate(bytes, url)) return;
+  await cache.put(url.href, new Response(bytes, {headers: {
+    'Content-Type': response.headers.get('Content-Type') || 'application/gzip',
+    [VERIFIED]: await checksum(bytes)
+  }}));
+  if (url.pathname === BOOTSTRAP) await takeOver(cache, url.searchParams.get('data'));
 }
 
 /* The page to open when the network cannot be reached. One whose data are kept too comes
@@ -72,7 +102,7 @@ async function keptPage() {
     if (!name.startsWith(PREFIX)) continue;
     const cache = await caches.open(name), page = await cache.match(PAGE);
     if (!page) continue;
-    if ((await cache.keys()).length > 1) return page;
+    if (await ready(cache, name.slice(PREFIX.length))) return page;
     alone = page;
   }
   return alone;
@@ -95,14 +125,14 @@ async function data(event, url) {
   let cache;
   try {
     cache = await caches.open(PREFIX + url.searchParams.get('data'));
-    const kept = await cache.match(url.href);
+    const kept = await verified(cache, url);
     if (kept) return kept;
   } catch {
     // Storage that cannot be read or written must never keep the file from the page.
     cache = null;
   }
   const response = await fetch(event.request);
-  if (cache && response.status === 200 && response.type === 'basic') event.waitUntil(keepData(cache, url, response.clone()).catch(() => {}));
+  if (cache && response.status === 200 && response.type === 'basic' && !response.redirected) event.waitUntil(keepData(cache, url, response.clone()).catch(() => {}));
   return response;
 }
 
@@ -110,7 +140,7 @@ self.addEventListener('install', event => {
   self.skipWaiting();
   // The page that registered this worker was fetched before it existed, so it is fetched once
   // more to be kept. A failure here leaves it to the next visit.
-  event.waitUntil(fetch(PAGE).then(response => response.ok && keepPage(response)).catch(() => {}));
+  event.waitUntil(fetch(PAGE).then(response => response.ok && response.type === 'basic' && !response.redirected && keepPage(response)).catch(() => {}));
 });
 
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));

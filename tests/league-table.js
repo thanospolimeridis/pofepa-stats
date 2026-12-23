@@ -207,4 +207,13 @@ assert.equal(leagueStandings([]).kind,'empty');
 // The browser build exposes the same function.
 const browser={};vm.runInNewContext(fs.readFileSync(require.resolve('../src/core.js'),'utf8'),browser,require('./lib/source.js')('core.js'));
 assert.equal(typeof browser.Pofepa.leagueStandings,'function');
+{
+  const expelled=fx('1η','A','X',null,{status:'void',administrative_status:'expelled',original_result:{score:[5,1]}});
+  const r=leagueStandings([expelled,fx('2η','A','B',[2,5])]);
+  assert.equal(row(r,'X'),undefined);
+  assert.equal(row(r,'A').played,1);
+  assert.equal(r.counts.voided,1);
+  assert.equal(r.counts.unreported,0);
+  assert.equal(require('../src/core.js').fixtureAwaited(expelled),false);
+}
 console.log('League table checks passed');

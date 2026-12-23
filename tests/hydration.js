@@ -102,6 +102,14 @@ async function retryAndCache(route,archive,verifyHydrated) {
     assert(html.includes('Home team') && html.includes('Away team'),'Fixture table must hydrate after retry');
     assert(html.includes('<tbody><tr>'),'Recovered fixture table must contain actual rows');
   });
+  for (const [kind,list,label] of [['BET_ALL','ΣΥΓΚΕΝΤΡΩΤΙΚΟΣ ΒΕΤΕΡΑΝΩΝ','Veterans'],['ANE_ALL','ΣΥΓΚΕΝΤΡΩΤΙΚΟΣ ΑΝΕΞΑΡΤΗΤΩΝ','Independent']]){
+    const snap=bootstrap.snapshots.find(s=>s.region==='national' && s.list===list && s.archive && !s.rows);
+    readArchive(snap.archive);
+    await retryAndCache('rankings?class='+kind+'&period='+snap.period,snap.archive,html=>{
+      assert(html.includes('<h2>'+label+' · all ages</h2>') && html.includes('<tbody><tr>'));
+      assert(!html.includes('id="filter-age"'));
+    });
+  }
   const rankedPlayer=bootstrap.players.find(p=>p.id==='p-859');
   readArchive(rankedPlayer.archive);
   await retryAndCache('player/p-859',rankedPlayer.archive,html=>{
