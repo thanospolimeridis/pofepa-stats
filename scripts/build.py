@@ -228,16 +228,26 @@ def attach_unaligned_rounds(data):
                 {'round': item['label'].split(' · ', 1)[-1], 'printed_results': item.get('printed_results')})
 
 
-def embed_fonts(css, root=ROOT):
+def embed_fonts(css, folder=ROOT / 'src'):
     """Put each bundled font file into the stylesheet as a data URI.
 
     Both editions carry the typeface inside the page: the offline edition is one
     file, and the hosted page asks no other host for a font.
     """
     def data_uri(match):
-        font = (root / 'src' / 'fonts' / match.group(1)).read_bytes()
+        font = (folder / 'fonts' / match.group(1)).read_bytes()
         return f'url("data:font/woff2;base64,{base64.b64encode(font).decode()}")'
     return re.sub(r'url\("fonts/([a-z0-9-]+\.woff2)"\)', data_uri, css)
+
+
+def explore_styles():
+    """Package the interactive views separately from the initial hosted page."""
+    folder = ROOT / 'src/play'
+    notices = '\n'.join(path.read_text().splitlines()[0] for path in sorted((folder / 'fonts').glob('*-OFL.txt')))
+    css = embed_fonts((folder / 'style.css').read_text(), folder)
+    art = base64.b64encode((folder / 'quiz.webp').read_bytes()).decode()
+    return (f'/* {notices}\nSIL Open Font License, Version 1.1 https://openfontlicense.org */\n'
+            + css.replace('url("quiz.webp")', f'url("data:image/webp;base64,{art}")'))
 
 
 def build():
@@ -267,6 +277,10 @@ def build():
         shutil.rmtree(dist)
     (dist / 'data').mkdir(parents=True)
     shutil.copytree(ROOT / 'data/cup-draws', dist / 'data/cup-draws')
+    styles = explore_styles()
+    save(styles, dist / 'data/play.json.gz')
+    hosted = hosted.replace('/*PLAY*/', '')
+    html = html.replace('/*PLAY*/', styles)
     offline = html.replace('/*DATA*/', encode({'compressed': base64.b64encode(gzip.compress(encode(data), mtime=0)).decode()}).decode())
     (ROOT / 'index.html').write_text(offline)
     (dist / 'offline.html').write_text(offline)

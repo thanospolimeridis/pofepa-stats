@@ -59,6 +59,7 @@ const fixtures=JSON.parse(require('node:zlib').gunzipSync(fs.readFileSync('dist/
   const due=fixtures.find(f=>between(f)&&C.fixtureAwaited(f)&&eventSeason.get(f.event)===newest),played=fixtures.find(f=>between(f)&&f.score&&f.rubbers?.length);
   routes.push(...[due,played].filter(Boolean).map(f=>'fixture/'+f.id),'fixture/missing');
 }
+routes.push('play','play?mode=links','play?mode=quiz','play?mode=print&formId=p-859&window=50','play?mode=race&trackSeason=2025-2026');
 const rendered=new Map();
 // Rendered at a phone's width: an athlete ranked since 2012, whose chart once ran its date labels together.
 const phoneRoutes=new Set(['player/p-268']);
@@ -83,6 +84,33 @@ for(const language of ['el','en']) for(const route of routes){
   assert.equal(requests.includes('data/latest.json.gz'),route==='latest',route+' What’s new download scope');
   assert.equal(requests.includes('data/team-players.json.gz'),route.startsWith('team/'),route+' team history download scope');
   assert.equal(requests.includes('data/records.json.gz'),route.split('?')[0]==='records',route+' Records download scope');
+  const play=route.split('?')[0]==='play';
+  assert.equal(requests.includes('data/play.json.gz'),play,route+' Explore styles download scope');
+  assert(!app.innerHTML.includes('href="#play?mode=links'),route+' must not offer Match Links');
+  if(play||route==='home'){
+    for(const mode of ['quiz','print','race'])assert(app.innerHTML.includes('href="#play?mode='+mode+'"'));
+  }
+  if(play){
+    assert(requests.includes('data/match-list.json.gz')&&!requests.includes('data/matches.json.gz'));
+    assert(app.innerHTML.includes('href="#play" class="active" aria-current="page"'));
+    const mode=route==='play?mode=links'?'quiz':new URLSearchParams(route.split('?')[1]).get('mode')||'quiz';
+    assert(app.innerHTML.includes(`href="#play?mode=${mode}" aria-current="page"`));
+    if(mode==='quiz'){
+      assert.equal((app.innerHTML.match(/data-guess=/g)||[]).length,2);
+      assert(app.innerHTML.includes('01 / 05')&&!app.innerHTML.includes('data-question'));
+    }
+    if(mode==='print'){
+      const last=fullMatches.filter(m=>[m.p1,m.p2].includes('p-859')).slice(0,50);
+      assert.equal((app.innerHTML.match(/data-ball=/g)||[]).length,last.length);
+      assert.equal((app.innerHTML.match(/class="good"/g)||[]).length,C.stats(last,'p-859').wins);
+    }
+    if(mode==='race'){
+      const season=fullMatches.filter(m=>eventSeason.get(m.event)==='2025-2026');
+      const runners=[...app.innerHTML.matchAll(/data-runner="([^"]+)"[^>]*>[^]*?<strong>(\d+)<\/strong>/g)];
+      assert.equal(runners.length,7);
+      for(const [,id,n] of runners)assert.equal(C.stats(season,id).wins,Number(n));
+    }
+  }
   const cup=db.events.find(e=>e.id===eventId&&e.competition_type==='cup');
   const drawRequests=requests.filter(p=>p.startsWith('data/cup-draws/'));
   assert.deepEqual(drawRequests,cup?.draw_archive?[cup.draw_archive]:[],route+' only downloads its own draw');

@@ -3857,3 +3857,59 @@ p.me-points{
     width:96px
   }
 }
+
+/* Permanent shortcuts on the overview and player profiles. */
+.play-tabs{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin-bottom:22px
+}
+.play-tabs a,.play-shortcut{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  min-height:46px;
+  border-radius:10px;
+  padding:7px 10px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  font-weight:650;
+  font-size:14px;
+  text-align:center;
+  line-height:1.3;
+  color:var(--ink)
+}
+.play-tabs svg{
+  flex:none;
+  color:var(--symbol)
+}
+.play-tabs a[data-mode=quiz]{--symbol:#c54019;--wash:#ffebdd}
+.play-tabs a[data-mode=print]{--symbol:#087b59;--wash:#dbf9ed}
+.play-tabs a[data-mode=race]{--symbol:#406c30;--wash:#edf5cb}
+.play-tabs a:is(:hover,[aria-current]){
+  color:#182336;
+  background:var(--wash);
+  border-color:var(--symbol);
+  text-decoration:none
+}
+.play-shortcut{
+  color:var(--teal);
+  background:var(--light);
+  min-height:44px;
+  padding-inline:15px
+}
+@media(prefers-color-scheme:dark){
+  .play-tabs a:not(:hover,[aria-current]) svg{color:var(--wash)}
+}
+@media(max-width:780px){
+  .play-tabs{gap:6px;margin-bottom:16px}
+  .play-tabs a{gap:7px;font-size:13px;padding:5px}
+  .play-tabs svg{width:17px}
+  .play-shortcut{flex:auto}
+}
+@media(max-width:600px){
+  .play-tabs a{flex-direction:column;justify-content:flex-start;gap:4px;padding:8px 3px;text-wrap:balance}
+  .play-tabs svg{height:17px}
+}

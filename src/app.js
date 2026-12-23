@@ -28,8 +28,15 @@ window.pofepaReady = (async () => {
   const map=rows=>new Map(rows.map(r=>[r.id,r]));
   const players=map(db.players), clubs=map(db.clubs), events=map(db.events), sources=map(db.sources);
   const statsByPlayer=new Map(db.players.map(p=>[p.id,p.stats||stats([],p.id)]));
-  const matchesByPlayer=new Map();
-  for(const m of db.matches) for(const id of [m.p1,m.p2]) { if(!matchesByPlayer.has(id))matchesByPlayer.set(id,[]); matchesByPlayer.get(id).push(m); }
+  function indexSingles(matches){
+    const index=new Map();
+    for(const m of matches)for(const id of [m.p1,m.p2]){
+      if(!index.has(id))index.set(id,[]);
+      index.get(id).push(m);
+    }
+    return index;
+  }
+  const matchesByPlayer=indexSingles(db.matches);
   if(!db.lazy)for(const [id,rows] of matchesByPlayer)statsByPlayer.set(id,stats(rows,id));
   const latestPeriod=db.coverage.ranking_periods.at(-1);
   const latestGeneral=db.snapshots.find(s=>s.region==='national'&&s.period===latestPeriod&&s.list==='ΓΕΝΙΚΟΣ');
@@ -64,7 +71,7 @@ window.pofepaReady = (async () => {
   const rankingList=(kind,age)=>Object.hasOwn(allAges,kind)?allAges[kind]:kind==='WOMEN'?'ΓΥΝΑΙΚΩΝ':kind==='GENERAL'?'ΓΕΝΙΚΟΣ':kind+' '+age;
   const typeName=t=>Object.hasOwn(allAges,t)?typeName(t.slice(0,3))+L(' · όλες οι ηλικίες',' · all ages'):t==='BET'?L('Βετεράνοι','Veterans'):t==='ANE'?L('Ανεξάρτητοι','Independent'):t==='WOMEN'?L('Γυναίκες','Women'):L('Γενικός πίνακας','Overall ranking');
   const listName=s=>Object.values(allAges).includes(s)?typeName(Object.keys(allAges).find(k=>allAges[k]===s)):/^BET |^ANE /.test(s)?typeName(s.split(' ')[0])+' · '+s.slice(4):s==='ΓΥΝΑΙΚΩΝ'?L('Γυναίκες · όλες οι ηλικίες','Women · all ages'):s==='ΓΕΝΙΚΟΣ'?L('Γενικός πίνακας','Overall ranking'):s;
-  const navItems=[['home','Αρχική','Overview'],['latest','Νέα','What’s new'],['matches','Αγώνες','Matches'],['players','Αθλητές','Players'],['rankings','Κατατάξεις','Rankings'],['events','Διοργανώσεις','Events'],['h2h','Σύγκριση','Head to head'],['records','Ρεκόρ','Records']];
+  const navItems=[['home','Αρχική','Overview'],['latest','Νέα','What’s new'],['matches','Αγώνες','Matches'],['players','Αθλητές','Players'],['rankings','Κατατάξεις','Rankings'],['events','Διοργανώσεις','Events'],['h2h','Σύγκριση','Head to head'],['records','Ρεκόρ','Records'],['play','Εξερεύνηση','Explore']];
   // "This is me": the athlete a visitor marked as themselves, kept only in this
   // browser (localStorage) beside the follow list and read whenever it is needed,
   // so a mark made in another tab counts here too.
@@ -78,7 +85,7 @@ window.pofepaReady = (async () => {
     const name=requestedName==='teams'?'events':requestedName;
     const params=new URLSearchParams(query),redirect=id=>db.player_redirects?.[id]||id;
     const id=name==='player'?redirect(rawId):rawId;
-    for(const k of ['p1','p2'])if(params.has(k))params.set(k,redirect(params.get(k)));
+    for(const k of ['p1','p2','formId'])if(params.has(k))params.set(k,redirect(params.get(k)));
     // Head to head opened without a first athlete starts with "me"; `mine` says the page, not the address, named me.
     let mine=false;
     if(name==='h2h'&&!params.has('p1')){const me=myId();if(me&&params.get('p2')!==me){params.set('p1',me);mine=true;}}
@@ -551,6 +558,7 @@ window.pofepaReady = (async () => {
       shown.map(([r,c])=>line(name(r),c,href('events',{region:r,season}))).join('')}${
       rest?line(L('Υπόλοιπες περιοχές','Other regions'),rest):''}</ol></section>`;
   }
+  const explore=createExplore();
   function home(){
     const list=homeList(current.params),latest=nationalSnapshot(list,latestPeriod),previous=previousSnapshot(list);
     // The newest season present in the data, so the panel follows each new season.
@@ -562,7 +570,7 @@ window.pofepaReady = (async () => {
       num(db.coverage.ranking_periods.length)} ${L('μήνες κατάταξης','ranking months')}</p></div><form id="home-search" class="home-search" role="search" aria-label="${L('Αθλητές','Players')}"><input name="q" type="search" aria-label="${
       L('Αναζήτηση αθλητή','Search players')}" placeholder="${
       L('Όνομα αθλητή ή αριθμός ΔΑΙ…','Player name or registration number…')}" required><button class="primary">${
-      L('Αναζήτηση','Search')}</button></form></div>${homeMe()}<nav class="chips home-tabs" aria-label="${L('Κατηγορία κατάταξης','Ranking list')}">${
+      L('Αναζήτηση','Search')}</button></form></div>${homeMe()}${explore.nav()}<nav class="chips home-tabs" aria-label="${L('Κατηγορία κατάταξης','Ranking list')}">${
       homeLists().map(l=>`<a href="${E(href('home',l===homeLists()[0]?{}:{list:l}))}" class="${l===list?'active':''}" ${
         l===list?'aria-current="page"':''}>${E(homeListLabel(l))}</a>`).join('')}</nav><div class="home-board">${
       latest?.rows?homeRanking(list,latest,previous):empty()}<div class="home-tiles">${homeFollowing()}${homeLatest()}${
@@ -852,7 +860,8 @@ window.pofepaReady = (async () => {
         L('Ενότητες αθλητή','Athlete sections')}"><button type="button" data-jump="athlete-rankings">${
         L('Κατάταξη','Ranking')}</button>${
         s.played?`<button type="button" data-jump="athlete-analysis">${L('Ανάλυση','Breakdown')}</button>`:''}<button type="button" data-jump="athlete-matches">${
-        L('Αγώνες','Matches')}</button></nav>`+
+        L('Αγώνες','Matches')}</button>${
+        rows.length?explore.shortcut('print',{formId:id}):''}</nav>`+
       (p.provisional?`<div class="notice">${
         L('Αυτή η εγγραφή δεν συνδέθηκε με βεβαιότητα με αριθμό ΔΑΙ. Οι αγώνες της παραμένουν χωριστά από ομώνυμους αθλητές.','This source identity could not be resolved to a registration number. Its matches remain separate from players with the same name.')}</div>`:'')+
       (p.identity_conflict?`<div class="notice">${
@@ -2185,6 +2194,12 @@ window.pofepaReady = (async () => {
       const results=await Promise.allSettled(ids.map(loadPlayer)),loaded=ids.find((id,i)=>results[i].status==='fulfilled');
       if(ids.length&&!loaded)throw results[0].reason;
       return loaded?matchesByPlayer.get(loaded)||[]:[];}
+    if(r.name==='play'){
+      const [matches,css]=await Promise.all([loadMatchIndex(),fetchData('data/play.json.gz')]);
+      const style=document.getElementById('play-style');
+      if(!style.textContent)style.textContent=css;
+      return matches;
+    }
     if(r.name==='matches'&&r.params.get('view')!=='teams')return loadMatchIndex();
     if(r.name==='event'&&events.get(r.id)?.kind==='singles')return fetchData(events.get(r.id).archive);
     if(r.name==='rankings'){
@@ -2202,6 +2217,7 @@ window.pofepaReady = (async () => {
     if(current.name==='fixture'){const f=fixtureById(current.id);return fixtureOpens(f)?fixtureTitle(f):L('Η σελίδα δεν βρέθηκε','Page not found');}
     const record={player:players,event:events,team:clubs}[current.name]?.get(current.id)?.name;
     if(view===notFound||(['player','event','team'].includes(current.name)&&!record))return L('Η σελίδα δεν βρέθηκε','Page not found');
+    if(current.name==='play')return explore.title();
     return record||navItems.find(n=>n[0]===current.name)?.[lang==='el'?1:2]||{about:L('Κάλυψη & πηγές','Coverage & sources'),following:L('Ακολουθώ','Following'),feedback:L('Σχόλια','Feedback')}[current.name]||'POFEPA Stats';}
   let renderSerial=0;
   function renderError(error,reload=false){
@@ -2220,7 +2236,7 @@ window.pofepaReady = (async () => {
     if(serial!==renderSerial)return;db.matches=loaded;
 
     const view={
-      home,rankings,players:playerList,player:()=>playerDetail(current.id),matches:matchList,events:eventList,event:()=>eventDetail(current.id),team:()=>teamDetail(current.id),fixture:()=>fixtureDetail(current.id),h2h:compare,about,latest:latestPage,following:followingPage,records:recordsPage,...(feedbackOn()?{feedback:feedbackPage}:{})
+      home,play:explore.page,rankings,players:playerList,player:()=>playerDetail(current.id),matches:matchList,events:eventList,event:()=>eventDetail(current.id),team:()=>teamDetail(current.id),fixture:()=>fixtureDetail(current.id),h2h:compare,about,latest:latestPage,following:followingPage,records:recordsPage,...(feedbackOn()?{feedback:feedbackPage}:{})
     }[current.name]||notFound;
     let body;try{body=view();}catch(error){renderError(error,true);return;}
     document.title=pageTitle(view)+' · POFEPA Stats';
@@ -2427,6 +2443,324 @@ window.pofepaReady = (async () => {
       if(pair&&a&&b&&a!==b)pair.innerHTML=h2hChart(a,b);
     },120);
   });
+  // Explore is available from the main menu, independently of the overview.
+  function createExplore(){
+    const views=new Map();
+    const modes=[
+      ['quiz','Ποιος κέρδισε;','Call It','M9 8a3.3 3.3 0 1 1 5 3c-1.6 1-2 1.4-2 3m0 3v.2M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z'],
+      ['print','Αποτύπωμα φόρμας','Form Print',[6,16].flatMap(x=>[6,16].map(y=>`M${x-3} ${y}a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z`)).join('')],
+      ['race','Κούρσα νικών','Win Race','M3 5h16M3 12h12M3 19h8M21 3v18']
+    ];
+    const mode=()=>views.has(param('mode'))?param('mode'):modes[0][0];
+    const label=key=>{const [,el,en]=modes.find(([k])=>k===key);return L(el,en);};
+    function nav(active){
+      return `<nav class="play-tabs" aria-label="${L('Εξερεύνηση','Explore')}">${modes.map(([key,el,en,d])=>
+        `<a data-mode="${key}" href="${href('play',{mode:key})}" ${key===active?'aria-current="page"':''}>${icon(d)}${L(el,en)}</a>`
+      ).join('')}</nav>`;
+    }
+    const shortcut=(key,params)=>`<a class="play-shortcut" href="${E(href('play',{mode:key,...params}))}">${label(key)} ↗</a>`;
+    // Hosted profile shards can replace individual entries in matchesByPlayer.
+    // Build Form Print’s full match index only when it is first needed.
+    let singles;
+    function page(){
+      const key=mode();
+      if(key==='print') singles ||= db.lazy?indexSingles(db.matches):matchesByPlayer;
+      return nav(key)+`<div class="playground">${views.get(key)()}</div>`;
+    }
+    function onExplore(type,listener){
+      app.addEventListener(type,event=>{if(current.name==='play')listener(event);});
+    }
+    const two=n=>String(n).padStart(2,'0');
+    const playerName=id=>E(players.get(id)?.name||id);
+    const fullMonth=key=>new Intl.DateTimeFormat(lang==='el'?'el-GR':'en-GB',
+      {month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(key+'-01T12:00:00Z'));
+    const caption=(a,b)=>`<div class="play-tag">${a}<i></i>${b}</div>`;
+    const moreLink=(url,text)=>`<a class="read-more" href="${E(url)}">${E(text)} ${arrow}</a>`;
+    function rosterIds(){
+      const ranked=[...latestRows.values()].sort(byPosition).map(row=>row[0]).filter(id=>players.has(id));
+      return ranked.length?ranked:[...singles.keys()].filter(identified);
+    }
+    const identified = id=>players.has(id) && !id.startsWith('u-');
+    const opponent = (m,id)=>m.p1===id ? m.p2 : m.p1;
+    const scoreFor = (m,id)=>m.p1===id ? m.score : [m.score[1],m.score[0]];
+    const icon = (d)=>`<svg class="play-icon" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+    const arrow=icon('M4 12h16m-6-6 6 6-6 6');
+
+    // A five-question game. Only the score reveals the winner. The
+    // order of players changes independently of the order on the match sheet.
+    let quizState;
+    function makeQuiz() {
+      const games=[],seen=new Set();
+      for (const m of db.matches) {
+        if (m.p1===m.p2||!identified(m.p1)||!identified(m.p2)||Math.max(...m.score)!==3||Math.min(...m.score)!==2) continue;
+        if (m.sheet_corrections?.length) continue;
+        const pair=[m.p1,m.p2].sort().join('/');
+        if (seen.has(pair)) continue;
+        games.push(m);
+        seen.add(pair);
+        if (games.length===500) break;
+      }
+      const questions=[];
+      while(questions.length<5 && games.length) {
+        const m=games.splice(Math.floor(Math.random()*games.length),1)[0];
+        const sides=Math.random()<.5?[m.p1,m.p2]:[m.p2,m.p1];
+        questions.push({m,sides,winner:m.score[0]>m.score[1]?m.p1:m.p2});
+      }
+      return {questions,index:0};
+    }
+    function questionMarkup() {
+      quizState ||= makeQuiz();
+      const {questions,index}=quizState, q=questions[index];
+      if (!q) return empty(L('Δεν υπάρχουν διαθέσιμοι αγώνες για το παιχνίδι.','No eligible matches for this quiz.'));
+      const {m,sides,winner,answer}=q, correct=winner===answer;
+      const points=questions.filter(v=>v.winner===v.answer).length;
+      const last=index===questions.length-1;
+      return `<div class="quiz-top">
+        <div class="quiz-status">
+          <span>${L('Γύρος','Round')} ${two(index+1)} / ${two(questions.length)}</span>
+          <div>${questions.map((v,i)=>`<i class="${v.answer?v.answer===v.winner?'hit':'miss':i===index?'here':''}"></i>`).join('')}</div>
+          <span>${L('Σωστά','Correct')} ${points} / ${questions.length}</span>
+        </div>
+        <h1>${answer?last?L(`Σκορ ${points} στα ${questions.length}`,`You scored ${points} of ${questions.length}`):correct?L('Το βρήκες!','You got it!'):L('Λάθος επιλογή','Not this time'):L('Ποιος κέρδισε;','Who won?')}</h1>
+        <a class="quiz-event" href="#event/${E(m.event)}">${E(events.get(m.event).name.split(' · ')[0])} · ${datefmt(m.date)}</a>
+      </div>
+      <div class="quiz-table">
+        <div class="quiz-art" aria-hidden="true"></div>
+        ${sides.map((id,i)=>`<button data-guess="${i}" ${answer?'disabled':''} class="${answer?(winner===id?'correct':'incorrect'):''}">
+          <span>${answer?scoreFor(m,id)[0]:i?'B':'A'}</span>
+          <b>${playerName(id)}</b>${answer&&winner===id?`<small>✓ ${L('Νίκη','Winner')}</small>`:''}
+        </button>`).join('')}
+      </div>
+      <div class="quiz-end" role="status">
+        ${answer?`<a href="${E(href('h2h',{p1:sides[0],p2:sides[1]}))}">${L('Μεταξύ τους','Head to head')} ${arrow}</a>
+          <button class="play-pill" data-question>${last?L('Παίξε ξανά','Play again'):L('Επόμενος αγώνας','Next match')}${arrow}</button>`:
+        L('Κάθε αγώνας κρίθηκε στο πέμπτο σετ. Διάλεξε μία ρακέτα.','Every match went to a fifth game. Pick a paddle.')}</div>`;
+    }
+    views.set('quiz',()=>`<div class="play-home quiz-page"><section class="play-wrap" id="play-quiz">${questionMarkup()}</section></div>`);
+    onExplore('click',e=>{
+      const button=e.target.closest?.('[data-guess],[data-question]');
+      if (!button || !quizState) return;
+      const question=quizState.questions[quizState.index];
+      if (button.hasAttribute('data-guess')) {
+        if (question.answer) return;
+        question.answer=question.sides[Number(button.dataset.guess)];
+      } else if (question.answer && ++quizState.index===quizState.questions.length) quizState=makeQuiz();
+      const root=document.getElementById('play-quiz');
+      root.innerHTML=questionMarkup();
+      root.querySelector('[data-question],[data-guess]:enabled')?.focus({preventScroll:true});
+    });
+
+    // One ball for every recorded singles result, newest first. A horizontal
+    // mark distinguishes losses when the two colours are hard to tell apart.
+    function formExample() {
+      const roster=rosterIds().filter(id=>singles.has(id));
+      return roster.find(id=>{
+        const last=singles.get(id)?.slice(0,100);
+        if(last?.length!==100) return false;
+        const wins=stats(last,id).wins;
+        return wins>=40 && wins<=65;
+      })||roster[0];
+    }
+    function printResult(m,id) {
+      const other=opponent(m,id),score=scoreFor(m,id);
+      return `<span>${datefmt(m.date)}</span><b>${num(score[0])} – ${num(score[1])}</b>${pLink(other)}`;
+    }
+    views.set('print',()=>{
+      const id=players.has(param('formId'))?param('formId'):formExample();
+      if(!id)return empty();
+      const options=[20,50,100], limit=options.includes(+param('window'))?+param('window'):100;
+      const games=(singles.get(id)||[]).slice(0,limit);
+      const s=stats(games,id);
+      return `<div class="play-home ink-page"><div class="play-wrap ink-layout">
+        <section class="ink-copy">
+          ${caption(L('Αποτύπωμα φόρμας','Form print'),L('Ατομικοί αγώνες','Singles'))}
+          <h1>${L('Μία μπάλα,<br><em>ένας αγώνας.</em>','One ball,<br><em>one match.</em>')}</h1>
+          <form class="ink-search" id="ink-search">
+            ${playerPicker('print','formId',L('Αθλητής','Player'),players.get(id))}
+            <button aria-label="${L('Αναζήτηση','Search')}">${arrow}</button>
+          </form>
+          <div id="print-error" role="status" class="play-error"></div>
+          <div class="ink-totals">
+            <strong>${percent(s.winRate)}</strong>
+            <div><span>${num(s.wins)} ${L('νίκες','wins')}</span>
+            <span>${num(s.losses)} ${L('ήττες','losses')}</span></div>
+          </div>
+          ${moreLink('#player/'+id,L('Προφίλ αθλητή','Player profile'))}
+        </section>
+        <section class="ink-board">
+          <div class="ink-tools"><span>${L('Τελευταίοι αγώνες','Recent matches')}</span>
+            <nav>${options.map(n=>`<a href="${E(href('play',{mode:'print',formId:id,window:n}))}" ${n===limit?'aria-current="true"':''}>${n}</a>`).join('')}</nav>
+          </div>
+          ${games.length?`<div class="ink-grid">
+            ${games.map((m,i)=>{
+              const score=scoreFor(m,id);
+              const desc=[datefmt(m.date),players.get(opponent(m,id))?.name,score.join(' – ')].join(' · ');
+              return `<button data-ball="${i}" aria-pressed="${i===0}" class="${score[0]>score[1]?'good':'lost'}"
+                aria-label="${E(desc)}" tabindex="${i===0?0:-1}"></button>`;
+            }).join('')}
+          </div>
+          <div class="ink-readout" aria-live="polite" data-print-player="${E(id)}">${printResult(games[0],id)}</div>
+          <div class="ink-hint">${L('Από τον νεότερο στον παλαιότερο. Διάλεξε μπάλα για το σκορ.',
+            'Newest first. Select a ball to see the score.')}</div>`:empty(L('Χωρίς ατομικούς αγώνες.','No singles on record.'))}
+        </section>
+      </div></div>`;
+    });
+    onExplore('submit',e=>{
+      if(e.target.id!=='ink-search') return;
+      const p=pickedPlayer(e.target,'formId');
+      const error=document.getElementById('print-error');
+      if (!p) {error.textContent=L('Επίλεξε αθλητή από τη λίστα.','Choose a player from the list.');return;}
+      error.textContent='';
+      location.hash=href('play',{mode:'print',formId:p.id,window:param('window')||100});
+    });
+    function inspectBall(e) {
+      const ball=e.target.closest?.('[data-ball]');
+      if (!ball || ball.getAttribute('aria-pressed')==='true') return;
+      const old=ball.parentNode.querySelector('[aria-pressed=true]');
+      old.setAttribute('aria-pressed','false');
+      old.tabIndex=-1;
+      ball.setAttribute('aria-pressed','true');
+      ball.tabIndex=0;
+      const readout=app.querySelector('.ink-readout'),id=readout.dataset.printPlayer;
+      readout.innerHTML=printResult(singles.get(id)[+ball.dataset.ball],id);
+    }
+    for (const type of ['pointerover','focusin','click']) onExplore(type,inspectBall);
+    onExplore('keydown',e=>{
+      if (!e.target.matches?.('[data-ball]')) return;
+      const i=+e.target.dataset.ball;
+      const keys={ArrowUp:-10,ArrowDown:10,ArrowLeft:-1,ArrowRight:1};
+      if (!(e.key in keys)) return;
+      e.preventDefault();
+      app.querySelector(`[data-ball="${i+keys[e.key]}"]`)?.focus();
+    });
+
+    // Monthly totals use the competition season from each match. Each
+    // frame includes all previous months, including wins against unlinked names.
+    const raceSeasons=new Map();
+    function raceFrames(season) {
+      if (raceSeasons.has(season)) return raceSeasons.get(season);
+      const wins=new Map(), buckets=new Map();
+      for (const m of db.matches) {
+        if (seasonOf(m.event)!==season) continue;
+        const winner=m.score[0]>m.score[1]?m.p1:m.p2;
+        if(!identified(winner)||m.score[0]===m.score[1]) continue;
+        const key=m.date.slice(0,7);
+        if (!buckets.has(key)) buckets.set(key,[]);
+        buckets.get(key).push(winner);
+      }
+      const frames=[...buckets.keys()].sort().map(key=>{
+        for (const id of buckets.get(key)) wins.set(id,(wins.get(id)||0)+1);
+        const top=[...wins].sort(([a,x],[b,y])=>y-x||players.get(a).name.localeCompare(players.get(b).name,'el')).slice(0,7);
+        return {key,top};
+      });
+      raceSeasons.set(season,frames);
+      return frames;
+    }
+    const racePlay=()=>icon('M7 4 20 12 7 20Z');
+    const racePause=()=>icon('M8 5V19M16 5V19');
+    function raceRows(frame) {
+      const leader=frame.top[0][1];
+      return frame.top.map(([id,n])=>`<a class="race-row" data-runner="${E(id)}" href="#player/${E(id)}"
+        style="--length:${100*n/leader}%">
+        <small>${two(frame.top.findIndex(([,count])=>count===n)+1)}</small>
+        <b>${playerName(id)}</b><span><i></i></span><strong>${num(n)}</strong></a>`).join('');
+    }
+    views.set('race',()=>{
+      const seasons=[...new Set(db.matches.map(m=>seasonOf(m.event)).filter(Boolean))].sort().reverse();
+      if(!seasons.length)return empty();
+      const season=seasons.includes(param('trackSeason'))?param('trackSeason'):seasons[1]||seasons[0];
+      const frames=raceFrames(season),last=frames.at(-1);
+      return `<div class="play-home race-page"><div class="play-wrap">
+        <div class="race-heading">
+          <div>${caption('POFEPA',L('Ατομικοί αγώνες','Singles'))}
+            <h1>${L('Η κούρσα των νικών.','The race for wins.')}</h1>
+          </div>
+          ${select('trackSeason',L('Σεζόν','Season'),seasons.map(s=>[s,s.replace('-','–')]),season)}
+        </div>
+        ${frames.length?`<section class="race-stage" data-race="${E(season)}">
+          <div class="race-clock">
+            <button data-play ${frames.length===1?'disabled':''} aria-label="${L('Αναπαραγωγή','Play')}" aria-pressed="false">${racePlay()}</button>
+            <output>${fullMonth(last.key)}</output>
+            <input aria-label="${L('Μήνας','Month')}" type="range" min="0" max="${frames.length-1}" value="${frames.length-1}"
+              aria-valuetext="${fullMonth(last.key)}" style="--elapsed:100%">
+            <button data-speed aria-label="${L('Ταχύτητα','Playback speed')}">1×</button>
+          </div>
+          <div class="race-legend"><span>${L('Πρώτη επτάδα','Top seven')}</span><span>${L('Νίκες από την αρχή της σεζόν','Wins since season start')}</span></div>
+          <div class="race-runners">${raceRows(last)}</div>
+        </section>`:empty()}
+        <div class="race-foot"><span>${L('Μόνο ταυτοποιημένοι αθλητές. Αλφαβητική σειρά στις ισοβαθμίες.',
+          'Identified players only. Ties are sorted alphabetically.')}</span>
+          ${moreLink(href('matches',{season}),L('Αγώνες σεζόν','Season results'))}
+        </div>
+      </div></div>`;
+    });
+    function showFrame(stage,index) {
+      const frames=raceFrames(stage.dataset.race), frame=frames[index];
+      const slider=stage.querySelector('input'), list=stage.querySelector('.race-runners');
+      slider.value=index;
+      slider.style.setProperty('--elapsed',100*index/Math.max(1,frames.length-1)+'%');
+      slider.setAttribute('aria-valuetext',fullMonth(frame.key));
+      stage.querySelector('output').textContent=fullMonth(frame.key);
+      // Keep the new reading order in the DOM. Measure the previous frame on
+      // screen so dragging the timeline mid-transition also moves continuously.
+      const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const prior=new Map();
+      if (motion) for (const row of list.children) {
+        prior.set(row.dataset.runner,{y:row.getBoundingClientRect().top,width:row.querySelector('i').getBoundingClientRect().width});
+      }
+      list.innerHTML=raceRows(frame);
+      if (!motion) return;
+      const timing={duration:440,easing:'cubic-bezier(.2,.8,.25,1)'};
+      for (const row of list.children) {
+        const old=prior.get(row.dataset.runner),bar=row.querySelector('i');
+        const offset=old ? old.y-row.getBoundingClientRect().top : 10;
+        const scale=old ? old.width/Math.max(1,bar.getBoundingClientRect().width) : 0;
+        row.animate([{transform:`translateY(${offset}px)`,opacity:old?1:0},{transform:'none',opacity:1}],timing);
+        bar.animate([{transform:`scaleX(${scale})`},{transform:'none'}],timing);
+      }
+    }
+    let raceTimer;
+    function playRace(stage,playing) {
+      clearTimeout(raceTimer);
+      const button=stage.querySelector('[data-play]'),slider=stage.querySelector('input');
+      button.innerHTML=playing?racePause():racePlay();
+      button.setAttribute('aria-pressed',String(playing));
+      button.setAttribute('aria-label',playing?L('Παύση','Pause'):L('Αναπαραγωγή','Play'));
+      if (!playing) return;
+      if (slider.value===slider.max) showFrame(stage,0);
+      const tick=()=>{
+        if (!stage.isConnected) return;
+        if (!window.innerWidth || document.hidden) {playRace(stage,false);return;}
+        showFrame(stage,Number(slider.value)+1);
+        if (slider.value===slider.max) playRace(stage,false);
+        else raceTimer=setTimeout(tick,1050/Number(stage.dataset.playRate||1));
+      };
+      raceTimer=setTimeout(tick,1050/Number(stage.dataset.playRate||1));
+    }
+    onExplore('click',e=>{
+      const stage=e.target.closest?.('[data-race]');
+      if(!stage) return;
+      const play=e.target.closest('[data-play]'),speed=e.target.closest('button[data-speed]');
+      if (play && stage.querySelector('input').max!=='0') playRace(stage,play.getAttribute('aria-pressed')!=='true');
+      if (speed) {
+        stage.dataset.playRate=stage.dataset.playRate==='2'?'0.5':stage.dataset.playRate==='0.5'?'1':'2';
+        speed.textContent=stage.dataset.playRate+'×';
+        speed.setAttribute('aria-label',L('Ταχύτητα','Playback speed')+' '+speed.textContent);
+      }
+    });
+    onExplore('input',e=>{
+      if(!e.target.matches?.('.race-clock input')) return;
+      const stage=e.target.closest('[data-race]');
+      playRace(stage,false);
+      showFrame(stage,Number(e.target.value));
+    });
+    onExplore('focusin',e=>{
+      if (e.target.matches?.('.race-row')) playRace(e.target.closest('[data-race]'),false);
+    });
+    return {nav,page,shortcut,title:()=>label(mode())};
+  }
+
   // Installing and opening without a connection (README, "Deployment"): the hosted page
   // registers the service worker its build names. The offline edition names none, and nothing
   // is registered from a file: address. What a first visit downloaded before the worker existed

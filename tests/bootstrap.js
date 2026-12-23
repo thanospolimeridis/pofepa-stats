@@ -79,6 +79,17 @@ for(const page of ['index.html','offline.html']) {
   assert(/--font:Inter,/.test(css),page+' names the bundled face first');
   assert(css.includes('Copyright 2016 The Inter Project Authors')&&css.includes('SIL Open Font License, Version 1.1'),page+' carries the typeface copyright and licence notice');
 }
+// Explore loads its visual assets only on first use. Both editions must work without a font server.
+const playCSS=archive('data/play.json.gz');
+const playStyles=page=>bytes(page).toString().match(/<style id="play-style">(.*?)<\/style>/s)[1];
+assert.equal(playStyles('index.html'),'');
+assert.equal(playStyles('offline.html'),playCSS);
+assert(!/url\((?!"data:)/.test(playCSS));
+const playDir=path.resolve(__dirname,'../src/play');
+for(const f of fs.readdirSync(path.join(playDir,'fonts')).filter(f=>f.endsWith('.woff2'))){
+  assert(playCSS.includes(fs.readFileSync(path.join(playDir,'fonts',f)).toString('base64')),f);
+}
+assert(playCSS.includes(fs.readFileSync(path.join(playDir,'quiz.webp')).toString('base64')));
 const legacy={...bootstrap,fixtures:full.fixtures,sources:full.sources,coverage:full.coverage};
 delete legacy.archives;delete legacy.bootstrap_schema;
 const priorBytes=gzipSync(JSON.stringify(legacy),{level:9}).length,currentBytes=bytes(manifest.bootstrap).length;

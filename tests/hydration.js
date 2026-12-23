@@ -102,6 +102,11 @@ async function retryAndCache(route,archive,verifyHydrated) {
     assert(html.includes('Home team') && html.includes('Away team'),'Fixture table must hydrate after retry');
     assert(html.includes('<tbody><tr>'),'Recovered fixture table must contain actual rows');
   });
+  readArchive('data/play.json.gz');
+  readArchive('data/match-list.json.gz');
+  await retryAndCache('play?mode=print&formId=p-859&window=20','data/play.json.gz',html=>{
+    assert.equal((html.match(/data-ball=/g)||[]).length,20);
+  });
   for (const [kind,list,label] of [['BET_ALL','ΣΥΓΚΕΝΤΡΩΤΙΚΟΣ ΒΕΤΕΡΑΝΩΝ','Veterans'],['ANE_ALL','ΣΥΓΚΕΝΤΡΩΤΙΚΟΣ ΑΝΕΞΑΡΤΗΤΩΝ','Independent']]){
     const snap=bootstrap.snapshots.find(s=>s.region==='national' && s.list===list && s.archive && !s.rows);
     readArchive(snap.archive);
@@ -150,6 +155,12 @@ async function retryAndCache(route,archive,verifyHydrated) {
   assert(app.app.innerHTML.includes('id="latest-update"')||!full.latest.update,'Offline What’s new route must render from the embedded data');
   assert(app.app.innerHTML.includes('id="latest-ranking"')||!full.latest.ranking,'Offline What’s new route must show the ranking change');
   assert.equal(app.errors.length,0,app.errors.map(String).join('\n'));
-  assert.equal(networkCalls,0,'Offline athlete, team-fixtures, about and What’s new routes must make no network requests');
+  for(const mode of ['quiz','print','race']){
+    const page=await app.navigate('play?mode='+mode+'&formId='+athlete.id);
+    assert(page.includes('class="playground"')&&page.includes('href="#play?mode='+mode+'" aria-current="page"'));
+    if(mode==='print')assert.equal((page.match(/data-ball=/g)||[]).length,matches.length);
+  }
+  assert.equal(app.errors.length,0,app.errors.map(String).join('\n'));
+  assert.equal(networkCalls,0,'Offline Explore, athlete, team-fixtures, about and What’s new routes must make no network requests');
   console.log('Passed athlete/fixtures/about failure-retry-cache hydration and compressed offline athlete/team-fixtures/about rendering.');
 })().catch(error => {console.error(error);process.exitCode=1;});
