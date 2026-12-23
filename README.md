@@ -20,7 +20,7 @@ Every 2025–26 sheet linked when that review ran has been inspected. Seven more
 
 ## Historical coverage
 
-All **271 distinct Excel workbooks** linked in the official ranking archive are imported, covering **October 2011–November 2026** and **751,602 ranking records**. Every published regional and age-category position is retained. The archive contains over **137,000 completed singles matches**, together with historical team results from HTML pages, 125 reviewed PDFs and a handwritten match sheet. The document review adds 1,601 team results, bringing reported team results to 17,449. Six older images contain standings only. Exact current counts, exclusions, source hashes and unparsed documents are available on the website's **Coverage & sources** page and in `dist/coverage.json`.
+All **271 distinct Excel workbooks** linked in the official ranking archive are imported, covering **October 2011–November 2026** and **751,602 ranking records**. Every published regional and age-category position is retained. The archive contains over **137,000 completed singles matches**, together with historical team results from HTML pages, 125 reviewed PDFs and a handwritten match sheet. Reviewed documents supply 2,403 team results, bringing reported team results to 17,449. Six older images contain standings only. Exact current counts, exclusions, source hashes and unparsed documents are available on the website's **Coverage & sources** page and in `dist/coverage.json`.
 
 The division selector also includes the two published all-age lists for veterans and independent athletes. It keeps the position and points from the source for each month and region. Ranking points and changes show up to three decimals.
 

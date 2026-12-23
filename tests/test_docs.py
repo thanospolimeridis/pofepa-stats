@@ -56,12 +56,14 @@ class DocumentedFiguresTests(unittest.TestCase):
         data = json.loads(json.dumps(self.data['coverage']))
         data['match_sheets']['linked'] += 1000
         data['match_sheets']['imported_sheets'] += 1
+        data['document_reviews'][0]['fixtures'] = data['document_reviews'][0].get('fixtures', 0) + 1
         data['matches'] += 2500
         data['ranking_periods'] = [*data['ranking_periods'], '2026-11']
         changed = {'coverage': data}
         readme = sync('README.md', self.docs['README.md'], changed)
         self.assertIn(f"**{data['match_sheets']['linked']:,} match-sheet links**", readme)
         self.assertIn(f"**{data['match_sheets']['imported_sheets']} sheets from the", readme)
+        self.assertIn(f"Reviewed documents supply {self.facts['document_results'] + 1:,} team results", readme)
         self.assertIn(f"over **{data['matches'] // 1000 * 1000:,} completed singles", readme)
         self.assertIn('–November 2026**', readme)
         with self.assertRaisesRegex(ValueError, 'sentence not found'):

@@ -17,6 +17,7 @@ CLAIMS = {
         (r'\*\*{n} match-sheet links\*\*', 'linked'), (r'\*\*{n} have not yet been reviewed', 'pending'),
         (r'Unavailable source links \({n}\)', 'unavailable'), (r'All \*\*{n} distinct Excel workbooks', 'workbooks'),
         (r'\*\*{n} ranking records\*\*', 'ranking_rows'), (r'{n} reviewed PDFs', 'pdfs'),
+        (r'Reviewed documents supply {n} team results', 'document_results'),
         (r'bringing reported team results to {n}', 'reported'),
     ],
     'docs/SOURCES.md': [
