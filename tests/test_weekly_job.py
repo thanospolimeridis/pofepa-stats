@@ -119,6 +119,9 @@ class Repositories(unittest.TestCase):
         git(seed, 'branch', 'main')
         self.origin = self.dir / 'origin.git'
         git(self.dir, 'clone', '--quiet', '--bare', str(seed), str(self.origin))
+        # The local receive process can drop the caller's Git settings and
+        # start detached maintenance while cleanup is removing the bare repo.
+        git(self.origin, 'config', '--local', 'receive.autoGC', 'false')
         self.clone = self.clone_of('updater')
         self.main = self.clone_of('checkout')
         weekly_update.configure_clone(self.clone, self.main, install=True)
