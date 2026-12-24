@@ -5,7 +5,7 @@ from pathlib import Path
 
 from dataset import load, save
 from reviewed_documents import extract_document
-from season_sources import seasons, content_links
+from season_sources import content_links, seasons, with_extras
 from validate import validate
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,7 +60,7 @@ def refresh(data, cache):
         _,landing = cache.get(url)
         links = content_links(landing.read_text(),url)
         inventory.append({'season':season,'url':url,'linked_sources':len(links)})
-        for label,source_url in links:
+        for label,source_url in with_extras(links,season):
             if not source_url.lower().endswith(('.pdf','.jpg','.jpeg','.png')) or source_url in visited:
                 continue
             # Deferred by the collection too: it keeps its deferred entry and adds nothing.

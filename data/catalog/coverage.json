@@ -144,10 +144,10 @@
  "players": 9170,
  "ranked_players": 3891,
  "provisional_players": 5279,
- "fixtures": 20559,
- "reported_fixtures": 17559,
+ "fixtures": 20597,
+ "reported_fixtures": 17590,
  "ranking_rows": 751602,
- "events": 932,
+ "events": 934,
  "match_date_min": "2011-10-26",
  "match_date_max": "2026-11-30",
  "excluded_rows": {

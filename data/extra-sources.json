@@ -1,0 +1,20 @@
+[
+ {
+  "url": "https://www.pofepa.gr/2010-11-d-mak.html",
+  "season": "2010-2011",
+  "label": "Δυτική Μακεδονία - Ήπειρος",
+  "region": "western-macedonia-epirus-ionian",
+  "competition_type": "league",
+  "found": "No page links it: the 2010-2011 season page omits this league. The site still serves it at the address its other leagues' names follow.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "https://www.pofepa.gr/2011-12-kyp-a-mak.html",
+  "season": "2011-2012",
+  "label": "Κύπελλο Ανατολικής Μακεδονίας & Θράκης",
+  "region": "eastern-macedonia-thrace",
+  "competition_type": "cup",
+  "found": "No page links it: the 2011-2012 season page omits this cup. The site still serves it at the address its other cups' names follow.",
+  "reviewed_at": "2026-12-24"
+ }
+]

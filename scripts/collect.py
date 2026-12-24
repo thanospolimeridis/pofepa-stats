@@ -20,7 +20,7 @@ from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup
 from workbooks import inventory as workbook_inventory, open_book, canonical_list, result_rows, result_date
-from season_sources import seasons, content_links
+from season_sources import EXTRA_SOURCES, content_links, seasons, with_extras
 from competition_regions import regional_links
 from reviewed_documents import extract_document
 from validate import VOIDING, bye
@@ -780,7 +780,9 @@ def collect(cache, as_of):
         season_inventory.append({"season": season_name, "url": season_url, "linked_sources": len(links)})
         if not links:
             deferred.append({"label": season_name, "url": season_url, "reason": "no_linked_results"})
-        for label, url in links:
+        for item in EXTRA_SOURCES:
+            regions.setdefault(item["url"], item)
+        for label, url in with_extras(links, season_name):
             if not safe_url(url) or url in visited:
                 continue
             visited.add(url)

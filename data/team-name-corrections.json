@@ -7,5 +7,14 @@
       "reason": "The page prints ΕΛΛΗΝΙΚΟΦΡΕΝΕΙΑ in the other 14 rounds and this spelling only in round 13, the one round where that team is otherwise missing.",
       "reviewed_at": "2026-12-24"
     }
+  ],
+  "https://www.pofepa.gr/2010-11-d-mak.html": [
+    {
+      "fixture": "f-0b82b7f5f4799412",
+      "printed": "ΚΡΟΚΟΔΕΙΛΟΙ ΚΟΖΑΝΗΣ",
+      "team": "ΚΡΟΚΟΔΕΙΛΟΙ ΦΛΩΡΙΝΑΣ",
+      "reason": "The page prints ΚΡΟΚΟΔΕΙΛΟΙ ΦΛΩΡΙΝΑΣ in the other six rounds of this seven-team league and this name only in round 4, the one round where that team is otherwise missing.",
+      "reviewed_at": "2026-12-24"
+    }
   ]
 }

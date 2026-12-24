@@ -96,7 +96,7 @@ from competition_regions import manifest, regional_links, write_manifest
 from dataset import load, save
 from doc_figures import CLAIMS, sync
 import latest_update
-from season_sources import content_links, seasons
+from season_sources import content_links, seasons, with_extras
 from validate import sheet_score, validate
 from workbooks import inventory
 
@@ -408,7 +408,7 @@ def check(cache_dir, staging, newest_seasons=2, deep=False, catalog=None):
             change('season', season_url, season, old_page,
                    new_links=[label for label, url in links if (label, url) not in before[0]],
                    removed_links=[label for label, url in before[0] if (label, url) not in links])
-        for label, url in links:
+        for label, url in with_extras(links, season):
             if not safe_url(url) or url in visited or not url.lower().endswith(RESULT_TYPES):
                 continue
             visited.add(url)

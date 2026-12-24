@@ -901,12 +901,14 @@
 {"id":"e-fcf3bcb08ba5838b","name":"2011-12 KYP ATTIKH","season":"2011-2012","kind":"fixtures","sources":["s-fcf3bcb08ba5838b"]}
 {"id":"e-d1617a2e858d3586","name":"2011-12 KYP K-MAK","season":"2011-2012","kind":"fixtures","sources":["s-d1617a2e858d3586"]}
 {"id":"e-ad84a67db7ab2ac1","name":"2011-12 KYP D-MAK","season":"2011-2012","kind":"fixtures","sources":["s-ad84a67db7ab2ac1"]}
+{"id":"e-435a288e2e43fe6d","name":"2011-12 KYP A-MAK","season":"2011-2012","kind":"fixtures","sources":["s-435a288e2e43fe6d"],"competition_region":"eastern-macedonia-thrace","competition_type":"cup"}
 {"id":"e-bcd9e827cdc54720","name":"2010-11 A","season":"2010-2011","kind":"fixtures","sources":["s-bcd9e827cdc54720"]}
 {"id":"e-0b39819123018fc6","name":"2010-11 B","season":"2010-2011","kind":"fixtures","sources":["s-0b39819123018fc6"]}
 {"id":"e-357fbd0fc8ee865e","name":"2010-11 C","season":"2010-2011","kind":"fixtures","sources":["s-357fbd0fc8ee865e"]}
 {"id":"e-03aa3d21bd6b4730","name":"2010-11 A-MAK","season":"2010-2011","kind":"fixtures","sources":["s-03aa3d21bd6b4730"]}
 {"id":"e-c3d2379a72453aef","name":"2010-11 K-MAK","season":"2010-2011","kind":"fixtures","sources":["s-c3d2379a72453aef"]}
 {"id":"e-a6dcea0ba29a77cc","name":"2010-11 KYP ATTIKH","season":"2010-2011","kind":"fixtures","sources":["s-a6dcea0ba29a77cc"]}
+{"id":"e-2f46fa0dd9469297","name":"2010-11 D-MAK","season":"2010-2011","kind":"fixtures","sources":["s-2f46fa0dd9469297"],"competition_region":"western-macedonia-epirus-ionian","competition_type":"league"}
 {"id":"e-2abc69c0844c67bc","name":"2009-10 A","season":"2009-2010","kind":"fixtures","sources":["s-2abc69c0844c67bc"]}
 {"id":"e-f215bde87cf5a04b","name":"2009-10 B","season":"2009-2010","kind":"fixtures","sources":["s-f215bde87cf5a04b"]}
 {"id":"e-3ab756292b2bc74d","name":"2009-10 C","season":"2009-2010","kind":"fixtures","sources":["s-3ab756292b2bc74d"]}

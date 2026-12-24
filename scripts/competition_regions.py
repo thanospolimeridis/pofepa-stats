@@ -6,6 +6,8 @@ import re
 import unicodedata
 from urllib.parse import urljoin
 
+from season_sources import EXTRA_SOURCES
+
 ROOT = Path(__file__).resolve().parents[1]
 REGIONS = [
     ('attica-south', 'Αττική & Νότια Ελλάδα', 'Attica & South Greece'),
@@ -126,6 +128,10 @@ def manifest(data, read):
         for target, context in regional_links(body.decode(), url).items():
             if target in urls:
                 links.setdefault(target, {**context, 'page': url})
+    for item in EXTRA_SOURCES:  # reviewed sources no season page links
+        if item['url'] in urls:
+            links.setdefault(item['url'], {'region': item['region'], 'heading': item['label'], 'label': item['label'],
+                                           'competition_type': item['competition_type']})
     return {'pages': pages, 'links': links}, sorted(urls - links.keys())
 
 

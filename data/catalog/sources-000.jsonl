@@ -666,6 +666,7 @@
 {"id":"s-fcf3bcb08ba5838b","url":"https://www.pofepa.gr/2011-12-kyp-attikh.html","retrieved_at":"2026-11-26T06:27:10+00:00","sha256":"ed46075ce85a35ef26f20e8b2b91529b8c6d0fc56fd421f8c69cb2071bea0494","bytes":81501}
 {"id":"s-d1617a2e858d3586","url":"https://www.pofepa.gr/2011-12-kyp-k-mak.html","retrieved_at":"2026-11-26T06:27:10+00:00","sha256":"8711927c9a8f4237b3cc4dc8270cf8586436f2d9143366ce9dfc6ce9e5ce8267","bytes":77024}
 {"id":"s-ad84a67db7ab2ac1","url":"https://www.pofepa.gr/2011-12-kyp-d-mak.html","retrieved_at":"2026-11-26T06:27:10+00:00","sha256":"926ff1eeebc9601191a3cd013140ccd509c752a0976b1445b433e58473f12593","bytes":73097}
+{"id":"s-435a288e2e43fe6d","url":"https://www.pofepa.gr/2011-12-kyp-a-mak.html","retrieved_at":"2026-12-24T15:53:55+00:00","sha256":"9fa13dee267582850c40c2002693d9f856a0b8c96f22793fdc3cbedc5f18aabd","bytes":72057}
 {"id":"s-b005c7f51401188a","url":"https://www.pofepa.gr/2010-2011.html","retrieved_at":"2026-11-26T06:25:05+00:00","sha256":"99db57d8fae47bb10f489d3e43390813172793c2d2e9f8776c1405551b1e9dba","bytes":68236}
 {"id":"s-bcd9e827cdc54720","url":"https://www.pofepa.gr/2010-11-a.html","retrieved_at":"2026-11-26T06:27:11+00:00","sha256":"df500030c7910266dbd32be723a8b6de8e4ae55924eae961173c99ccff468221","bytes":87419}
 {"id":"s-0b39819123018fc6","url":"https://www.pofepa.gr/2010-11-b.html","retrieved_at":"2026-11-26T06:27:11+00:00","sha256":"8733c7c7bffd94607215d72553385661190ebf7ff4b4f0e0469f22f065137f0e","bytes":87765}
@@ -673,6 +674,7 @@
 {"id":"s-03aa3d21bd6b4730","url":"https://www.pofepa.gr/2010-11-a-mak.html","retrieved_at":"2026-11-26T06:27:12+00:00","sha256":"e27cba236cadd2a6c12af860fd0e8ad080c564b353be09d7ed3fc9bbe0e34dc9","bytes":86159}
 {"id":"s-c3d2379a72453aef","url":"https://www.pofepa.gr/2010-11-k-mak.html","retrieved_at":"2026-11-26T06:27:12+00:00","sha256":"73af738e5cd76e2a1c2ce206d9d2bfa57ad56d173ea80e2bcf9389c0725be0e8","bytes":84937}
 {"id":"s-a6dcea0ba29a77cc","url":"https://www.pofepa.gr/2010-11-kyp-attikh.html","retrieved_at":"2026-11-26T06:27:13+00:00","sha256":"8ccaf9aaa31214410c5bb73dbfe9fd0a7741a176177b8ba429f14c9e121f12a5","bytes":80590}
+{"id":"s-2f46fa0dd9469297","url":"https://www.pofepa.gr/2010-11-d-mak.html","retrieved_at":"2026-12-24T15:53:43+00:00","sha256":"0466ca090bf1d621d7988b8e8185a820260e3e552776faccbbce3b5e8643e64f","bytes":82277}
 {"id":"s-ded3ce4e00d6fd17","url":"https://www.pofepa.gr/2009-2010.html","retrieved_at":"2026-11-26T06:25:06+00:00","sha256":"ad689e5e53e6d171297d1ed4c5cdab25e4befe663a541410e17a06123fc032de","bytes":67513}
 {"id":"s-2abc69c0844c67bc","url":"https://www.pofepa.gr/2009-10-a.html","retrieved_at":"2026-11-26T06:27:13+00:00","sha256":"dd38d4174f78e09964eb4b5fcda30c252b61c1e9844b2fdfad53fef8d39c5d84","bytes":86248}
 {"id":"s-f215bde87cf5a04b","url":"https://www.pofepa.gr/2009-10-b.html","retrieved_at":"2026-11-26T06:27:13+00:00","sha256":"1e76a12f1701ba729535eab7292a9b193cade684fd54712ca03a26ee6ffb4fa1","bytes":82965}

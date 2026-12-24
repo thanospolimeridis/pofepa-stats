@@ -2793,6 +2793,18 @@
       "label": "Κύπελλο 2010-2011",
       "competition_type": "cup",
       "page": "https://www.pofepa.gr/2010-2011.html"
+    },
+    "https://www.pofepa.gr/2010-11-d-mak.html": {
+      "region": "western-macedonia-epirus-ionian",
+      "heading": "Δυτική Μακεδονία - Ήπειρος",
+      "label": "Δυτική Μακεδονία - Ήπειρος",
+      "competition_type": "league"
+    },
+    "https://www.pofepa.gr/2011-12-kyp-a-mak.html": {
+      "region": "eastern-macedonia-thrace",
+      "heading": "Κύπελλο Ανατολικής Μακεδονίας & Θράκης",
+      "label": "Κύπελλο Ανατολικής Μακεδονίας & Θράκης",
+      "competition_type": "cup"
     }
   }
 }

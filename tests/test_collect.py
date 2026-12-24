@@ -9,6 +9,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import collect  # noqa: E402
+import season_sources  # noqa: E402
 
 SITE = 'https://www.pofepa.gr/'
 SEASON = SITE + '2026-2027.html'
@@ -218,16 +219,29 @@ class SeasonPageTests(CollectCase):
         self.assertEqual(([names[c] for c in fixture['clubs']], fixture['score']), (['ΑΚΤΩΡ', 'ΦΑΕΘΩΝ'], [5, 2]))
         self.assertEqual(data['coverage']['deferred'], [])
 
+    def test_a_reviewed_source_no_season_page_links_joins_its_season(self):
+        page = ('<title>Παλιό κύπελλο</title><h2>1η Αγωνιστική</h2><table><tr><th>Γηπεδούχος</th><th>Φιλοξενούμενος</th>'
+                '<th>Αποτέλεσμα</th></tr><tr><td>ΑΚΤΩΡ</td><td>ΦΑΕΘΩΝ</td><td>5-2</td></tr></table>')
+        self.pages[self.LEAGUE] = page
+        extra = {'url': self.LEAGUE, 'season': '2001-2002', 'label': 'Παλιό κύπελλο', 'region': 'crete', 'competition_type': 'cup'}
+        with mock.patch.object(season_sources, 'EXTRA_SOURCES', [extra]), mock.patch.object(collect, 'EXTRA_SOURCES', [extra]):
+            data = self.collect_links(seasons=[('2026-2027', SEASON), ('2001-2002', EMPTY_SEASON)])
+            linked = season_sources.with_extras([('Κύπελλο', self.LEAGUE)], '2001-2002')
+        event, = data['events']
+        self.assertEqual((event['season'], event['competition_region'], event['competition_type']), ('2001-2002', 'crete', 'cup'))
+        self.assertEqual(len(data['fixtures']), 1)
+        self.assertEqual(linked, [('Κύπελλο', self.LEAGUE)], 'a season page that links it after all is enough')
+
     def test_what_cannot_be_read_is_listed_with_its_reason(self):
         self.pages[self.LEAGUE] = '<title>Ανακοίνωση</title><p>Θα ανακοινωθεί</p>'
         waiting = {'review_status': 'pending', 'review_issues': ['not reviewed']}
         with mock.patch.object(collect, 'extract_document', return_value=([], waiting)):
             data = self.collect_links(('Α1', self.LEAGUE), ('Δήλωση', SITE + 'form.docx'), ('Κύπελλο', self.CUP),
                                       ('Αλλού', 'https://elsewhere.example/a.html'),
-                                      seasons=[('2026-2027', SEASON), ('2010-2011', EMPTY_SEASON)])
+                                      seasons=[('2026-2027', SEASON), ('2001-2002', EMPTY_SEASON)])
         self.assertEqual([(d['label'], d['reason']) for d in data['coverage']['deferred']],
                          [('Ανακοίνωση', 'no_supported_fixture_table'), ('Δήλωση', 'invalid_result_link'),
-                          ('Κύπελλο', 'document_pending'), ('2010-2011', 'no_linked_results')])
+                          ('Κύπελλο', 'document_pending'), ('2001-2002', 'no_linked_results')])
         self.assertNotIn('https://elsewhere.example/a.html', {s['url'] for s in data['sources']})
 
 

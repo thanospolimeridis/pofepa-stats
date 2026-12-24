@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import competition_regions
 from competition_regions import attach_regions, manifest, named_region, regional_links, write_manifest
+from season_sources import EXTRA_SOURCES
 from dataset import load
 
 
@@ -51,7 +52,7 @@ class CompetitionRegionTests(unittest.TestCase):
         cup = next(e for e in current if e['name'] == 'Α1-Α2')
         self.assertEqual(cup['competition_region'], 'attica-south')
         self.assertEqual(cup['competition_type'], 'cup')
-        self.assertEqual(sum(e.get('competition_type') == 'cup' for e in data['events']), 114)
+        self.assertEqual(sum(e.get('competition_type') == 'cup' for e in data['events']), 115)
         by_id = {e['id']: e for e in data['events']}
         self.assertEqual(by_id['e-5cf953c77581868f']['competition_type'], 'cup')
         for eid in ('e-abed920a9f792f0d', 'e-6506a8d5f78bffbf'):
@@ -67,7 +68,10 @@ class CompetitionRegionTests(unittest.TestCase):
         sources = {s['url'] for s in data['sources']}
         for url, context in manifest['links'].items():
             self.assertIn(url, sources)
-            self.assertIn(context['page'], pages)
+            if url in {s['url'] for s in EXTRA_SOURCES}:
+                self.assertNotIn('page', context, 'no season page links it')
+            else:
+                self.assertIn(context['page'], pages)
             self.assertTrue(context['heading'])
 
 
