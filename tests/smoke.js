@@ -32,7 +32,7 @@ const manifest=JSON.parse(fs.readFileSync('dist/index.html','utf8').match(/<scri
 db.version='test';db.ranking_index='https://www.pofepa.gr/';
 const event=db.events.find(e=>e.kind==='singles'), fixtureEvent=db.events.find(e=>e.kind==='fixtures');
 const routes=['home','rankings','rankings?region=north&class=BET&age=40-49','rankings?region=south&class=ANE&age=70%2B','rankings?class=WOMEN','rankings?class=GENERAL','rankings?region=nonsense','players','players?q=polymeridis','players?q=nevermatch123','player/p-859','player/p-859?region=north','player/missing','matches','matches?view=teams&status=reported','matches?view=teams&status=scheduled','events','event/'+event.id,'event/'+fixtureEvent.id,'teams','team/'+db.clubs[0].id,'h2h','h2h?p1=p-859&p2=p-7','h2h?p1=p-859&p2=p-859','about','bad-route','latest','following'];
-routes.push('rankings?class=BET_ALL','rankings?class=ANE_ALL','fixture/f-6d660564606fb6d7','event/e-66dcedb84af0e353');
+routes.push('rankings?class=BET_ALL','rankings?class=ANE_ALL','fixture/f-6d660564606fb6d7','event/e-66dcedb84af0e353','fixture/f-9f408bf420078fb3','event/e-57f499e3ab829abf');
 routes.push('players?category=BET%2040-49','players?category=ANE%2050-59','player/p-859?range=3m','player/p-859?season=2025-2026','player/p-859?season=missing','player/p-1912','player/p-2926','player/p-313','player/p-1692');
 routes.push('events?region=crete&season=2025-2026','events?region=central-macedonia&season=2026-2027','events?season=all&kind=all','events?kind=singles');
 routes.push('event/e-872537db429e91ee','event/e-076a3ed10707b3f2','event/e-c3a3dcdc39edcc8e','event/e-df9707fab1c9c47f','event/e-5d1c3230f89cd9aa','event/e-d7de6d7827232949','events?competition=cup');
@@ -156,7 +156,10 @@ for(const language of ['el','en']) for(const route of routes){
     assert(/^<svg [^>]*tabindex="0"[^>]*aria-describedby="ranking-readout"/.test(charts[0][0]),'The chart itself takes focus and describes the readout');
   }
   if(route==='event/e-66dcedb84af0e353')assert(app.innerHTML.includes('ΚΡΗΤΗ ΔΥΤΙΚΟΣ ΟΜΙΛΟΣ 2026-2027')&&app.innerHTML.includes('11.1'));
-  if(route==='fixture/f-6d660564606fb6d7')assert(app.innerHTML.includes('5–1')&&app.innerHTML.includes('11.1'));
+  if(route==='fixture/f-6d660564606fb6d7')assert(app.innerHTML.includes('5–1')&&app.innerHTML.includes('11.1')&&/ΧΑΝΙΑ expelled|Αποβολή ΧΑΝΙΑ/.test(app.innerHTML));
+  // A withdrawn team: void with the old score, no article, and the reviewed games still listed.
+  if(route==='event/e-57f499e3ab829abf')assert(/BLOCK MAMBA withdrew|Απόσυρση BLOCK MAMBA/.test(app.innerHTML)&&!app.innerHTML.includes('11.1'));
+  if(route==='fixture/f-9f408bf420078fb3')assert(/BLOCK MAMBA withdrew|Απόσυρση BLOCK MAMBA/.test(app.innerHTML)&&app.innerHTML.includes('0–5')&&app.innerHTML.includes('id="fixture-rubbers-title"'));
   if(route.endsWith('_ALL'))assert(app.innerHTML.includes('<tbody><tr>')&&!app.innerHTML.includes('id="filter-age"'));
   if(route==='rankings?region=north&class=BET&age=40-49')assert(app.innerHTML.includes('ΠΟΛΥΜΕΡΙΔΗΣ ΑΘΑΝΑΣΙΟΣ'));
   if(route==='events'||route==='teams'){

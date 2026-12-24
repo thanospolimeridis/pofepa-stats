@@ -1,28 +1,8 @@
 {
  "as_of": "2026-12-24",
- "previous_as_of": "2026-12-23",
+ "previous_as_of": "2026-12-24",
  "fixtures": [
-  "f-43bff5dcc9207a09",
-  "f-320e3f9d97a6a62e",
-  "f-e5475475f50a7fcb",
-  "f-36304be10d6904c1",
-  "f-ef2557675b0d9390",
-  "f-57f506ed714fef90",
-  "f-99832e8dae13249d",
-  "f-a8cca7d366a52ad3",
-  "f-8e4f8499f540f562",
-  "f-cea52685a91d182f",
-  "f-9641c690a01d89f3",
-  "f-3b46b4a0ecd3c188",
-  "f-bb1deaf73ca3172b",
-  "f-b2b3569cdb5b69b6",
-  "f-94e8d0b96f5e92e0",
-  "f-a59ed162c67eca1c",
-  "f-1827966b6334505f",
-  "f-e9fc334538ad0a34",
-  "f-ee77f91798461b2b",
-  "f-558dc810f33b7a3a",
-  "f-9e26cd60e7789ce6"
+  "f-154849da325eb60f"
  ],
  "matches": [],
  "ranking_periods": []

@@ -44,5 +44,92 @@
     "fixtures": [
       "f-cb21819d93c28471"
     ]
+  },
+  "https://www.pofepa.gr/2026-2027-d1.html": {
+    "printed": "BLOCK MAMBA *",
+    "team": "BLOCK MAMBA",
+    "notice": "* Η ομάδα BLOCK MAMBA αποσύρθηκε από το πρωτάθλημα.",
+    "decision": "withdrawn",
+    "prior": {
+      "f-9f408bf420078fb3": {
+        "home": "BLOCK MAMBA",
+        "away": "ΑΟ ΠΕΤΑΛΟΥΔΕΣ",
+        "score": [
+          0,
+          5
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA26-27/BMB-PLD.jpg",
+        "sha256": "133e3ae8c0ab8b1df94226063f449052be3fb9d4cdf910189185141a66b012d0"
+      },
+      "f-09a221c3084e570a": {
+        "home": "APACHE 3 ΧΟΛΑΡΓΟΥ",
+        "away": "BLOCK MAMBA",
+        "score": [
+          5,
+          1
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA26-27/AP3-BMB.jpg",
+        "sha256": "133e3ae8c0ab8b1df94226063f449052be3fb9d4cdf910189185141a66b012d0"
+      },
+      "f-36168763805a4f26": {
+        "home": "BLOCK MAMBA",
+        "away": "ΑΡΗΣ ΝΙΚΑΙΑΣ 1",
+        "score": [
+          1,
+          5
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA26-27/BMB-AN1.jpg",
+        "sha256": "133e3ae8c0ab8b1df94226063f449052be3fb9d4cdf910189185141a66b012d0"
+      },
+      "f-3021f07583580b79": {
+        "home": "ΕΛΛΗΝΙΚΟΦΡΕΝΕΙΑ",
+        "away": "BLOCK MAMBA",
+        "score": [
+          5,
+          2
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA26-27/EFR-BMB.jpg",
+        "sha256": "133e3ae8c0ab8b1df94226063f449052be3fb9d4cdf910189185141a66b012d0"
+      },
+      "f-7c26fc3575c03eda": {
+        "home": "BLOCK MAMBA",
+        "away": "SPINFINITY 3",
+        "score": [
+          0,
+          5
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA26-27/BMB-SF3.jpg",
+        "sha256": "133e3ae8c0ab8b1df94226063f449052be3fb9d4cdf910189185141a66b012d0"
+      },
+      "f-bba37e622ae89a54": {
+        "home": "ΣΠΙΝΟΣΑΥΡΟΙ TTC",
+        "away": "BLOCK MAMBA",
+        "score": [
+          5,
+          3
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA26-27/SSV-BMB.jpg",
+        "sha256": "133e3ae8c0ab8b1df94226063f449052be3fb9d4cdf910189185141a66b012d0"
+      }
+    },
+    "reviewed_at": "2026-12-24",
+    "sha256": "67be9689d1b292cf53da0d75bc0adef7efc31220827a7908fe2ef99d040fa1ff",
+    "fixtures": [
+      "f-9f408bf420078fb3",
+      "f-09a221c3084e570a",
+      "f-36168763805a4f26",
+      "f-3021f07583580b79",
+      "f-7c26fc3575c03eda",
+      "f-bba37e622ae89a54",
+      "f-27654afe57220db0",
+      "f-bc618f0b3b7418d8",
+      "f-7c2bdd4088a82d7a",
+      "f-e73b760ec9ecc5e9",
+      "f-4f66952bf370a2b4",
+      "f-fc683ab52fe092d5",
+      "f-6c0921a8a5a73b3d",
+      "f-a0bb107a9fbaef03",
+      "f-76784deb6e5f1b09"
+    ]
   }
 }

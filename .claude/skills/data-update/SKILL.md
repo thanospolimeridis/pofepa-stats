@@ -139,10 +139,15 @@ case it is:
   decision, every marked fixture id, and under `prior` each result it had, from the
   cached copy). The fixture then becomes void and keeps its old score in
   `original_result`; a void row no longer holds the page, so the next `update.py`
-  applies it. Keep the sheet notes in `data/match-sheet-*.json`: the fixture still
-  links its sheet. First used for ΧΑΝΙΑ (`2026-27-crete-d.html`). The only voiding
-  decision so far is `expelled`; a withdrawal needs its own wording on the site and
-  in `validate.py`.
+  applies it. `decision` is `expelled` or `withdrawn`; each has its own wording on the
+  site (`resultNote` in `src/app.js`), and only an expulsion cites a rule. Leave the
+  sheet notes and reviews in `data/match-sheet-*.json` alone: the fixture still links
+  its sheet, a review is checked against `original_result`, and its singles stay in the
+  athletes' records. A result missing from `prior` keeps the page held. Expect
+  `data_guard.py` to list each voided result twice (gone, and ordinary → the decision)
+  and nothing else. The entry fails `tests/test_data.py` until the data is applied, so
+  commit it with the data. First used for ΧΑΝΙΑ (`2026-27-crete-d.html`, expelled) and
+  BLOCK MAMBA (`2026-2027-d1.html`, withdrawn, three reviewed sheets).
 - **its reviewed decision no longer matches the page** — the page is already in
   `data/fixture-decisions.json` and its marks or notice changed. Compare, review the
   entry again and update it.
