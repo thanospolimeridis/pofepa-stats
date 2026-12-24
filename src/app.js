@@ -278,7 +278,11 @@ window.pofepaReady = (async () => {
   }
   // The walkover or zeroing note the source prints beside a score ("α.α.", "μηδενισμός …"), without the score.
   const resultNote=f=>{
-    if(f.administrative_status==='expelled')return L('Αποβολή ΧΑΝΙΑ · εκτός βαθμολογίας (άρθρο 11.1)','ΧΑΝΙΑ expelled · excluded from standings (Article 11.1)')+
+    // The decision is about the side whose printed name the source marked.
+    const marked=f.source_text?.home?f.home:f.away;
+    if(f.status==='void')return (f.administrative_status==='withdrawn'
+      ?L(`Απόσυρση ${marked} · εκτός βαθμολογίας`,`${marked} withdrew · excluded from standings`)
+      :L(`Αποβολή ${marked} · εκτός βαθμολογίας (άρθρο 11.1)`,`${marked} expelled · excluded from standings (Article 11.1)`))+
       (f.original_result?' · '+L('Αρχικό σκορ ','Original score ')+f.original_result.score.join('–'):'');
     if(f.administrative_status==='short_lineup')return L('BASEMENT SHOGUNS · δύο αθλητές','BASEMENT SHOGUNS · two players');
     const note=String(f.score_text||'').replace(/^\s*\d+\s*[-–:]\s*\d+\s*/,'').trim();

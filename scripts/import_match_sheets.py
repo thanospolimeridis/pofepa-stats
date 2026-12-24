@@ -9,7 +9,7 @@ from pathlib import Path
 
 from collect import Cache, uid, parse_fixture_tables
 from dataset import load, save
-from validate import validate
+from validate import sheet_score, validate
 from reconcile_match_sheets import reconcile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -103,7 +103,7 @@ def import_reviews(data, cache, reviews=None, issues=None, unavailable=None):
             raise ValueError(f'Reviewed match sheet changed: {url}')
         sources[sid] = cache.sources[sid]
         f = fixtures[review['fixture']]
-        if f['sheet_url'] != url or f['score'] != review['team_score']:
+        if f['sheet_url'] != url or sheet_score(f) != review['team_score']:
             raise ValueError(f'Review does not match the team fixture: {url}')
         played = date.fromisoformat(review['date'])
         if played > date.fromisoformat(data['coverage']['as_of']):

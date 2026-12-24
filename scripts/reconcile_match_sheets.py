@@ -6,6 +6,8 @@ an excluded walkover. Replays require the same before/after states and source.
 from copy import deepcopy
 import hashlib
 
+from validate import sheet_score
+
 FIELDS = {'date', 'p1', 'p2', 'score'}
 
 
@@ -25,7 +27,7 @@ def reconcile(data, cache, reviews):
         if hashlib.sha256(path.read_bytes()).hexdigest() != review['sha256']:
             raise ValueError(f'Correction source changed: {url}')
         fixture = fixtures[review['fixture']]
-        if fixture['sheet_url'] != url or fixture['score'] != review['team_score']:
+        if fixture['sheet_url'] != url or sheet_score(fixture) != review['team_score']:
             raise ValueError(f'Correction fixture mismatch: {url}')
         rows = {r['row']: r for r in review['rows']}
         for correction in review['corrections']:

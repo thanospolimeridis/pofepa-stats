@@ -23,6 +23,15 @@ def fixture_side_ok(name, club, clubs):
     return bool(LETTER.search(name or "")) and club in clubs
 
 
+# Reviewed decisions (data/fixture-decisions.json) that take a team's matches out of its league.
+VOIDING = {'expelled', 'withdrawn'}
+
+
+def sheet_score(fixture):
+    """The team score a match sheet is checked against: a voided fixture keeps it as history."""
+    return (fixture.get('original_result') or fixture)['score']
+
+
 def check_rubbers(fixtures, matches):
     """A sheet line represents a played match at most once, in either player order."""
     by_id = {m['id']: m for m in matches}
@@ -57,8 +66,8 @@ def check_rubbers(fixtures, matches):
             if not any(p.get('fixture') == f['id'] and p.get('row') == r['row']
                        and p.get('source') == f.get('match_sheet_source', f['source']) for p in proofs):
                 raise ValueError(f'{where}: no supporting sheet evidence for {mid}')
-        if total != f['score']:
-            raise ValueError(f"{f['id']}: sheet total {total} differs from team score {f['score']}")
+        if total != sheet_score(f):
+            raise ValueError(f"{f['id']}: sheet total {total} differs from team score {sheet_score(f)}")
     return len(used)
 
 
@@ -100,8 +109,8 @@ def validate(data):
         require(fixture["event"] in indices["events"] and fixture["source"] in indices["sources"], "Invalid fixture reference")
         require((fixture["status"] == "reported") == (fixture["score"] is not None), "Fixture status mismatch")
         require(fixture['status'] in {'reported', 'scheduled', 'void'}, 'Unknown fixture status')
-        require((fixture['status'] == 'void') == (fixture.get('administrative_status') == 'expelled'),
-                'Missing expulsion decision')
+        require((fixture['status'] == 'void') == (fixture.get('administrative_status') in VOIDING),
+                'Void fixture without a reviewed decision')
         if historical := fixture.get('original_result'):
             require(fixture['status'] == 'void' and all(historical[k] == fixture[k] for k in ('home', 'away', 'sheet_url'))
                     and re.fullmatch('[0-9a-f]{64}', historical['sha256']), 'Invalid historical score evidence')

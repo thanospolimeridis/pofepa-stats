@@ -89,6 +89,10 @@ const events={old:{name:'Old league',season:season.old,competition_type:'league'
   assert.equal(sheets,1);
   assert.deepEqual(players.map(p=>[p.id,p.played,p.wins,p.lineup,p.listed,p.seasons]),[
     ['p-1',4,3,1,3,['2024-2025','2025-2026','2026-2027']],['p-6',1,0,1,0,['2026-2027']]],'Walkover and doubles rubbers name no athlete');
+  // A void fixture is out of its league, but the athletes still played its singles.
+  const voided=[{...fixtures[0],status:'void',score:null,original_result:{score:[2,2]}},fixtures[1]];
+  assert.deepEqual(C.teamPlayers(voided,'c-A',seasonOf,C.clubSingles(matches,voided,seasonOf)['c-A']),{players,sheets});
+  assert.deepEqual(C.leagueIndividuals(voided).rows,[],'The league table of athletes leaves a void fixture out');
   assert.deepEqual(C.teamPlayers(fixtures,'c-B',seasonOf,singles['c-B']).players.map(p=>[p.id,p.played,p.lineup]),[['p-5',2,2],['p-3',1,0],['p-2',1,0]],'The away side; more wins first on equal results');
   const top=C.teamTopPerformers([{id:'a',played:9,wins:9},{id:'b',played:20,wins:10},{id:'c',played:12,wins:10},{id:'d',played:30,wins:12}],{min:10,limit:2});
   assert.deepEqual(top.map(p=>p.id),['d','c'],'Most wins among those with enough results; a better rate breaks a tie');

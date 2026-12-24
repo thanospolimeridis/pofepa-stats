@@ -7,7 +7,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from collect import key, no_opponent, parse_fixture_tables, registry_id, resolve_player, score_status
-from validate import bye, check_rubbers, validate
+from validate import VOIDING, bye, check_rubbers, validate
 from audit_sources import originals
 from review_queue import queue
 from update import withhold_for_reviews
@@ -95,7 +95,7 @@ class DatasetTests(unittest.TestCase):
                 self.assertIn(rule['printed'], f['source_text'].values())
                 self.assertIn(rule['team'], [f['home'], f['away']])
                 self.assertEqual(f['administrative_status'], rule['decision'])
-                if rule['decision'] == 'expelled':
+                if rule['decision'] in VOIDING:
                     self.assertEqual((f['status'], f['score']), ('void', None))
                     self.assertEqual(f.get('original_result'), rule['prior'].get(fid))
 

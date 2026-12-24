@@ -527,7 +527,8 @@
   }
   // Everyone who played for the club: singles rubbers on its side of a match
   // sheet (lineup) plus the singles results listed with it (listed, from
-  // clubSingles). Walkover and doubles rubbers name no athlete id.
+  // clubSingles). Walkover and doubles rubbers name no athlete id. A void fixture
+  // counts for nobody's league, but its singles were played and stay counted here.
   function teamPlayers(fixtures, club, seasonOf, singles = []) {
     const players = new Map(), add = (id, played, wins, seasons, source) => {
       const p = players.get(id) || {id, played:0, wins:0, lineup:0, listed:0, seasons:new Set()};
@@ -537,7 +538,7 @@
     let sheets = 0;
     for (const f of fixtures) {
       const side = f.clubs?.indexOf(club) ?? -1;
-      if (f.status === 'void' || side < 0 || !f.rubbers?.length || f.clubs[0] === f.clubs[1]) continue;
+      if (side < 0 || !f.rubbers?.length || f.clubs[0] === f.clubs[1]) continue;
       sheets++;
       for (const r of f.rubbers) {
         const id = r.players?.[side];

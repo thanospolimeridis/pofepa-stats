@@ -95,7 +95,7 @@ from dataset import load, save
 from doc_figures import CLAIMS, sync
 import latest_update
 from season_sources import content_links, seasons
-from validate import validate
+from validate import sheet_score, validate
 from workbooks import inventory
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -158,7 +158,7 @@ def fixture_changes(before, after):
     """Counts of what changed on a competition page, by fixture id.
 
     'withdrawn' counts rows that no longer show a score or a sheet link they had,
-    unless a reviewed decision (data/fixture-decisions.json) voided them.
+    unless a reviewed decision (data/fixture-decisions.json) voided them and keeps the score.
     """
     old, new = {f['id']: f for f in before}, {f['id']: f for f in after}
     counts = Counter(added=len(new.keys() - old.keys()), removed=len(old.keys() - new.keys()))
@@ -173,9 +173,11 @@ def fixture_changes(before, after):
             continue
         if not same_teams(previous, fixture):
             counts['teams_changed'] += 1
-        elif (fixture.get('status') != 'void'
-              and any(previous[k] and not fixture[k] for k in ('score', 'sheet_url'))):
+        elif (sheet_score(previous) and not sheet_score(fixture)
+              or previous['sheet_url'] and not fixture['sheet_url']):
             counts['withdrawn'] += 1
+        elif fixture.get('status') == 'void' != previous.get('status'):
+            counts['voided'] += 1
         elif previous['score'] != fixture['score']:
             counts['results' if previous['score'] is None else 'scores_changed'] += 1
         elif previous != fixture and previous['sheet_url'] == fixture['sheet_url']:
@@ -541,7 +543,7 @@ def withhold_for_reviews(report, overlay, old_books, books, catalog):
 
 FIXTURE_LABELS = {'results': 'new results', 'scores_changed': 'changed scores', 'sheet_links': 'new match-sheet links',
                   'schedule_only': 'schedule changes', 'added': 'new fixtures', 'removed': 'removed fixtures',
-                  'teams_changed': 'changed teams', 'withdrawn': 'withdrawn results or sheets'}
+                  'teams_changed': 'changed teams', 'voided': 'fixtures voided by a reviewed decision', 'withdrawn': 'withdrawn results or sheets'}
 
 
 def counted(counts):
@@ -737,8 +739,8 @@ def guard(control, new, report, reviews):
             continue
         if not same_teams(previous, fixture):
             moved.append(f'{fixture["id"]}: {previous["home"]} – {previous["away"]} -> {fixture["home"]} – {fixture["away"]}')
-        elif fixture['id'] in reviews and previous['score'] != fixture['score']:
-            cited.append(f'{fixture["id"]}: {previous["score"]} -> {fixture["score"]}')
+        elif fixture['id'] in reviews and sheet_score(previous) != sheet_score(fixture):
+            cited.append(f'{fixture["id"]}: {sheet_score(previous)} -> {sheet_score(fixture)}')
     if moved:
         raise Stop('Fixture ids are positional and these now name other teams (a row was inserted or removed '
                    'on the page); look at them by hand:\n  ' + '\n  '.join(moved[:20]))

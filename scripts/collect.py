@@ -23,7 +23,7 @@ from workbooks import inventory as workbook_inventory, open_book, canonical_list
 from season_sources import seasons, content_links
 from competition_regions import regional_links
 from reviewed_documents import extract_document
-from validate import bye
+from validate import VOIDING, bye
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://www.pofepa.gr/"
@@ -482,9 +482,9 @@ def apply_fixture_decisions(fixtures, url, soup):
         f['source_text'] = {side: f[side]}
         f[side] = rule['team']
         f['administrative_status'] = rule['decision']
-        if rule['decision'] == 'expelled':
+        if rule['decision'] in VOIDING:
             if f['score'] or f['sheet_url']:
-                raise DecisionNeedsReview(f"Unexpected result after expulsion: {f['id']}")
+                raise DecisionNeedsReview(f"Unexpected result of a team that is out: {f['id']}")
             f['status'] = 'void'
             if prior := rule['prior'].get(f['id']):
                 if any(f[k] != prior[k] for k in ('home', 'away')):

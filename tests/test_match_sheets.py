@@ -49,6 +49,27 @@ class MatchSheetTests(unittest.TestCase):
         self.run_import()
         self.assertEqual(before,self.data)
 
+    def void(self, decision='withdrawn', score=(2, 0)):
+        # What a reviewed decision leaves of a result: no score, and the old one as history.
+        self.data['fixtures'][0].update(score=None, status='void', administrative_status=decision, original_result={
+            'home':'A','away':'B','score':list(score),'sheet_url':self.url,'sha256':'0'*64})
+
+    def test_a_team_that_is_out_keeps_the_reviewed_games_of_its_void_fixture(self):
+        played=copy.deepcopy(self.run_import())
+        for decision in ('withdrawn','expelled'):
+            with self.subTest(decision=decision):
+                self.void(decision)
+                result=self.run_import()
+                self.assertEqual(result['matches'],played['matches'])
+                self.assertEqual(result['fixtures'][0]['rubbers'],played['fixtures'][0]['rubbers'])
+                self.assertIsNone(result['fixtures'][0]['score'])
+        self.void(score=(1,1))
+        with self.assertRaisesRegex(ValueError,'does not match the team fixture'):
+            self.run_import()
+        self.void('short_lineup')
+        with self.assertRaisesRegex(ValueError,'without a reviewed decision'):
+            self.run_import()
+
     def test_whole_team_no_show_creates_no_individual_results(self):
         self.run_import()
         original_matches=copy.deepcopy(self.data['matches'])

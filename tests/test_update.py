@@ -115,7 +115,12 @@ class ChangeTests(unittest.TestCase):
                 self.assertEqual(changes(shown, row), {'withdrawn': 1})
                 self.assertEqual(changes(shown, {**shown, 'sheet_url': ''}), {'withdrawn': 1})
                 # A reviewed decision voided it: the page need not wait again.
-                self.assertNotIn('withdrawn', changes(shown, {**row, 'status': 'void'}))
+                void = {**row, 'status': 'void', 'sheet_url': shown['sheet_url'], 'original_result': {'score': [5, 1]}}
+                self.assertEqual(changes(shown, void), {'voided': 1})
+                self.assertEqual(changes(row, {**row, 'status': 'void'}), {'voided': 1})
+                self.assertEqual(changes(void, void), {'schedule_only': 1})
+                # A decision that leaves out a result the page had still waits.
+                self.assertEqual(changes(shown, {**row, 'status': 'void'}), {'withdrawn': 1})
         # A name that only contains a mark's characters, or another number, is another team.
         for other in ('B 2', 'B-', 'B (2)', 'B * C'):
             self.assertEqual(update.fixture_changes([{'id': 'f', **row}], [{'id': 'f', **row, 'away': other}]), {'teams_changed': 1})
@@ -125,6 +130,25 @@ class ChangeTests(unittest.TestCase):
         html = league_page([('ΠΑΝΘΗΡΕΣ -', 'ΒΕΤΕΡΑΝΟΙ ΚΕΦΑΛΟΝΙΑΣ - ΙΘΑΚΗΣ', '3-1'), ('-', 'ΑΕΚ –', '')])
         rows = [(f['home'], f['away']) for f in collect.parse_fixture_tables(html, 's', LEAGUE, 'e')]
         self.assertEqual(rows, [('ΠΑΝΘΗΡΕΣ', 'ΒΕΤΕΡΑΝΟΙ ΚΕΦΑΛΟΝΙΑΣ - ΙΘΑΚΗΣ'), ('-', 'ΑΕΚ')])
+
+    def test_a_withdrawn_team_is_voided_only_as_its_decision_was_reviewed(self):
+        def parse(rows, notice='* Η ομάδα Β αποσύρθηκε.'):
+            return collect.parse_fixture_tables(league_page(rows) + f'<p>{notice}</p>', 's', LEAGUE, 'e')
+        out = [('Α', 'Β *', '-'), ('Β *', 'Γ', '1/12'), ('Α', 'Γ', '5-2')]
+        ids = [f['id'] for f in parse(out)]
+        prior = {'home': 'Α', 'away': 'Β', 'score': [5, 1], 'sheet_url': 'http://files.ping-pong.gr/s.jpg', 'sha256': '0' * 64}
+        rule = {LEAGUE: {'printed': 'Β *', 'team': 'Β', 'notice': '* Η ομάδα Β αποσύρθηκε.', 'decision': 'withdrawn',
+                         'prior': {ids[0]: prior}, 'fixtures': ids[:2]}}
+        with mock.patch.object(collect.Path, 'read_text', return_value=json.dumps(rule)):
+            first, second, other = parse(out)
+            self.assertEqual((first['status'], first['score'], first['away'], first['original_result'], first['sheet_url']),
+                             ('void', None, 'Β', prior, prior['sheet_url']))
+            self.assertEqual((second['status'], second['administrative_status'], 'original_result' in second), ('void', 'withdrawn', False))
+            self.assertEqual((other['status'], other['score']), ('reported', [5, 2]))
+            for rows, notice in (([*out[:2], ('Β *', 'Γ', '')], '* Η ομάδα Β αποσύρθηκε.'), (out, ''),
+                                 ([('Α', 'Β *', '5-1'), *out[1:]], '* Η ομάδα Β αποσύρθηκε.')):
+                with self.subTest(rows=rows, notice=notice), self.assertRaises(update.DecisionNeedsReview):
+                    parse(rows, notice)
 
     def test_guard_stops_when_a_fixture_id_names_other_teams(self):
         control = {t: [] for t in ('players', 'snapshots', 'matches', 'issues')}
@@ -136,6 +160,12 @@ class ChangeTests(unittest.TestCase):
             update.guard({**control, 'fixtures': [fixture]}, {**control, 'fixtures': [{**fixture, 'away': 'C'}]}, report, set())
         with self.assertRaisesRegex(update.Stop, 'reviewed or unavailable'):
             update.guard({**control, 'fixtures': [fixture]}, {**control, 'fixtures': [{**fixture, 'score': [5, 0]}]}, report, {'f1'})
+        # A reviewed decision that voids a result and keeps its score leaves the sheet's review standing.
+        shown = {**fixture, 'score': [5, 0]}
+        void = lambda *score: {**fixture, 'status': 'void', 'original_result': {'score': list(score)}}
+        update.guard({**control, 'fixtures': [shown]}, {**control, 'fixtures': [void(5, 0)]}, report, {'f1'})
+        with self.assertRaisesRegex(update.Stop, 'reviewed or unavailable'):
+            update.guard({**control, 'fixtures': [shown]}, {**control, 'fixtures': [void(5, 1)]}, report, {'f1'})
         with self.assertRaisesRegex(update.Stop, 'no workbook'):
             update.guard({**control, 'fixtures': []}, {**control, 'matches': [{'id': 'm'}], 'fixtures': []}, report, set())
 
