@@ -463,8 +463,28 @@ def parse_fixture_tables(html, source_id, source_url, event_id, skipped=None):
                 fixtures[-1]["score_text"] = note
     for fixture in fixtures:
         fixture['home'], fixture['away'] = team_name(fixture['home']), team_name(fixture['away'])
+    correct_team_names(fixtures, source_url)
     apply_fixture_decisions(fixtures, source_url, soup)
     return fixtures
+
+
+# Misprints on a competition page, reviewed one row at a time: {page: [{fixture, printed, team, ...}]}.
+TEAM_NAME_CORRECTIONS = json.loads((ROOT / 'data/team-name-corrections.json').read_text())
+
+
+def correct_team_names(fixtures, url):
+    """Read a reviewed misprint as the team it means, keeping the printed name in source_text.
+
+    Only the reviewed row, and only while it prints that name: once the page is
+    corrected the entry does nothing. Never used to merge spellings in general.
+    """
+    rows = {f['id']: f for f in fixtures}
+    for item in TEAM_NAME_CORRECTIONS.get(url, []):
+        fixture = rows.get(item['fixture'], {})
+        for side in ('home', 'away'):
+            if fixture.get(side) == item['printed']:
+                fixture[side] = item['team']
+                fixture.setdefault('source_text', {})[side] = item['printed']
 
 
 def apply_fixture_decisions(fixtures, url, soup):

@@ -1,0 +1,11 @@
+{
+  "https://www.pofepa.gr/2026-2027-d1.html": [
+    {
+      "fixture": "f-8c4de8132953e8b5",
+      "printed": "ΕΛΛΗΝΟΦΡΕΝΕΙΑ",
+      "team": "ΕΛΛΗΝΙΚΟΦΡΕΝΕΙΑ",
+      "reason": "The page prints ΕΛΛΗΝΙΚΟΦΡΕΝΕΙΑ in the other 14 rounds and this spelling only in round 13, the one round where that team is otherwise missing.",
+      "reviewed_at": "2026-12-24"
+    }
+  ]
+}

@@ -159,6 +159,15 @@ case it is:
   (`data_guard.py`), and keep reviewed or unavailable match sheets pointing at the
   right fixtures. Work it out in a scratch clone first and record the steps here.
 
+### A page misprints a team name (first used 2026-12-24, ΕΛΛΗΝΟΦΡΕΝΕΙΑ)
+
+It shows as an extra team with no history. Prove from the page which team is meant (it
+is missing from exactly that round, and the odd name has no athletes, singles or ranking
+rows), then add the row to `data/team-name-corrections.json` (page, fixture id, printed,
+team, reason). Run `refresh_html_fixtures.py --offline --cache <main checkout>/capture`
+in a worktree and check that only that fixture and the odd club record change. Never
+correct a spelling in general: a similar name can be another team.
+
 ### New document held for its first review (seen 2026-12-15, `CUP-DMAK-2026-27.pdf`)
 
 A document no one has reviewed is never imported on its machine reading. `update.py`

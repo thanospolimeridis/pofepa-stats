@@ -99,6 +99,17 @@ class DatasetTests(unittest.TestCase):
                     self.assertEqual((f['status'], f['score']), ('void', None))
                     self.assertEqual(f.get('original_result'), rule['prior'].get(fid))
 
+    def test_reviewed_misprints_name_a_team_of_the_same_competition(self):
+        fixtures = {f['id']: f for f in self.data['fixtures']}
+        for url, items in json.loads((ROOT / 'data/team-name-corrections.json').read_text()).items():
+            for item in items:
+                f = fixtures[item['fixture']]
+                self.assertIn(item['team'], (f['home'], f['away']))
+                self.assertNotIn(item['printed'], (f['home'], f['away']))
+                self.assertEqual({s['url'] for s in self.data['sources'] if s['id'] == f['source']}, {url})
+                self.assertTrue(any(item['team'] in (g['home'], g['away']) for g in fixtures.values()
+                                    if g['event'] == f['event'] and g is not f))
+
     def test_reviews_protect_replaced_bytes_including_exclusions(self):
         reviews = json.loads((ROOT / 'data/match-sheet-reviews.json').read_text())
         expected = {c['match'] for r in reviews.values() for c in r.get('corrections', [])}

@@ -131,6 +131,21 @@ class ChangeTests(unittest.TestCase):
         rows = [(f['home'], f['away']) for f in collect.parse_fixture_tables(html, 's', LEAGUE, 'e')]
         self.assertEqual(rows, [('ΠΑΝΘΗΡΕΣ', 'ΒΕΤΕΡΑΝΟΙ ΚΕΦΑΛΟΝΙΑΣ - ΙΘΑΚΗΣ'), ('-', 'ΑΕΚ')])
 
+    def test_a_reviewed_misprint_is_corrected_in_its_row_alone(self):
+        parse = lambda *rows: collect.parse_fixture_tables(league_page(rows), 's', LEAGUE, 'e')
+        printed = [('ΑΛΦΑ', 'ΒΗΤΑ', '5-2'), ('ΓΑΜΑ', 'ΑΛΦΑ', ''), ('ΓΑΜΑ', 'ΒΗΤΑ', '')]
+        plain = parse(*printed)
+        rule = {LEAGUE: [{'fixture': plain[1]['id'], 'printed': 'ΓΑΜΑ', 'team': 'ΓΑΜΜΑ'}]}
+        with mock.patch.object(collect, 'TEAM_NAME_CORRECTIONS', rule):
+            fixed = parse(*printed)
+            self.assertEqual(fixed[1], {**plain[1], 'home': 'ΓΑΜΜΑ', 'source_text': {'home': 'ΓΑΜΑ'}})
+            self.assertEqual([fixed[0], fixed[2]], [plain[0], plain[2]])
+            # The page puts it right, or moves the row: the entry does nothing.
+            for row in (('ΓΑΜΜΑ', 'ΑΛΦΑ', ''), ('ΔΕΛΤΑ', 'ΑΛΦΑ', '')):
+                now = parse(printed[0], row, printed[2])[1]
+                self.assertEqual((now['home'], 'source_text' in now), (row[0], False))
+            self.assertEqual(update.fixture_changes(fixed, parse(printed[0], ('ΓΑΜΜΑ', 'ΑΛΦΑ', ''), printed[2])), {'schedule_only': 1})
+
     def test_a_withdrawn_team_is_voided_only_as_its_decision_was_reviewed(self):
         def parse(rows, notice='* Η ομάδα Β αποσύρθηκε.'):
             return collect.parse_fixture_tables(league_page(rows) + f'<p>{notice}</p>', 's', LEAGUE, 'e')
