@@ -14,6 +14,7 @@ from dataset import load
 from workbooks import corrections_for, open_book, number, result_date
 from collect import clean, key
 from validate import bye
+import doubles
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -73,7 +74,8 @@ def audit(directory=ROOT / 'capture'):
     snapshots, evidence = defaultdict(list), defaultdict(list)
     for snap in data['snapshots']:
         snapshots[snap['source']].append(snap)
-    for match in matches:
+    # A doubles game is a row of the same sheets: its printed name cells are compared as they stand.
+    for match in [*matches, *map(doubles.as_row, data.get('doubles', []))]:
         for row in match['evidence']:
             if row.get('kind') != 'match_sheet':
                 evidence[row['source']].append((match, row))
@@ -146,7 +148,7 @@ def audit(directory=ROOT / 'capture'):
             raise ValueError(f"{name} rows {c['rows']}: the rows they repeat are not all in the archive")
     if ranking_count != data['coverage']['ranking_rows'] or result_count != sum(map(len, evidence.values())):
         raise ValueError('Unverified ranking rows or original workbook results')
-    print(f'Verified {len(data["sources"])} source hashes, {ranking_count:,} ranking rows and {result_count:,} original result rows for {len(data["matches"]):,} distinct singles matches.')
+    print(f'Verified {len(data["sources"])} source hashes, {ranking_count:,} ranking rows and {result_count:,} original result rows for {len(data["matches"]):,} distinct singles matches and {len(data.get("doubles", [])):,} doubles games.')
 
 
 if __name__ == '__main__':

@@ -736,8 +736,8 @@ def preflight(catalog, report, cache_dir):
 def guard(control, new, report, reviews):
     kinds = {c['kind'] for c in applicable(report)}
     if 'workbook' not in kinds:
-        for table in ('players', 'snapshots', 'matches', 'issues'):
-            if control[table] != new[table]:
+        for table in ('players', 'snapshots', 'matches', 'doubles', 'issues'):
+            if control.get(table) != new.get(table):
                 raise Stop(f'{table} changed although no workbook did; look at this by hand.')
     old = {f['id']: f for f in control['fixtures']}
     moved, cited = [], []

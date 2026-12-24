@@ -81,6 +81,13 @@
    "files": [
     "issues-000.jsonl"
    ]
+  },
+  {
+   "key": "doubles",
+   "type": "list",
+   "files": [
+    "doubles-000.jsonl"
+   ]
   }
  ]
 }

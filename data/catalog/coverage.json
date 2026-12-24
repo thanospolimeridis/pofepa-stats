@@ -140,10 +140,10 @@
   "2026-10",
   "2026-11"
  ],
- "matches": 137772,
- "players": 9176,
+ "matches": 136829,
+ "players": 7569,
  "ranked_players": 3891,
- "provisional_players": 5285,
+ "provisional_players": 3678,
  "fixtures": 20857,
  "reported_fixtures": 17850,
  "ranking_rows": 751602,
@@ -163,7 +163,7 @@
  "identity_methods": {
   "exact_name_and_team": 185773,
   "unique_name_team_differs": 26057,
-  "name_not_found": 11024,
+  "name_not_found": 9138,
   "unique_name_in_month": 51472,
   "sheet_registration": 101,
   "reviewed_sheet_name_and_team": 34,
@@ -24809,5 +24809,6 @@
     "notes": "No ranking workbook holds these games: none of the seven players has a result against another of them in 2022-2023. Registrations on the sheet match the names. The sheet names the substitute ΜΠΡΙΣΚΟΛΑΣ ΧΑΡΑΛΑΜΠΟΣ (405), who played row 9 instead of A. The row totals agree with the printed 5-4."
    }
   ]
- }
+ },
+ "doubles": 943
 }

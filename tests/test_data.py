@@ -230,8 +230,10 @@ class DatasetTests(unittest.TestCase):
 
     def test_cross_region_results_count_once_and_retain_both_sources(self):
         shared = [m for m in self.data["matches"] if len(m["evidence"]) > 1]
+        # Doubles are read from the same rows and kept in their own table.
+        shared_doubles = [g for g in self.data["doubles"] if len(g["evidence"]) > 1]
         self.assertTrue(shared)
-        self.assertEqual(sum(len(m["evidence"])-1 for m in shared), self.data["coverage"]["excluded_rows"]["overlapping_source_result"])
+        self.assertEqual(sum(len(m["evidence"])-1 for m in shared + shared_doubles), self.data["coverage"]["excluded_rows"]["overlapping_source_result"])
         for m in shared:
             self.assertEqual(len({e["source"] for e in m["evidence"]}), len(m["evidence"]))
             self.assertEqual(set(m["regions"]), {e["region"] for e in m["evidence"]})

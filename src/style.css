@@ -547,7 +547,7 @@ td .meta,.tile-list .meta{
 .match-players{
   min-width:260px
 }
-.match-players a{
+.match-players>a,.match-players .pair{
   display:grid;
   grid-template-columns:minmax(0,1fr) 34px;
   gap:12px;
@@ -559,15 +559,21 @@ td .meta,.tile-list .meta{
   overflow-wrap:anywhere
 }
 /* Both names are links in the table's own ink; weight and the filled games chip mark the winner. */
-.match-players a.winner{
+.match-players a.winner,.match-players .winner,.match-players .winner a{
   color:var(--ink);
   font-weight:700
 }
-.match-players a:hover{
+.match-players .pair a{
+  color:inherit
+}
+.match-players .pair a:hover{
+  color:var(--teal)
+}
+.match-players>a:hover{
   color:var(--teal);
   text-decoration:none
 }
-.match-players a:hover>span:first-child{
+.match-players>a:hover>span:first-child{
   text-decoration:underline
 }
 .set-score{
@@ -1491,6 +1497,11 @@ main:focus,main h1:focus{
     display:inline;
     margin-left:8px;
     white-space:nowrap
+  }
+  .match-table td:nth-child(3) .pair-teams{
+    display:block;
+    margin-left:0;
+    white-space:normal
   }
   .match-table td:nth-child(3) .meta.repeat{
     display:none
@@ -3720,6 +3731,9 @@ p.me-points{
 .fixture-pairs th:nth-child(2),.fixture-record,.fixture-rubber-list th:nth-child(3),.fixture-rubber-list .score{
   text-align:center;
   white-space:nowrap
+}
+.doubles-partners th:last-child{
+  text-align:right
 }
 .fixture-rubber-list td.won a{
   font-weight:750

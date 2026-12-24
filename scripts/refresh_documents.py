@@ -83,7 +83,7 @@ def refresh(data, cache):
     replaced={r['source'] for r in reviews}
     data['fixtures']=[f for f in data['fixtures'] if f['source'] not in replaced]+new_fixtures
     referenced={p.get('club') for p in data['players']}
-    referenced.update(c for m in data['matches'] for c in m['clubs'])
+    referenced.update(c for m in [*data['matches'], *data.get('doubles', [])] for c in m['clubs'])
     referenced.update(c for f in data['fixtures'] for c in f['clubs'])
     referenced.update(row[3] for snapshot in data['snapshots'] for row in snapshot['rows'])
     clubs={cid:c for cid,c in clubs.items() if cid in referenced}

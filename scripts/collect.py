@@ -24,6 +24,7 @@ from season_sources import EXTRA_SOURCES, content_links, seasons, with_extras
 from competition_regions import regional_links
 from reviewed_documents import extract_document
 from validate import VOIDING, bye
+from doubles import split as split_doubles
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://www.pofepa.gr/"
@@ -826,11 +827,13 @@ def collect(cache, as_of):
                 deferred.append({"label": title, "url": url, "reason": "no_supported_fixture_table"})
 
     deferred = order_deferred(deferred)
+    matches, games = split_doubles(matches, list(players.values()), snapshots)
     referenced_players = {m[p] for m in matches for p in ("p1", "p2")}
     players = {pid: p for pid, p in players.items() if not p["provisional"] or pid in referenced_players}
-    matches.sort(key=lambda m: (m["date"], m["id"]), reverse=True)
+    for table in (matches, games):
+        table.sort(key=lambda m: (m["date"], m["id"]), reverse=True)
     coverage = {"as_of": as_of.isoformat(), "ranking_periods": sorted(set(s["period"] for s in snapshots)),
-        "matches": len(matches), "players": len(players), "ranked_players": sum(not p["provisional"] for p in players.values()),
+        "matches": len(matches), "doubles": len(games), "players": len(players), "ranked_players": sum(not p["provisional"] for p in players.values()),
         "provisional_players": sum(p["provisional"] for p in players.values()), "fixtures": len(fixtures),
         "reported_fixtures": sum(f["status"] == "reported" for f in fixtures),
         "ranking_rows": sum(len(s["rows"]) for s in snapshots), "events": len(events),
@@ -840,7 +843,7 @@ def collect(cache, as_of):
         "identity_conflicts": identity_conflicts, "season_inventory": season_inventory, "deferred": deferred, "workbook_inventory": inventory,
         "document_reviews":document_reviews}
     result = {"schema": 1, "coverage": coverage, "sources": list(cache.sources.values()), "players": list(players.values()),
-        "clubs": list(clubs.values()), "events": list(events.values()), "snapshots": snapshots, "matches": matches, "fixtures": fixtures, "issues": issues}
+        "clubs": list(clubs.values()), "events": list(events.values()), "snapshots": snapshots, "matches": matches, "doubles": games, "fixtures": fixtures, "issues": issues}
     from refresh_documents import corroborate_singles
     corroborate_singles(result)
     from import_match_sheets import import_reviews, MANIFEST

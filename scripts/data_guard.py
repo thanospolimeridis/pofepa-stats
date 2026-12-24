@@ -8,7 +8,8 @@ moves under the workbook's competition once the monthly workbook carries it.
 Here a record is what a reader sees:
 
 - a singles result: its date, both athletes (registered id, else the name as
-  written) and the score;
+  written) and the score; a doubles game counts the same way, under both
+  printed pairs, and keeps the athletes it is linked to;
 - a team result: competition page, home and away team, and the score;
 - a ranking row: month, list, region and athlete, with rank, points, club and
   category;
@@ -24,6 +25,8 @@ misdated()      new results dated far from the month of the workbook that lists
                 them, which is how a mistyped year or month shows;
 repeated()      new results that enter a team match a second time, under another
                 date or from another source;
+moved()         results listed as singles in one catalog and as doubles in the
+                other;
 shrunk()        tables that hold fewer records than before.
 
 The command compares the committed catalog with a published release
@@ -46,6 +49,8 @@ import sys
 import tarfile
 import tempfile
 import io
+
+import doubles
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / 'tests/data/archive-sample.json'
@@ -81,7 +86,23 @@ def result_key(match):
 
 
 def results(data):
-    return Counter(result_key(m) for m in data['matches'])
+    """Every individual result, doubles included: a pair counts under its printed name, whichever table holds it."""
+    return Counter(map(result_key, doubles.rows(data)))
+
+
+def doubles_links(data):
+    """(result, printed name) -> the athlete each player of a doubles game is linked to."""
+    return Counter((result_key(doubles.as_row(g)), name, pid) for g in data.get('doubles', [])
+                   for names, ids in zip(g['names'], g['players']) for name, pid in zip(names, ids) if pid)
+
+
+def moved(before, after):
+    """Results listed as singles before and as doubles now, or the other way round."""
+    names = {**names_of(before), **names_of(after)}
+    tables = lambda data: (Counter(map(result_key, data['matches'])), Counter(result_key(doubles.as_row(g)) for g in data.get('doubles', [])))
+    (singles, pairs), (now_singles, now_pairs) = tables(before), tables(after)
+    return (listed('singles result(s) now listed as doubles', [show_result(k, names) for k in ((singles - now_singles) & (now_pairs - pairs)).elements()])
+            + listed('doubles result(s) now listed as singles', [show_result(k, names) for k in ((pairs - now_pairs) & (now_singles - singles)).elements()]))
 
 
 def team_results(data):
@@ -190,6 +211,9 @@ def lost(before, after):
     lines += listed('fixture decision(s) or source link(s) changed', decisions)
     links = protected_links(before) - protected_links(after)
     lines += listed('reviewed game(s) gone or reassigned', [f'{k[0]} row {k[1]}' for k in links.elements()])
+    dropped = doubles_links(before) - doubles_links(after)
+    lines += listed('doubles player(s) no longer linked to the same athlete',
+                    [f'{k[1]} ({names.get(k[2], k[2])}) in {show_result(k[0], names)}' for k in dropped.elements()])
     per_list = defaultdict(Counter)
     for key, gone_count, changes, _ in ranking_changes(before, after):
         if gone_count:
@@ -244,7 +268,7 @@ def misdated(before, after):
     month = lambda text: int(text[:4]) * 12 + int(text[5:7])
     books = {b['source']: b for b in after.get('coverage', {}).get('workbook_inventory', []) if b.get('source')}
     held, names, found = results(before), names_of(after), []
-    for m in after['matches']:
+    for m in doubles.rows(after):
         if held[result_key(m)]:
             continue
         far = [books[e['source']] for e in m.get('evidence', []) if e['source'] in books
@@ -271,7 +295,7 @@ def repeated(before, after):
         return tuple(sides if ordered else sorted(sides))
     seasons = {e['id']: e.get('season') for e in after['events']}
     held, now, ties = results(before), results(after), defaultdict(list)
-    for m in after['matches']:
+    for m in doubles.rows(after):
         clubs = tuple(m.get('clubs') or ())
         if len(clubs) == 2 and all(clubs):
             ties[(clubs, seasons.get(m['event']), m['date'], m.get('source') or '')].append(m)
@@ -302,7 +326,7 @@ def repeated(before, after):
 
 
 def counts(data):
-    return {'results': len(data['matches']), 'team results': sum(bool(f.get('score')) for f in data['fixtures']),
+    return {'results': len(data['matches']) + len(data.get('doubles', [])), 'team results': sum(bool(f.get('score')) for f in data['fixtures']),
             'ranking rows': sum(len(s['rows']) for s in data['snapshots']), 'athletes': len(athletes(data)),
             'competitions': len(competitions(data))}
 
@@ -315,6 +339,7 @@ def shrunk(before, after):
 def problems(before, after):
     """Everything that keeps an update from being published without a person."""
     return ([f'lost or rewritten: {line}' for line in lost(before, after)]
+            + [f'moved: {line}' for line in moved(before, after)]
             + [f'closed period: {line}' for line in closed_changes(before, after)]
             + [f'date to check: {line}' for line in misdated(before, after)]
             + [f'entered twice: {line}' for line in repeated(before, after)]

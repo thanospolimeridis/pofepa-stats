@@ -559,6 +559,24 @@
   Object.assign(api,{newestFixtureSeason,teamUnreported,teamSeasons,clubSingles,teamPlayers,teamTopPerformers});
   Object.assign(api,{fixtureAwaited,rosterMeetings,clubMeetings});
   Object.assign(api,{leagueIndividuals});
+  // An athlete's doubles, kept apart from every singles figure: wins, losses and the
+  // record with each partner. A partner the source only names has no id and is told
+  // apart by that name. A game that was not played counts nowhere.
+  function doublesRecord(games, id, {name = id => id} = {}) {
+    const partners = new Map(), record = {played:0, wins:0, losses:0};
+    for (const g of games) {
+      const side = g.players.findIndex(ids => ids.includes(id));
+      if (side < 0 || g.status === 'walkover') continue;
+      const seat = 1 - g.players[side].indexOf(id), partner = g.players[side][seat], printed = g.names[side][seat];
+      const key = partner || 'name:' + fold(printed).trim(), won = g.score[side] > g.score[1 - side];
+      const p = partners.get(key) || {id:partner, name:partner ? name(partner) : printed, wins:0, losses:0};
+      record.played++; record[won ? 'wins' : 'losses']++; p[won ? 'wins' : 'losses']++;
+      partners.set(key, p);
+    }
+    const text = p => fold(p.name);
+    return {...record, partners:[...partners.values()].sort((x, y) => (y.wins + y.losses) - (x.wins + x.losses) || y.wins - x.wins || text(x).localeCompare(text(y), 'el'))};
+  }
+  Object.assign(api,{doublesRecord});
   if(typeof module!=='undefined' && module.exports) module.exports=api;
   else root.Pofepa=api;
   // Exported by reference, so added here, apart from the lines other features edit.

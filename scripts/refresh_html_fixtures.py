@@ -106,7 +106,7 @@ def refresh(data, cache, issues):
             raise ValueError(f'Held match sheet is not linked by exactly one fixture: {url}')
         issue['fixture'] = linking[url][0]
     referenced = {p.get('club') for p in data['players']}
-    referenced.update(c for m in data['matches'] for c in m['clubs'])
+    referenced.update(c for m in [*data['matches'], *data.get('doubles', [])] for c in m['clubs'])
     referenced.update(c for f in fixtures for c in f['clubs'])
     referenced.update(row[3] for snapshot in data['snapshots'] for row in snapshot['rows'])
     data['clubs'] = [c for cid, c in clubs.items() if cid in referenced]

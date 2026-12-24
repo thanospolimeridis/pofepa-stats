@@ -104,6 +104,21 @@ def validate(data):
         require(bool(match["evidence"]), "Missing match evidence")
         require(all(e["source"] in indices["sources"] and isinstance(e["row"], int) and e["row"] > 0 for e in match["evidence"]), "Invalid corroborating source")
         require(all(s in indices["sources"] for group in match["identity_sources"] for s in group), "Invalid identity source")
+    for game in data.get('doubles', []):
+        require(game['source'] in indices['sources'] and game['event'] in indices['events'], 'Invalid doubles reference')
+        require(date.fromisoformat(game['date']) <= date.fromisoformat(data['coverage']['as_of']), 'Future doubles game')
+        a, b = game['score']
+        require(type(a) is int and type(b) is int and max(a, b) == 3 and 0 <= min(a, b) < 3, 'Invalid doubles score')
+        require(all(len(game[k]) == 2 and all(len(side) == 2 for side in game[k]) for k in ('names', 'players', 'links')), 'Doubles need two pairs')
+        require(all(name for side in game['names'] for name in side), 'Doubles game without a name')
+        linked = [pid for side in game['players'] for pid in side if pid]
+        require(len(set(linked)) == len(linked) and all(p in indices['players'] and not p.startswith('u-') for p in linked), 'Invalid doubles athletes')
+        require(all(bool(pid) == bool(how) for ids, hows in zip(game['players'], game['links']) for pid, how in zip(ids, hows)), 'Doubles link without its reason')
+        require(all(not c or c in indices['clubs'] for c in game['clubs']), 'Invalid doubles clubs')
+        require(bool(game['evidence']) and all(e['source'] in indices['sources'] and e['row'] > 0 for e in game['evidence']), 'Missing doubles evidence')
+    if 'doubles' in data:
+        require(len({g['id'] for g in data['doubles']} | indices['matches']) == len(data['doubles']) + len(data['matches']), 'Duplicate IDs: doubles')
+        require(data['coverage'].get('doubles') == len(data['doubles']), 'Coverage mismatch: doubles')
     club_names = {club['id']: club['name'] for club in data['clubs']}
     for fixture in data["fixtures"]:
         require(fixture["event"] in indices["events"] and fixture["source"] in indices["sources"], "Invalid fixture reference")

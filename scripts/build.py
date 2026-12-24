@@ -87,6 +87,10 @@ def club_singles(matches, fixtures, events):
             for club, players in sorted(totals.items())}
 
 
+# Loaded by competition pages that have doubles; an athlete's own are in the athlete's file.
+DOUBLES = 'data/doubles.json.gz'
+
+
 # Installing the hosted site and opening it without a connection (README, "Deployment").
 # False is the switch-off: the build then publishes, at the same sw.js address, a worker that
 # deletes this site's caches and removes itself, and the page registers none.
@@ -182,7 +186,7 @@ def bootstrap_data(data):
     The full catalog and offline archive retain their original data contract.
     This shallow projection never removes fields from their source objects.
     """
-    result = {key: value for key, value in data.items() if key not in ('fixtures', 'issues', 'cup_draws', 'match_rankings', 'latest')}
+    result = {key: value for key, value in data.items() if key not in ('fixtures', 'doubles', 'issues', 'cup_draws', 'match_rankings', 'latest')}
     result['bootstrap_schema'] = BOOTSTRAP_SCHEMA
     result['archives'] = dict(ROUTE_ARCHIVES)
     result['sources'] = [{key: source[key] for key in ('id', 'url')} for source in data['sources']]
@@ -287,6 +291,7 @@ def build():
     save(data, dist / 'data/catalog.json.gz')
     save(data['matches'], dist / 'data/matches.json.gz')
     save(match_list(data['matches']), dist / MATCH_LIST)
+    save(data['doubles'], dist / DOUBLES)
     save(club_singles(data['matches'], data['fixtures'], data['events']), dist / TEAM_PLAYERS)
     history, matches = defaultdict(list), defaultdict(list)
     event_matches = defaultdict(list)
@@ -294,6 +299,10 @@ def build():
         for pid in (match['p1'], match['p2']):
             matches[pid].append(match)
         event_matches[match['event']].append(match)
+    doubles, doubles_count = defaultdict(list), Counter(game['event'] for game in data['doubles'])
+    for game in data['doubles']:
+        for pid in filter(None, (pid for side in game['players'] for pid in side)):
+            doubles[pid].append(game)
     for snapshot in data['snapshots']:
         for row in snapshot['rows']:
             history[row[0]].append([snapshot['id'], row])
@@ -305,10 +314,14 @@ def build():
         player['stats'] = player_stats(matches[pid], pid)
         shards[bucket][pid] = dict(matches=matches[pid], history=history[pid],
             rank_comparisons={m['id']: data['match_rankings'][m['id']] for m in matches[pid] if m['id'] in data['match_rankings']})
+        if doubles[pid]:
+            shards[bucket][pid]['doubles'] = doubles[pid]
     for bucket, records in shards.items():
         save(records, dist / f'data/players-{bucket:03}.json.gz')
     for event in data['events']:
         event['match_count'] = len(event_matches[event['id']]) if event['kind'] == 'singles' else sum(f['event'] == event['id'] for f in data['fixtures'])
+        if doubles_count[event['id']]:
+            event['doubles_count'] = doubles_count[event['id']]
         if event['kind'] == 'singles':
             event['archive'] = f'data/{event["id"]}.json.gz'
             save(event_matches[event['id']], dist / event['archive'])

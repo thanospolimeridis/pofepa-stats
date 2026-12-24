@@ -37,6 +37,9 @@ window.pofepaReady = (async () => {
     return index;
   }
   const matchesByPlayer=indexSingles(db.matches);
+  // Doubles are kept apart from singles: by athlete, and all of them only where a page lists them.
+  const doublesByPlayer=new Map();
+  if(!db.lazy)for(const g of db.doubles||[])for(const id of g.players.flat())if(id)doublesByPlayer.set(id,[...(doublesByPlayer.get(id)||[]),g]);
   if(!db.lazy)for(const [id,rows] of matchesByPlayer)statsByPlayer.set(id,stats(rows,id));
   const latestPeriod=db.coverage.ranking_periods.at(-1);
   const latestGeneral=db.snapshots.find(s=>s.region==='national'&&s.period===latestPeriod&&s.list==='ΓΕΝΙΚΟΣ');
@@ -275,6 +278,30 @@ window.pofepaReady = (async () => {
       link('event/'+m.event,event.name)}<span class="meta${String(event.name).includes(event.season)?' repeat':''}">${event.season}</span></td><td class="match-source${
       proof.length===1&&!notes?' single':''}">${proof.map(e=>sourceLink(e.source,e.row)).join("<br>")}${notes}</td></tr>`;
   }).join(''))+'</div>';
+  }
+  // Doubles in the look of matchTable: a line per pair, each athlete a link where the archive knows them.
+  function doublesTable(rows,player=''){
+    return '<div class="match-table doubles-table">'+table([L('Ημερομηνία','Date'),L('Ζευγάρια','Pairs')+' · '+L('Σετ','Games'),L('Διοργάνωση','Competition'),L('Τεκμηρίωση','Evidence')],rows.map(g=>{
+      const order=player&&g.players[1].includes(player)?[1,0]:[0,1],event=events.get(g.event),proof=g.evidence;
+      const teams=order.map(i=>g.clubs?.[i]).filter(Boolean);
+      return `<tr><td>${datefmt(g.date)}</td><td class="match-players">${
+        order.map(i=>`<div class="pair${g.score[i]>g.score[1-i]?' winner':''}"><span>${
+          g.names[i].map((name,n)=>g.players[i][n]?pLink(g.players[i][n]):E(name)).join(' / ')}</span><span class="set-score">${g.score[i]}</span></div>`).join('')}</td><td>${
+        link('event/'+g.event,event.name)}<span class="meta${String(event.name).includes(event.season)?' repeat':''}">${event.season}</span>${
+        teams.length===2?`<span class="meta pair-teams">${teams.map(cLink).join(' – ')}</span>`:''}</td><td class="match-source${proof.length===1?' single':''}">${
+        proof.map(e=>sourceLink(e.source,e.row)).join('<br>')}</td></tr>`;
+    }).join(''))+'</div>';
+  }
+  function athleteDoubles(id){
+    const rows=[...(doublesByPlayer.get(id)||[])].sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
+    if(!rows.length)return '';
+    const s=Pofepa.doublesRecord(rows,id,{name:p=>players.get(p)?.name||p});
+    return `<section class="athlete-doubles" aria-labelledby="athlete-doubles"><div class="section-title"><h2 id="athlete-doubles" tabindex="-1">${
+      L('Διπλά','Doubles')}</h2></div><div class="athlete-results">${metric(num(s.wins),L('Νίκες','Wins'),'win')}${metric(num(s.losses),L('Ήττες','Losses'),'loss')}${
+      metric(percent(s.played?s.wins/s.played:null),L('Ποσοστό νικών','Win rate'))}</div>${
+      paged(s.partners,items=>table([L('Συμπαίκτης','Partner'),L('Ν–Η','W–L')],items.map(p=>`<tr><td class="player-cell">${
+        p.id?pLink(p.id):E(p.name)}</td><td class="number">${num(p.wins)}–${num(p.losses)}</td></tr>`).join(''),'doubles-partners'),'ppage',5,L('συμπαίκτες','partners'))}${
+      paged(rows,r=>doublesTable(r,id),'dpage',10,L('αγώνες διπλών','doubles games'))}</section>`;
   }
   // The walkover or zeroing note the source prints beside a score ("α.α.", "μηδενισμός …"), without the score.
   const resultNote=f=>{
@@ -865,6 +892,7 @@ window.pofepaReady = (async () => {
         L('Κατάταξη','Ranking')}</button>${
         s.played?`<button type="button" data-jump="athlete-analysis">${L('Ανάλυση','Breakdown')}</button>`:''}<button type="button" data-jump="athlete-matches">${
         L('Αγώνες','Matches')}</button>${
+        doublesByPlayer.get(id)?.length?`<button type="button" data-jump="athlete-doubles">${L('Διπλά','Doubles')}</button>`:''}${
         rows.length?explore.shortcut('print',{formId:id}):''}</nav>`+
       (p.provisional?`<div class="notice">${
         L('Αυτή η εγγραφή δεν συνδέθηκε με βεβαιότητα με αριθμό ΔΑΙ. Οι αγώνες της παραμένουν χωριστά από ομώνυμους αθλητές.','This source identity could not be resolved to a registration number. Its matches remain separate from players with the same name.')}</div>`:'')+
@@ -882,7 +910,7 @@ window.pofepaReady = (async () => {
       (s.played?athleteInsights(summary)+athleteSeasonTables(summary,id):'')+
       `<section aria-labelledby="athlete-matches"><div class="section-title"><h2 id="athlete-matches" tabindex="-1">${
         L('Ιστορικό αγώνων','Match history')}</h2><button class="button secondary" data-export="player" data-id="${
-        E(id)}">CSV</button></div>${paged(filtered,r=>matchTable(r,id),'page',10)}</section></div>`;
+        E(id)}">CSV</button></div>${paged(filtered,r=>matchTable(r,id),'page',10)}</section>${athleteDoubles(id)}</div>`;
   }
   // The hosted Matches page reads a compact list (data/match-list.json.gz); full
   // records stay in data/matches.json.gz for CSV export. Offline uses db.matches.
@@ -953,6 +981,12 @@ window.pofepaReady = (async () => {
         select('kind',L('Δεδομένα','Records'),[['fixtures',L('Ομαδικές διοργανώσεις','Team competitions')],['singles',L('Ατομικά αποτελέσματα','Singles results')],['all',L('Όλα','All')]],kind)}${
         kind!=='singles'?select('competition',L('Τύπος διοργάνωσης','Competition type'),[['',L('Πρωταθλήματα & κύπελλα','Leagues & cups')],['league',L('Πρωταθλήματα','Leagues')],['cup',L('Κύπελλα','Cups')]],competition):''}</div>`+paged(rows,grouped);
   }
+  const DOUBLES='data/doubles.json.gz';
+  function eventDoubles(id){
+    const rows=(db.doubles||[]).filter(g=>g.event===id);
+    return rows.length?`<section aria-labelledby="event-doubles"><div class="section-title"><h2 id="event-doubles" tabindex="-1">${
+      L('Διπλά','Doubles')}</h2></div>${paged(rows,r=>doublesTable(r),'dpage',20,L('αγώνες διπλών','doubles games'))}</section>`:'';
+  }
   function eventDetail(id){const e=events.get(id);if(!e)return notFound();const rows=(e.kind==='singles'?db.matches:db.fixtures).filter(m=>m.event===id);
     const region=e.competition_region&&e.competition_region!=='unspecified'?e.competition_region:'';
     const cup=e.competition_type==='cup',teams=e.kind==='fixtures',standings=teams&&!cup?Pofepa.leagueStandings(rows,{name:e.name}):null;
@@ -968,7 +1002,7 @@ window.pofepaReady = (async () => {
     return breadcrumb([L('Διοργανώσεις','Competitions'),'events'],...(region?[[competitionRegionName(region),'events',{region,season:e.season}]]:[]))+
       hero({eyebrow:!teams?L('Ατομικά αποτελέσματα','Singles results'):cup?L('Κύπελλο','Cup'):e.competition_type==='league'?L('Πρωτάθλημα','League'):L('Ομαδική διοργάνωση','Team competition'),
         title:eventTitle(e),chips,actions:external(sources.get(e.sources[0])?.url,L('Πηγή','Source'),'button secondary').replace(/^—$/,'')})+
-      (cup?cupDraw(e,rows):(teams?leagueTable(standings)+individualTable(rows):'')+(teams?fixturesByRound(rows):paged(rows,matchTable)));
+      (cup?cupDraw(e,rows):(teams?leagueTable(standings)+individualTable(rows):'')+(teams?fixturesByRound(rows):paged(rows,matchTable))+eventDoubles(id));
   }
   // Team page history (Pofepa.team*): fixtures not yet reported in the newest
   // season, the record season by season, and the athletes who played for the
@@ -1476,6 +1510,7 @@ window.pofepaReady = (async () => {
   function aboutBase(){const c=db.coverage;
     return pageHead(L('Κάλυψη & πηγές','Coverage & sources'),L('Ανεξάρτητο έργο, με την ίδια στατική αρχιτεκτονική του Greek TT Archive. Δεν αποτελεί επίσημη υπηρεσία του ΠΟΦΕΠΑ.','An independent project using the static architecture of Greek TT Archive. Not an official POFΕPA service.'))+
       `<div class="metric-grid">${metric(num(c.matches),L('Ατομικοί αγώνες','Singles matches'))}${
+        metric(num(c.doubles||0),L('Αγώνες διπλών','Doubles games'))}${
         metric(num(c.ranking_rows),L('Εγγραφές κατάταξης','Ranking records'))}${
         metric(num(c.reported_fixtures),L('Ομαδικά αποτελέσματα','Reported fixtures'))}${
         metric(num(c.provisional_players),L('Μη συνδεδεμένες ταυτότητες','Unresolved identities'))}</div><div class="panel panel-pad prose"><h2>${
@@ -2157,9 +2192,19 @@ window.pofepaReady = (async () => {
     const records=await fetchData(p.archive),record=records[id];
     matchesByPlayer.set(id,record.matches);
     playerRankComparisons.set(id,record.rank_comparisons||{});
+    doublesByPlayer.set(id,record.doubles||[]);
     playerHistories.set(id,record.history.map(([sid,row])=>({...snapshotMap.get(sid),row})));
   }
-  async function prepareView(r){if(!db.lazy)return db.matches;
+  // A pair of a doubles game was once listed as an athlete: its old address leads to the competition.
+  async function formerPair(r){
+    if(r.name!=='player'||players.has(r.id)||!/^u-/.test(r.id||''))return;
+    const games=db.doubles||=await fetchData(DOUBLES),game=games.find(g=>g.pairs?.includes(r.id));
+    if(game){history.replaceState(history.state,'',href('event/'+game.event));current=route();return current;}
+  }
+  async function prepareView(r){
+    r=await formerPair(r)||r;
+    if(!db.lazy)return db.matches;
+    if(r.name==='event'&&events.get(r.id)?.doubles_count&&!db.doubles)db.doubles=await fetchData(DOUBLES);
     if(r.name==='players'){const snapshot=rosterSnapshot(r.params.get('category'));if(snapshot&&!snapshot.rows)snapshot.rows=await fetchData(snapshot.archive);}
     if(r.name==='team'||(r.name==='matches'&&r.params.get('view')==='teams')||(r.name==='event'&&events.get(r.id)?.kind==='fixtures')){
       if(!db.fixtures&&db.archives?.fixtures)db.fixtures=await fetchData(db.archives.fixtures);
@@ -2250,7 +2295,7 @@ window.pofepaReady = (async () => {
   async function updateFilter(name,value){const focus=document.activeElement?.id;let pos;try{pos=document.activeElement.selectionStart;}catch{}
     const params=new URLSearchParams(current.params);
     value?params.set(name,value):params.delete(name);
-    if(!['page','epage','range','mpage','ipage'].includes(name)){params.delete('page');params.delete('epage');}params.delete('rpage');
+    if(!['page','epage','range','mpage','ipage','dpage','ppage'].includes(name)){params.delete('page');params.delete('epage');}params.delete('rpage');
     if(name==='region'&&current.name==='rankings'){
       params.delete('period');
       params.delete('list');
@@ -2357,7 +2402,8 @@ window.pofepaReady = (async () => {
     if(button.dataset.page!==undefined){
       const key=button.dataset.pageKey||'page',athlete=current.name==='player',rounds=current.name==='event'&&events.get(current.id)?.kind==='fixtures';
       updateFilter(key,button.dataset.page).then(()=>{
-        if(athlete)jumpToSection(key==='epage'?'athlete-events':'athlete-matches');
+        if(athlete)jumpToSection(key==='epage'?'athlete-events':key==='dpage'||key==='ppage'?'athlete-doubles':'athlete-matches');
+        else if(current.name==='event'&&key==='dpage')jumpToSection('event-doubles');
         else if(rounds&&key==='ipage')jumpToSection('league-individuals-title');
         else if(rounds)jumpToSection('fixture-round-0');
         else if(current.name==='h2h')jumpToSection(key==='epage'?'h2h-opponents':'h2h-meetings');

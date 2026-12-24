@@ -38,6 +38,12 @@ hold the bytes the committed catalog records.
   of the results that update added, which the site's What's new page shows. Never
   hand-edit it; a data change made another way leaves it as it was, and the page
   then says the record is older than the archive.
+- Doubles are a table of their own (`doubles`), split from the workbook rows by
+  `scripts/doubles.py` at the end of `collect.py`; `update.py` and `data_guard.py` protect it
+  like the singles. A `data_guard.py` line starting `moved:` names results that went from one
+  table to the other, and "no longer linked to the same athlete" names a doubles player whose
+  link changed: links depend on who else was active that season, so look at the names before
+  releasing.
 - Run checks with the project venv: `PATH="$PWD/.venv/bin:$PATH" bash scripts/check_all.sh`
   (system python3 lacks xlrd). In a worktree, point at the main checkout's `.venv`
   and pass `--cache <main checkout>/capture` to `update.py`.
