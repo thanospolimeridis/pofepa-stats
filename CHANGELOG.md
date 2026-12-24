@@ -5,6 +5,19 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.18.0 — 2026-12-24
+
+- Protect local recovery, previews, reviewed workbooks and interrupted releases
+- Replay original evidence and preserve repeated results in publication checks
+- Reconcile NEED4SPIN evidence, the ΧΑΝΙΑ expulsion and nine cup draws
+- Respect void fixtures, preserve exports across navigation and recover interrupted offline downloads
+- Keep documented result totals in sync with reviewed sources
+- Restore the interactive Explore screens alongside the archive fixes
+- Stop the temporary receive process from racing weekly test cleanup
+- Let footnote marks through the weekly check and hold withdrawn results
+- Update data from the source site (2026-12-24)
+- Record how a held competition page is dealt with
+
 ## 0.17.1 — 2026-12-21
 
 - Update data from the source site (2026-12-21)
