@@ -5,6 +5,10 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.18.2 — 2026-12-24
+
+- Read ΕΛΛΗΝΟΦΡΕΝΕΙΑ as ΕΛΛΗΝΙΚΟΦΡΕΝΕΙΑ in one Attica Δ Α' fixture
+
 ## 0.18.1 — 2026-12-24
 
 - Void a withdrawn team's fixtures and keep their reviewed match sheets
