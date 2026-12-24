@@ -45,7 +45,8 @@ Some changes wait for a person instead of stopping the rest:
 - a new version of a reviewed PDF or image (data/document-reviews.json pins
   each to its SHA-256) is held in capture/held/ for a fresh visual review;
 - a competition page whose fixture rows now name other teams (fixture ids
-  are positional, so a row was inserted, removed or renamed) is held there too;
+  are positional, so a row was inserted, removed or renamed), or that no longer
+  shows a published result or sheet, is held there too;
 - a new workbook or season that could not be downloaded keeps the ranking
   index change waiting until it can;
 - a ranking index that drops a workbook whose placeholder players or results

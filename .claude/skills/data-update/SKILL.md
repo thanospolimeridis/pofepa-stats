@@ -125,14 +125,34 @@ workbook's source, so a reviewed match sheet pinned to them blocks the new file.
    files), fast-forward `develop`, then `update.promote(staging/'sources', capture)`
    and confirm `out_of_step` is empty. Push `develop`.
 
-### Competition page held because rows now name other teams (not yet exercised)
+### Competition page held (footnotes and withdrawals seen 2026-12-24)
 
-Fixture ids are positional, so a row inserted or removed on the page shifts every
-later id. Compare the held copy in `capture/held/` with the cached page; if the
-change is a real insertion or deletion, apply the page by the delta method with
-`refresh_html_fixtures.py --offline` semantics, check that no reported team result
-is lost (`data_guard.py`), and keep reviewed or unavailable match sheets pointing at
-the right fixtures. Work it out in a scratch clone first and record the steps here.
+Read the footnotes under the page's tables first; they say why teams are marked. A
+mark after a name (`*`, `**`, `(-)`, `(*)`) is not another team: `collect.unmarked`
+ignores it, so a mark alone never holds a page. The reason in the report says which
+case it is:
+
+- **rows no longer show a published result or sheet** — a team was expelled
+  (αποβάλλεται) or withdrew (αποσύρθηκε) and the page now prints `-` for its matches.
+  List the results that would go to the user, by name, before anything else. With
+  their agreement add the page to `data/fixture-decisions.json` (printed name, notice,
+  decision, every marked fixture id, and under `prior` each result it had, from the
+  cached copy). The fixture then becomes void and keeps its old score in
+  `original_result`; a void row no longer holds the page, so the next `update.py`
+  applies it. Keep the sheet notes in `data/match-sheet-*.json`: the fixture still
+  links its sheet. First used for ΧΑΝΙΑ (`2026-27-crete-d.html`). The only voiding
+  decision so far is `expelled`; a withdrawal needs its own wording on the site and
+  in `validate.py`.
+- **its reviewed decision no longer matches the page** — the page is already in
+  `data/fixture-decisions.json` and its marks or notice changed. Compare, review the
+  entry again and update it.
+- **rows now name other teams** (not yet exercised) — fixture ids are positional, so
+  a row inserted or removed on the page shifts every later id. Compare the held copy in
+  `capture/held/` with the cached page; if the change is a real insertion or
+  deletion, apply the page by the delta method with `refresh_html_fixtures.py
+  --offline` semantics, check that no reported team result is lost
+  (`data_guard.py`), and keep reviewed or unavailable match sheets pointing at the
+  right fixtures. Work it out in a scratch clone first and record the steps here.
 
 ### New document held for its first review (seen 2026-12-15, `CUP-DMAK-2026-27.pdf`)
 
