@@ -140,32 +140,32 @@
   "2026-10",
   "2026-11"
  ],
- "matches": 137937,
- "players": 9185,
+ "matches": 137939,
+ "players": 9177,
  "ranked_players": 3891,
- "provisional_players": 5294,
+ "provisional_players": 5286,
  "fixtures": 20857,
  "reported_fixtures": 17850,
  "ranking_rows": 751602,
- "events": 951,
+ "events": 943,
  "match_date_min": "2011-10-26",
  "match_date_max": "2026-11-30",
  "excluded_rows": {
   "repeated_source_ranking": 56,
   "nonstandard_score": 2558,
-  "overlapping_source_result": 5447,
+  "overlapping_source_result": 5454,
   "no_opponent": 1044,
   "walkover_mark": 239,
   "invalid_participants": 61,
   "bonus": 1839
  },
  "identity_methods": {
-  "exact_name_and_team": 186043,
+  "exact_name_and_team": 186029,
   "unique_name_team_differs": 26082,
   "name_not_found": 11025,
   "unique_name_in_month": 51472,
   "sheet_registration": 129,
-  "reviewed_sheet_name_and_team": 36,
+  "reviewed_sheet_name_and_team": 54,
   "ambiguous_name": 314,
   "team_mismatch": 773
  },
@@ -6255,10 +6255,10 @@
  ],
  "match_sheets": {
   "linked": 14157,
-  "reviewed": 1992,
-  "imported_sheets": 1689,
+  "reviewed": 1993,
+  "imported_sheets": 1690,
   "held": 303,
-  "pending": 12164,
+  "pending": 12163,
   "issues": [
    {
     "source": "s-0233d63549960870",
@@ -9337,11 +9337,11 @@
    },
    "2022-2023": {
     "linked": 1249,
-    "reviewed": 0,
-    "accepted": 0,
+    "reviewed": 1,
+    "accepted": 1,
     "held": 0,
     "unavailable": 0,
-    "pending": 1249
+    "pending": 1248
    },
    "2020-2021": {
     "linked": 1057,
@@ -9416,7 +9416,7 @@
     "pending": 306
    }
   },
-  "imported": 79,
+  "imported": 88,
   "corroborated": 10945,
   "excluded_team_walkovers": 11,
   "excluded_walkovers": 327,
@@ -24798,6 +24798,15 @@
     "season": "2025-2026",
     "corroborated": 7,
     "notes": "Draft: header6/2/202 has incomplete year. Starting registrations ΧΑΤΖΗΚΥΡΙΑΚΟΣ and ΚΟΥΦΟΣ swapped; IDs follow names and verified team, not erroneous registration. Clear6February, final year digit omitted; linked2025–26season and matching2026 workbook establish2026. Allseven source game outcomes independentlychecked. Starting printed registrations swapped; verified names/team preserved and erroneousregistration omitted. All source game outcomes independently rechecked. Full played set uniquely matches workbook 2026-03-06; source-bound date correction to 2026-02-06 only. No target-date pair collisions. Fixture uses the hyphenated variant ΒΕΤΕΡΑΝΟΙ ΚΕΦΑΛΟΝΙΑΣ-ΙΘΑΚΗΣ for the same source club ΒΕΤΕΡΑΝΟΙ ΚΕΦΑΛΟΝΙΑΣ ΙΘΑΚΗΣ. Original club label remains in the audit snapshot; no global club merge."
+   },
+   {
+    "source": "s-c3dfd8b8d97a372a",
+    "url": "http://files.ping-pong.gr/FA22-23/AGK-EFO.jpg",
+    "fixture": "f-343ac0c2539e22bb",
+    "date": "2023-03-30",
+    "season": "2022-2023",
+    "imported": 9,
+    "notes": "No ranking workbook holds these games: none of the seven players has a result against another of them in 2022-2023. Registrations on the sheet match the names. The sheet names the substitute ΜΠΡΙΣΚΟΛΑΣ ΧΑΡΑΛΑΜΠΟΣ (405), who played row 9 instead of A. The row totals agree with the printed 5-4."
    }
   ]
  }

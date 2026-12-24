@@ -20,6 +20,8 @@ closed_changes() any change, added records included, in periods the weekly
                 check never looks at: ranking months and results more than a
                 year older than the newest ranking month, and team
                 competitions of seasons older than the two newest;
+misdated()      new results dated far from the month of the workbook that lists
+                them, which is how a mistyped year or month shows;
 shrunk()        tables that hold fewer records than before.
 
 The command compares the committed catalog with a published release
@@ -46,6 +48,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / 'tests/data/archive-sample.json'
 NEWEST_SEASONS = 2  # the seasons update.py checks every week
 EXAMPLES = 8
+WORKBOOK_MONTHS = range(-6, 2)  # a workbook lists its own month, late results of earlier ones and the first days of the next
 
 
 def norm(name):
@@ -231,6 +234,21 @@ def closed_changes(before, after):
     return lines
 
 
+def misdated(before, after):
+    """Results `before` does not hold, dated far from the month of a workbook that lists them."""
+    month = lambda text: int(text[:4]) * 12 + int(text[5:7])
+    books = {b['source']: b for b in after.get('coverage', {}).get('workbook_inventory', []) if b.get('source')}
+    held, names, found = results(before), names_of(after), []
+    for m in after['matches']:
+        if held[result_key(m)]:
+            continue
+        far = [books[e['source']] for e in m.get('evidence', []) if e['source'] in books
+               and month(m['date']) - month(books[e['source']]['period']) not in WORKBOOK_MONTHS]
+        if far:
+            found.append(f"{show_result(result_key(m), names)} in {far[0]['filename']}")
+    return listed("new result(s) dated far from their workbook's month", found)
+
+
 def counts(data):
     return {'results': len(data['matches']), 'team results': sum(bool(f.get('score')) for f in data['fixtures']),
             'ranking rows': sum(len(s['rows']) for s in data['snapshots']), 'athletes': len(athletes(data)),
@@ -246,6 +264,7 @@ def problems(before, after):
     """Everything that keeps an update from being published without a person."""
     return ([f'lost or rewritten: {line}' for line in lost(before, after)]
             + [f'closed period: {line}' for line in closed_changes(before, after)]
+            + [f'date to check: {line}' for line in misdated(before, after)]
             + [f'fewer {line}' for line in shrunk(before, after)])
 
 

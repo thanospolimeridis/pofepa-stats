@@ -62,7 +62,7 @@ class DocumentedFiguresTests(unittest.TestCase):
         changed = {'coverage': data}
         readme = sync('README.md', self.docs['README.md'], changed)
         self.assertIn(f"**{data['match_sheets']['linked']:,} match-sheet links**", readme)
-        self.assertIn(f"**{data['match_sheets']['imported_sheets']} sheets from the", readme)
+        self.assertIn(f"cover **{data['match_sheets']['imported_sheets']} sheets**", readme)
         self.assertIn(f"Reviewed documents supply {self.facts['document_results'] + 1:,} team results", readme)
         self.assertIn(f"over **{data['matches'] // 1000 * 1000:,} completed singles", readme)
         self.assertIn('–November 2026**', readme)

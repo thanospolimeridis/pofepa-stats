@@ -1826,6 +1826,13 @@
 {"source":"s-b91327187fafcb82","sheet":"ΑΠΟΤΕΛΕΣΜΑΤΑ","row":525,"reason":"nonstandard_score","score":[null,null]}
 {"source":"s-b91327187fafcb82","sheet":"ΑΠΟΤΕΛΕΣΜΑΤΑ","row":760,"reason":"walkover_mark","score":[0,3]}
 {"source":"s-b91327187fafcb82","sheet":"ΑΠΟΤΕΛΕΣΜΑΤΑ","row":767,"reason":"no_opponent","score":[3,0]}
+{"source":"s-13cb7ee75cb34548","row":18,"reason":"overlapping_source_result"}
+{"source":"s-13cb7ee75cb34548","row":19,"reason":"overlapping_source_result"}
+{"source":"s-13cb7ee75cb34548","row":20,"reason":"overlapping_source_result"}
+{"source":"s-13cb7ee75cb34548","row":21,"reason":"overlapping_source_result"}
+{"source":"s-13cb7ee75cb34548","row":22,"reason":"overlapping_source_result"}
+{"source":"s-13cb7ee75cb34548","row":23,"reason":"overlapping_source_result"}
+{"source":"s-13cb7ee75cb34548","row":24,"reason":"overlapping_source_result"}
 {"source":"s-2a409ff9e3a9adf2","sheet":"ΑΠΟΤΕΛΕΣΜΑΤΑ","row":3,"reason":"walkover_mark","score":[0,3]}
 {"source":"s-2a409ff9e3a9adf2","sheet":"ΑΠΟΤΕΛΕΣΜΑΤΑ","row":6,"reason":"walkover_mark","score":[0,3]}
 {"source":"s-2a409ff9e3a9adf2","sheet":"ΑΠΟΤΕΛΕΣΜΑΤΑ","row":96,"reason":"walkover_mark","score":[0,3]}

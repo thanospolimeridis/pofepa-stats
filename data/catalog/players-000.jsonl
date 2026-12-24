@@ -5241,9 +5241,9 @@
 {"id":"u-1c2e0ebfd722d96e","registration":"","name":"ΣΙΝΟΥΡΗΣ ΧΑΡΗΣ","aliases":[],"club":"c-32ea5158adb42e0e","category":"","period":"2015-10","provisional":true}
 {"id":"u-aaea7027ce6a65f8","registration":"","name":"BOUDIK GEGEN","aliases":[],"club":"c-b08fb8aa0f8e08c7","category":"","period":"2015-10","provisional":true}
 {"id":"u-01b4f0594e5f019c","registration":"","name":"VOLOVNYK MYKHALO","aliases":[],"club":"c-b08fb8aa0f8e08c7","category":"","period":"2015-10","provisional":true}
-{"id":"u-b316614281a6fada","registration":"","name":"ΗΛΙΑΣ ΣΑΛΩΜ","aliases":[],"club":"c-be8ed9d3dced1c20","category":"","period":"2015-10","provisional":true}
-{"id":"u-60a9b63391730fd3","registration":"","name":"ΠΑΝΤΕΛΙΔΗΣ/ΧΕΛΒΑΤΖΙΑΝ","aliases":[],"club":"c-625adfbfd2ebf724","category":"","period":"2015-10","provisional":true}
-{"id":"u-c2368653ad77e5c3","registration":"","name":"ΠΑΠΑΣΚΑΡΛΑΤΟΣ/ΣΑΛΩΜ","aliases":[],"club":"c-be8ed9d3dced1c20","category":"","period":"2015-10","provisional":true}
+{"id":"u-470c1e5d61bf0f44","registration":"","name":"ΗΛΙΑΣ ΣΑΛΩΜ","aliases":[],"club":"c-be8ed9d3dced1c20","category":"","period":"2015-10","provisional":true}
+{"id":"u-2d3746cb374a5c47","registration":"","name":"ΠΑΝΤΕΛΙΔΗΣ/ΧΕΛΒΑΤΖΙΑΝ","aliases":[],"club":"c-625adfbfd2ebf724","category":"","period":"2015-10","provisional":true}
+{"id":"u-de7f9827c4bd8e37","registration":"","name":"ΠΑΠΑΣΚΑΡΛΑΤΟΣ/ΣΑΛΩΜ","aliases":[],"club":"c-be8ed9d3dced1c20","category":"","period":"2015-10","provisional":true}
 {"id":"u-33064a4f3c0b5307","registration":"","name":"ΜΑΥΡΟΜΜΑΤΗΣ ΑΝΤΩΝΗΣ","aliases":[],"club":"c-4167f55bb61a6b8c","category":"","period":"2015-10","provisional":true}
 {"id":"u-724b8ae1f8876e9c","registration":"","name":"ΚΑΜΠΟΥΡΑΚΗΣ ΣΠΥΡΙΔΩΝ","aliases":[],"club":"c-777ca1be58837548","category":"","period":"2015-10","provisional":true}
 {"id":"u-9891174c6743a4e0","registration":"","name":"ΑΡΜΑΓΑΝΙΔΗΣ/ΞΙΦΑΡΑΣ","aliases":[],"club":"c-ad48a55f690c4791","category":"","period":"2015-10","provisional":true}
@@ -5446,7 +5446,7 @@
 {"id":"u-5b2f4ee096daed79","registration":"","name":"ΠΑΥΛΙΔΗΣ ΚΩΝ/ΝΟΣ","aliases":[],"club":"c-cf1663b33b648226","category":"","period":"2015-12","provisional":true}
 {"id":"u-8ab924da6451a8be","registration":"","name":"ΒΑΣΙΛΕΙΑΔΗΣ ΚΩΝ/ΝΟΣ","aliases":[],"club":"c-d6e30339115cbc13","category":"","period":"2015-12","provisional":true}
 {"id":"u-dfd0265cc18bf08b","registration":"","name":"ΚΡΗΤΣΕΦ ΙΩΣΗΦ","aliases":[],"club":"c-d6e30339115cbc13","category":"","period":"2015-12","provisional":true}
-{"id":"u-2e7c05e2e1272356","registration":"","name":"ΓΙΟΦΤΣΙΔΟΥ ΜΑΡΙΑ","aliases":[],"club":"c-b44ccab899d4d66c","category":"","period":"2015-12","provisional":true}
+{"id":"u-afe3929af9792c0d","registration":"","name":"ΓΙΟΦΤΣΙΔΟΥ ΜΑΡΙΑ","aliases":[],"club":"c-b44ccab899d4d66c","category":"","period":"2015-12","provisional":true}
 {"id":"u-a42b8e90d2a6f03e","registration":"","name":"ΚΑΖΑΚΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ","aliases":[],"club":"c-2f774315c12ccd04","category":"","period":"2015-12","provisional":true}
 {"id":"u-65cac3c246735946","registration":"","name":"ΠΑΣΤΟΥ ΝΙΚΟΛΕΤΑ","aliases":[],"club":"c-9096f42a6f707e10","category":"","period":"2015-12","provisional":true}
 {"id":"u-fce0e3409a0c0b46","registration":"","name":"DRZEWASZEWSKI ZBIGNIEW","aliases":[],"club":"c-cf77cbd18988422d","category":"","period":"2015-12","provisional":true}
@@ -5656,7 +5656,7 @@
 {"id":"u-2f05a1a840cda19a","registration":"","name":"ΠΟΛΥΧΡΟΝΟΠΟΥΛΟΣ ΠΑΝΑΓΙΩΤΗΣ","aliases":[],"club":"c-3b49d86aea840742","category":"","period":"2016-02","provisional":true}
 {"id":"u-9011bd8643265a85","registration":"","name":"ΧΑΤΖΗΝΑΣ ΧΡΙΣΤΟΦΟΡΟΣ","aliases":[],"club":"c-786ba9fe23665d1c","category":"","period":"2016-02","provisional":true}
 {"id":"u-c3219e8662b1f22c","registration":"","name":"ΤΣΑΡΣΙΤΑΛΙΔΗΣ ΠΑΝΑΓΙΩΤΗΣ","aliases":[],"club":"c-519416905ed5f6d0","category":"","period":"2016-02","provisional":true}
-{"id":"u-c24249dc918a7ba1","registration":"","name":"ΦΙΛΙΠΠΙΔΗΣ ΒΛΑΣΣΗΣ","aliases":[],"club":"c-e887c3297c6c7cb9","category":"","period":"2016-02","provisional":true}
+{"id":"u-1003b86fdb917df5","registration":"","name":"ΦΙΛΙΠΠΙΔΗΣ ΒΛΑΣΣΗΣ","aliases":[],"club":"c-e887c3297c6c7cb9","category":"","period":"2016-02","provisional":true}
 {"id":"u-665099376797d99e","registration":"","name":"ΙΩΑΝΝΟΥ ΠΑΝΑΓΙΩΤΗΣ","aliases":[],"club":"c-af887d8046fac898","category":"","period":"2016-02","provisional":true}
 {"id":"u-4bfec18273693534","registration":"","name":"ΠΕΤΡΑΚΗ ΤΖΕΝΗ","aliases":[],"club":"","category":"","period":"2016-02","provisional":true}
 {"id":"u-82c817f90d1652f4","registration":"","name":"ΣΤΑΘΑ ΒΑΚΗ","aliases":[],"club":"","category":"","period":"2016-02","provisional":true}
@@ -5687,7 +5687,6 @@
 {"id":"u-a6af861f1a4a9435","registration":"","name":"ΔΕΛΛΗΓΙΩΡΓΗΣ ΔΗΜΗΤΡΙΟΣ","aliases":[],"club":"c-a488891452f89ef2","category":"","period":"2016-02","provisional":true}
 {"id":"u-e58db8f71ed760a0","registration":"","name":"ΚΟΛΛΥΡΙΩΤΗΣ ΟΘΩΝΑΣ","aliases":[],"club":"c-4518a56eb1b7f4a0","category":"","period":"2016-02","provisional":true}
 {"id":"u-9b5f12cccdbe05d5","registration":"","name":"ΧΑΤΖΗΕΓΩΡΓΙΟΥ ΓΕΩΡΓΙΟΣ Α.","aliases":[],"club":"c-79225882d73e40f9","category":"","period":"2016-02","provisional":true}
-{"id":"u-1003b86fdb917df5","registration":"","name":"ΦΙΛΙΠΠΙΔΗΣ ΒΛΑΣΣΗΣ","aliases":[],"club":"c-e887c3297c6c7cb9","category":"","period":"2016-02","provisional":true}
 {"id":"u-fc099f534f92a0a7","registration":"","name":"ΤΣΑΡΣΙΤΑΛΙΔΗΣ ΠΑΝΑΓΙΩΤΗΣ","aliases":[],"club":"c-230432d6e64e5d0d","category":"","period":"2016-02","provisional":true}
 {"id":"u-4818c6acd491e83a","registration":"","name":"ΧΑΡΑΛΑΜΠΟΥΣ Ν. ΠΑΝΑΓΙΩΤΗΣ","aliases":[],"club":"c-cf77cbd18988422d","category":"","period":"2016-02","provisional":true}
 {"id":"u-51fd258888b5a514","registration":"","name":"ΠΑΠΑΔΗΜΗΤΡΙΟΥ ΜΙΧΑΗΛ ΙΩΣΗΦ","aliases":[],"club":"c-a8579581d7b7aad3","category":"","period":"2016-02","provisional":true}
@@ -6373,8 +6372,8 @@
 {"id":"u-d49e713537fa3f2e","registration":"","name":"ΖΑΝΕΒΑ/ΓΡΑΜΜΕΝΟΣ","aliases":[],"club":"c-32edf96a0fbc9ca4","category":"","period":"2016-12","provisional":true}
 {"id":"u-b2bd461c3a16cb4d","registration":"","name":"ΓΑΒΡΙΗΛΙΔΗΣ/ΜΑΚΕΔΑΣ","aliases":[],"club":"c-d0ca7849269a5e6c","category":"","period":"2016-12","provisional":true}
 {"id":"u-87fcbe2b2c622eec","registration":"","name":"ΖΑΝΕΒΑ ΒΑΝΙΑ","aliases":[],"club":"c-32edf96a0fbc9ca4","category":"","period":"2016-12","provisional":true}
-{"id":"u-b7ae4d9a912acc87","registration":"","name":"ΡΑΜΠΟΤΑΣ / ΣΤΕΡΓΙΟΥΔΗΣ","aliases":[],"club":"c-7da42d58ceac08bc","category":"","period":"2016-12","provisional":true}
-{"id":"u-f37215a83f67d3a9","registration":"","name":"ΜΟΥΣΤΚΑΣ / ΚΕΛΙΑΦΑΝΟΣ","aliases":[],"club":"c-fb60d654da53e858","category":"","period":"2016-12","provisional":true}
+{"id":"u-c5946f3a3e2f9401","registration":"","name":"ΡΑΜΠΟΤΑΣ / ΣΤΕΡΓΙΟΥΔΗΣ","aliases":[],"club":"c-7da42d58ceac08bc","category":"","period":"2016-12","provisional":true}
+{"id":"u-4e728bbb13e639f2","registration":"","name":"ΜΟΥΣΤΚΑΣ / ΚΕΛΙΑΦΑΝΟΣ","aliases":[],"club":"c-fb60d654da53e858","category":"","period":"2016-12","provisional":true}
 {"id":"u-05ffd19b4073f985","registration":"","name":"ΓΙΟΥΡΓΗΣ ΓΙΩΡΓΟΣ","aliases":[],"club":"c-fdcee95f990690d7","category":"","period":"2016-12","provisional":true}
 {"id":"u-93242e3fd40af9a9","registration":"","name":"ΓΙΟΥΡΓΗΣ ΓΙΩΡΓΟΣ","aliases":[],"club":"c-fdcee95f990690d7","category":"","period":"2016-12","provisional":true}
 {"id":"u-2029dc6c684ebf53","registration":"","name":"ΕΛΕΥΘΕΡΙΑΔΗΣ ΑΛΕΞ/ΡΟΣ","aliases":[],"club":"c-b5d06ff75f475b7a","category":"","period":"2016-12","provisional":true}
@@ -6391,9 +6390,6 @@
 {"id":"u-d1a134370edf4f67","registration":"","name":"ΕΛΕΥΘΕΡΙΑΔΗΣ ΑΛΕΞ/ΡΟΣ","aliases":[],"club":"c-027bfda78385247b","category":"","period":"2016-12","provisional":true}
 {"id":"u-18eb62d5b8a21cd9","registration":"","name":"ΠΕΤΡΙΔΗΣ ΚΩΝ.του ΔΗΜ","aliases":[],"club":"c-a34ed592301c8818","category":"","period":"2016-12","provisional":true}
 {"id":"u-549f66420b0ae550","registration":"","name":"ΑΝΑΣΤΑΣΟΠΟΥΛΟΣ ΓΕΩΡΓ.","aliases":[],"club":"c-a34ed592301c8818","category":"","period":"2016-12","provisional":true}
-{"id":"u-c764a1e936263999","registration":"","name":"ΚΟΥΤΛΟΓΛΟΥ ΔΙΟΝΥΣΙΟΣ ΔΙΟΝΥΣΗΣ","aliases":[],"club":"c-a3e8240519f5f1c5","category":"","period":"2016-12","provisional":true}
-{"id":"u-efba5f1a05fd6e79","registration":"","name":"ΒΡΑΧΝΟΣ ΝΑΚΗΣ ΝΑΚΗΣ","aliases":[],"club":"c-a3e8240519f5f1c5","category":"","period":"2016-12","provisional":true}
-{"id":"u-294114e024505f0b","registration":"","name":"ΚΟΥΤΛΟΓΛΟΥ ΔΙΟΝΥΣΙΟΣ ΔΙΟΝΥΣΗΣ","aliases":[],"club":"c-a3e8240519f5f1c5","category":"","period":"2016-12","provisional":true}
 {"id":"u-d7c82df6251a0521","registration":"","name":"ΒΙΔΟΥΡΗΣ","aliases":[],"club":"c-cbcfc7ea90fe487b","category":"","period":"2016-12","provisional":true}
 {"id":"u-00629fa80390de8d","registration":"","name":"ΧΑΛΕΠΛΗΣ","aliases":[],"club":"c-cbcfc7ea90fe487b","category":"","period":"2016-12","provisional":true}
 {"id":"u-fe0880907a42c92e","registration":"","name":"ΚΡΗΦΤΣΕΦ","aliases":[],"club":"c-0d8b5e4eede3e01a","category":"","period":"2016-12","provisional":true}
@@ -6402,8 +6398,7 @@
 {"id":"u-e349c685af48ac8d","registration":"","name":"ΣΤΕΡΓΙΟΥΔΗΣ Γ","aliases":[],"club":"","category":"","period":"2016-12","provisional":true}
 {"id":"u-c9d588c71fe12d73","registration":"","name":"ΣΕΡΕΜΕΤΗΣ ΙΩΑΝΝΗΣΩΑΝΝΗΣ","aliases":[],"club":"c-2f774315c12ccd04","category":"","period":"2016-12","provisional":true}
 {"id":"u-6a829d1b927e476f","registration":"","name":"ΣΕΡΕΜΕΤΗΣ ΙΩΑΝΝΗΣΩΑΝΝΗΣ","aliases":[],"club":"c-2f774315c12ccd04","category":"","period":"2016-12","provisional":true}
-{"id":"u-26ebb40e29b1908a","registration":"","name":"ΡΟΙΔΟΥ ΗΡΑ","aliases":[],"club":"c-ebbe70647ade8e00","category":"","period":"2016-12","provisional":true}
-{"id":"u-bd4f9373b9a2eb2d","registration":"","name":"ΡΟΙΔΟΥ ΗΡΑ","aliases":[],"club":"c-ebbe70647ade8e00","category":"","period":"2016-12","provisional":true}
+{"id":"u-a6724e6fb39dc5db","registration":"","name":"ΡΟΙΔΟΥ ΗΡΑ","aliases":[],"club":"c-ebbe70647ade8e00","category":"","period":"2016-12","provisional":true}
 {"id":"u-707751524c1680f7","registration":"","name":"ΚΑΡΥΟΦΙΛΗΣ ΑΝΔΡΕΑΣ","aliases":[],"club":"c-fb60d654da53e858","category":"","period":"2016-12","provisional":true}
 {"id":"u-88662cbfb2a762bf","registration":"","name":"ΚΑΡΥΟΦΙΛΗΣ ΑΝΔΡΕΑΣ","aliases":[],"club":"c-fb60d654da53e858","category":"","period":"2016-12","provisional":true}
 {"id":"u-8bbb757365558c15","registration":"","name":"ΖΑΝΕΒΑ ΒΑΝΙΑ","aliases":[],"club":"c-32edf96a0fbc9ca4","category":"","period":"2016-12","provisional":true}
@@ -6456,7 +6451,7 @@
 {"id":"u-03bdd92e56dc95c9","registration":"","name":"ΙΩΑΝΝΟΥ ΠΑΝΑΓΙΩΤΗΣ","aliases":[],"club":"c-f5f074ec3aebbaac","category":"","period":"2016-12","provisional":true}
 {"id":"u-93c4a4af1b4af6db","registration":"","name":"ΛΟΓΟΘΕΤΗΣ ΑΡΙΣΤΕΙΔΗΣ","aliases":[],"club":"c-036f6f56539cc881","category":"","period":"2016-12","provisional":true}
 {"id":"u-8cffc200af8f1459","registration":"","name":"ΧΑΤΖΗΓΕΩΡΓΙΟΥ ΓΕΩΡΓΙΟΣ","aliases":[],"club":"c-019c927651706ef9","category":"","period":"2016-12","provisional":true}
-{"id":"u-98bf678eaa606104","registration":"","name":"ΧΑΡΑΛΑΜΠΟΥΣ ΠΑΝΑΓΙΩΤΗΣ Ν.","aliases":[],"club":"c-cf77cbd18988422d","category":"","period":"2016-12","provisional":true}
+{"id":"u-fc5224ddd1edfd5b","registration":"","name":"ΧΑΡΑΛΑΜΠΟΥΣ ΠΑΝΑΓΙΩΤΗΣ Ν.","aliases":[],"club":"c-cf77cbd18988422d","category":"","period":"2016-12","provisional":true}
 {"id":"u-b8b898f4add9a9e6","registration":"","name":"ΒOLOVNIK MIXAHLO","aliases":[],"club":"c-b08fb8aa0f8e08c7","category":"","period":"2016-12","provisional":true}
 {"id":"u-3b267af27279ade8","registration":"","name":"ΜΠΙΚΑΚΗΣ / ΚΟΝΙΔΑΚΗΣ","aliases":[],"club":"c-9b13ab6fc9b40657","category":"","period":"2016-12","provisional":true}
 {"id":"u-8763410ca4722282","registration":"","name":"BUDYK / VOLOVNYK","aliases":[],"club":"c-b08fb8aa0f8e08c7","category":"","period":"2016-12","provisional":true}
@@ -6859,8 +6854,8 @@
 {"id":"u-3dbce19bfddfbd1e","registration":"","name":"JAIN SANJAY","aliases":[],"club":"c-78e4c90f3933a005","category":"","period":"2017-04","provisional":true}
 {"id":"u-f9e35b06791d241e","registration":"","name":"ΓΚΙΤΖΙΑΣ ΚΩΣΤΑΝΤΙΝΟΣ","aliases":[],"club":"c-1de1bbf771881c29","category":"","period":"2017-04","provisional":true}
 {"id":"u-3a73d9eb7da4a7ca","registration":"","name":"ΧΑΡΑΛΑΜΠΟΥΣ Ν. ΠΑΝΑΓΙΩΤΗΣ","aliases":[],"club":"c-cf77cbd18988422d","category":"","period":"2017-04","provisional":true}
-{"id":"u-e52ec4f400b1010a","registration":"","name":"ΔΕΛΛΑΠΟΡΤΑΣ ΦΩΤΙΟΣ","aliases":[],"club":"c-e1e371ee6e03b978","category":"","period":"2017-04","provisional":true}
-{"id":"u-752572846258b69f","registration":"","name":"DRZEWASZEWSKI ZBIGNIEW","aliases":[],"club":"c-a59cc0012c926117","category":"","period":"2017-04","provisional":true}
+{"id":"u-5bbb8eb4a6a77419","registration":"","name":"ΔΕΛΛΑΠΟΡΤΑΣ ΦΩΤΙΟΣ","aliases":[],"club":"c-e1e371ee6e03b978","category":"","period":"2017-04","provisional":true}
+{"id":"u-412fb6f313376a94","registration":"","name":"DRZEWASZEWSKI ZBIGNIEW","aliases":[],"club":"c-a59cc0012c926117","category":"","period":"2017-04","provisional":true}
 {"id":"u-02d96acc8d0596b3","registration":"","name":"ΠΑΠΑΔΗΜΗΤΡΙΟΥ ΜΙΧΑΗΛ-ΙΑΣΩΝ","aliases":[],"club":"c-319bae41f4ec50e0","category":"","period":"2017-04","provisional":true}
 {"id":"u-abdfd947277f4b89","registration":"","name":"ΠΕΡΓΑΛΗΣ ΑΛΕΞΗΣ","aliases":[],"club":"c-1de5b52c578fbe73","category":"","period":"2017-04","provisional":true}
 {"id":"u-9ee5c4cdc022049c","registration":"","name":"ΣΙΝΟΥΡΗΣ ΧΑΡΗΣ","aliases":[],"club":"c-32ea5158adb42e0e","category":"","period":"2017-04","provisional":true}
@@ -6882,7 +6877,6 @@
 {"id":"u-cf84bca8d94212fc","registration":"","name":"ΧΑΤΖΟΠΟΥΛΟΣ ΧΡΗΣΤΟΣ","aliases":[],"club":"c-14704247b23a5f86","category":"","period":"2017-04","provisional":true}
 {"id":"u-e3441276f8f40aaa","registration":"","name":"ΧΑΡΑΛΑΜΠΟΥΣ ΠΑΝΑΓΙΩΤΗΣ","aliases":[],"club":"c-14704247b23a5f86","category":"","period":"2017-04","provisional":true}
 {"id":"u-a33458c38b476def","registration":"","name":"ΒΑΝΚΙΩΤΗΣ ΚΩΝΣΤΑΝΤΙΝΟΣ","aliases":[],"club":"c-14704247b23a5f86","category":"","period":"2017-04","provisional":true}
-{"id":"u-412fb6f313376a94","registration":"","name":"DRZEWASZEWSKI ZBIGNIEW","aliases":[],"club":"c-a59cc0012c926117","category":"","period":"2017-04","provisional":true}
 {"id":"u-4e2ee2ba94c97e23","registration":"","name":"ΧΑΝΤΖΟΛΑΣ ΓΕΩΡΓΙΟΣ","aliases":[],"club":"c-e7c6178463516153","category":"","period":"2017-04","provisional":true}
 {"id":"u-e4e49031d4272976","registration":"","name":"ΤΕΡΨΙΔΗΣ/ΔΕΣΗΣ","aliases":[],"club":"c-31c0cbde9a67a0f9","category":"","period":"2017-04","provisional":true}
 {"id":"u-043cce95bf6cb5f0","registration":"","name":"MARINAS/ΜΑΡΔΙΚΙΑΝ","aliases":[],"club":"c-2556320dc7f35239","category":"","period":"2017-04","provisional":true}
@@ -6892,7 +6886,6 @@
 {"id":"u-6b988d5e71167856","registration":"","name":"ΛΑΜΠΑΔΑΣ ΓΕΩΡΓΙΟΣ","aliases":[],"club":"","category":"","period":"2017-04","provisional":true}
 {"id":"u-65050aa91cf1fe6e","registration":"","name":"ΖΗΚΟΣ ΚΩΝΣΤΑΝΤΙΝΟΣ","aliases":[],"club":"","category":"","period":"2017-04","provisional":true}
 {"id":"u-7bc9ea977dc541af","registration":"","name":"ΧΑΣΑΝ ΙΣΑΑΚ","aliases":[],"club":"c-b156cc03486626e2","category":"","period":"2017-04","provisional":true}
-{"id":"u-5bbb8eb4a6a77419","registration":"","name":"ΔΕΛΛΑΠΟΡΤΑΣ ΦΩΤΙΟΣ","aliases":[],"club":"c-e1e371ee6e03b978","category":"","period":"2017-04","provisional":true}
 {"id":"u-8c66bbde8688610d","registration":"","name":"ΚΥΠΡΑΙΟΣ ΕΠΑΜΕΙΝΩΝΔΑΣ","aliases":[],"club":"c-d2202f9156317dfe","category":"","period":"2017-05","provisional":true}
 {"id":"u-4b8604d0493c9f76","registration":"","name":"ΚΟΤΖΑΜΑΝΗΣ ΚΑΡΛ-ΖΑΝ","aliases":[],"club":"c-bb82fea704729cc9","category":"","period":"2017-05","provisional":true}
 {"id":"u-77bb7e51a408478a","registration":"","name":"JAMI HAMDAD","aliases":[],"club":"c-f36c1cf28b915aaf","category":"","period":"2017-05","provisional":true}
@@ -8493,7 +8486,6 @@
 {"id":"u-28388195a0e7fd09","registration":"","name":"ZHIHUA ZHANG","aliases":[],"club":"c-616ccbc3ece836c4","category":"","period":"2018-12","provisional":true}
 {"id":"u-008c0e3d88694945","registration":"","name":"ΜΙΧΗΛ ΜΙΧΑΗΛ","aliases":[],"club":"c-c7c2d5dc45c649f8","category":"","period":"2018-12","provisional":true}
 {"id":"u-a51be00108615d18","registration":"","name":"ΚΟΠΑΛΑΣ ΠΑΥΛΟΣ","aliases":[],"club":"c-65afdd929e87a1de","category":"","period":"2018-12","provisional":true}
-{"id":"u-f38f9789547939e2","registration":"","name":"ΠΑΠΑΔΑΚΗΣ ΑΡΙΣΤΕΙΔΗΣ","aliases":[],"club":"c-ee0ef80e0279b1cb","category":"","period":"2018-12","provisional":true}
 {"id":"u-5e0354d68cdd3eaf","registration":"","name":"ΖΗΚΟΣ ΚΩΝΣΤΑΝΤΙΝΟΣ","aliases":[],"club":"c-5c7714c3ec081bd3","category":"","period":"2018-12","provisional":true}
 {"id":"u-80ccda05ca275e77","registration":"","name":"ΣΩΧΟΣ/ΠΑΠΑΣΚΑΡΛΑΤΟΣ","aliases":[],"club":"c-be8ed9d3dced1c20","category":"","period":"2018-12","provisional":true}
 {"id":"u-b3b4fe86ced08abf","registration":"","name":"ΣΤΕΛΛΑΣ/ΓΕΡΟΝΤΙΔΗΣ","aliases":[],"club":"c-40339fb24dae7c4e","category":"","period":"2018-12","provisional":true}

@@ -205817,5 +205817,147 @@
         "reason": "Unambiguous handwritten sheet date 2026-02-06. Every played rubber pair and score uniquely matches complete workbook fixture at 2026-03-06; source game outcomes rechecked. Only date changes with no target-date pair collision. Fixture uses the hyphenated variant ΒΕΤΕΡΑΝΟΙ ΚΕΦΑΛΟΝΙΑΣ-ΙΘΑΚΗΣ for the same source club ΒΕΤΕΡΑΝΟΙ ΚΕΦΑΛΟΝΙΑΣ ΙΘΑΚΗΣ. Original club label remains in the audit snapshot; no global club merge."
       }
     ]
+  },
+  "http://files.ping-pong.gr/FA22-23/AGK-EFO.jpg": {
+    "sha256": "8bb2ee92448e14ccd5b654d5ea4cfb39ca559ec2224b3a995a9f4a6df68c9c30",
+    "fixture": "f-343ac0c2539e22bb",
+    "reviewed_at": "2026-12-24",
+    "date": "2023-03-30",
+    "team_score": [
+      5,
+      4
+    ],
+    "players": {
+      "A0": {
+        "id": "p-984",
+        "label": "ΔΕΛΛΑΠΟΡΤΑΣ ΦΩΤΙΟΣ"
+      },
+      "A1": {
+        "id": "p-887",
+        "label": "ΣΕΝΣΕΒΕΝ ΜΙΛΤΙΑΔΗΣ"
+      },
+      "A2": {
+        "id": "p-1604",
+        "label": "ΣΤΡΑΤΟΥΛΗΣ ΙΩΑΝΝΗΣ"
+      },
+      "A3": {
+        "id": "p-405",
+        "label": "ΜΠΡΙΣΚΟΛΑΣ ΧΑΡΑΛΑΜΠΟΣ"
+      },
+      "X0": {
+        "id": "p-63",
+        "label": "ΣΚΟΡΔΑΣ ΚΩΝΣΤΑΝΤΙΝΟΣ"
+      },
+      "X1": {
+        "id": "p-386",
+        "label": "ΙΩΑΝΝΟΥ ΒΑΣΙΛΕΙΟΣ"
+      },
+      "X2": {
+        "id": "p-64",
+        "label": "ΔΗΜΑΚΟΠΟΥΛΟΣ ΠΕΡΙΚΛΗΣ"
+      }
+    },
+    "rows": [
+      {
+        "row": 1,
+        "players": [
+          "A0",
+          "X0"
+        ],
+        "score": [
+          3,
+          1
+        ]
+      },
+      {
+        "row": 2,
+        "players": [
+          "A1",
+          "X1"
+        ],
+        "score": [
+          3,
+          0
+        ]
+      },
+      {
+        "row": 3,
+        "players": [
+          "A2",
+          "X2"
+        ],
+        "score": [
+          2,
+          3
+        ]
+      },
+      {
+        "row": 4,
+        "players": [
+          "A1",
+          "X0"
+        ],
+        "score": [
+          3,
+          0
+        ]
+      },
+      {
+        "row": 5,
+        "players": [
+          "A0",
+          "X2"
+        ],
+        "score": [
+          1,
+          3
+        ]
+      },
+      {
+        "row": 6,
+        "players": [
+          "A2",
+          "X1"
+        ],
+        "score": [
+          3,
+          0
+        ]
+      },
+      {
+        "row": 7,
+        "players": [
+          "A1",
+          "X2"
+        ],
+        "score": [
+          2,
+          3
+        ]
+      },
+      {
+        "row": 8,
+        "players": [
+          "A2",
+          "X0"
+        ],
+        "score": [
+          2,
+          3
+        ]
+      },
+      {
+        "row": 9,
+        "players": [
+          "A3",
+          "X1"
+        ],
+        "score": [
+          3,
+          0
+        ]
+      }
+    ],
+    "notes": "No ranking workbook holds these games: none of the seven players has a result against another of them in 2022-2023. Registrations on the sheet match the names. The sheet names the substitute ΜΠΡΙΣΚΟΛΑΣ ΧΑΡΑΛΑΜΠΟΣ (405), who played row 9 instead of A. The row totals agree with the printed 5-4."
   }
 }

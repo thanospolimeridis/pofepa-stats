@@ -11,7 +11,7 @@ MONTHS = 'January February March April May June July August September October No
 
 CLAIMS = {
     'README.md': [
-        (r'\*\*{n} sheets from the', 'imported_sheets'), (r'adding \*\*{n} played singles', 'imported'),
+        (r'cover \*\*{n} sheets\*\*', 'imported_sheets'), (r'adding \*\*{n} played singles', 'imported'),
         (r'corroborating {n} existing workbook results', 'corroborated'), (r'{n} individual walkovers', 'walkovers'),
         (r'and {n} whole-team no-shows', 'team_walkovers'), (r'Another {n} inspected sheets', 'held'),
         (r'\*\*{n} match-sheet links\*\*', 'linked'), (r'\*\*{n} have not yet been reviewed', 'pending'),

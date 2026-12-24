@@ -176,6 +176,31 @@ class ClosedPeriodTests(unittest.TestCase):
         self.assertEqual(data_guard.closed_changes(self.before, self.after), [])
 
 
+class MisdatedTests(unittest.TestCase):
+    def check(self, day, held=False):
+        before, after = catalog(), catalog()
+        new = {**match('m-new', day, 'p-1', 'p-2', ['ΑΛΦΑ ΑΝΝΑ', 'ΒΗΤΑ ΒΑΣΩ'], [3, 0]), 'evidence': [{'source': 's-wb', 'row': 7}]}
+        after['matches'].append(new)
+        if held:
+            before['matches'].append(new)
+        after['coverage'] = {'workbook_inventory': [{'source': 's-wb', 'filename': 'rl_10_2026.xlsx', 'period': '2026-10'},
+                                                    {'filename': 'rl_1_2010.xls', 'period': '2010-01', 'imported': False}]}
+        return data_guard.misdated(before, after), data_guard.problems(before, after)
+
+    def test_a_mistyped_year_is_named_and_keeps_the_update_from_being_published(self):
+        for day in ('2025-10-12', '2027-10-12', '2026-01-10', '2026-12-10'):
+            lines, problems = self.check(day)
+            self.assertEqual(lines, [f"1 new result(s) dated far from their workbook's month: {day} ΑΛΦΑ ΑΝΝΑ – ΒΗΤΑ ΒΑΣΩ 3-0 in rl_10_2026.xlsx"])
+            self.assertIn(f'date to check: {lines[0]}', problems)
+
+    def test_late_results_and_the_first_days_of_the_next_month_are_ordinary(self):
+        for day in ('2026-10-12', '2026-11-01', '2026-09-28', '2026-04-20'):
+            self.assertEqual(self.check(day), ([], []))
+
+    def test_only_results_the_archive_did_not_hold_are_checked(self):
+        self.assertEqual(self.check('2025-10-12', held=True)[0], [])
+
+
 class ShrunkTests(unittest.TestCase):
     def test_fewer_records_are_reported_by_table(self):
         before, after = catalog(), catalog()

@@ -212,6 +212,12 @@ by the delta method. The import stops if the row does not hold the printed value
 workbook has another hash, so it is read as printed: `data_guard.py` then names any result that
 disappears, and the entry needs a new review. Leave out what nothing settles.
 
+`date to check: … dated far from their workbook's month` in the guard's output is how a mistyped
+year or month shows. Read the date on the match sheet: the order of the rows alone is not proof, since
+a late result can sit among the games of the month that lists it (two such dates turned out right).
+After correcting a date, look for the same games in the neighbouring workbook. A match entered in both
+merges only when date and competition name agree; otherwise it stays in the archive twice.
+
 ### Code or parser change that alters data (delta method)
 
 Collect offline twice into a scratch folder, on the old code and on the new
