@@ -5,6 +5,18 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.19.0 — 2026-12-24
+
+- Read the league layouts and rounds the parser missed, and flag any page not read in full
+- Update data from the source site (2026-12-24)
+- Add a league and a cup the season pages do not link
+- Add the team results of 16 documents linked only from news posts
+- Recover 223 workbook games lost to misprinted dates, scores and a missing competition
+- Review three updated 2026-27 cup draws and add their seven new results
+- Correct 24 mistyped dates in the workbooks and import a match sheet no workbook holds
+- Merge 30 team matches the archive held twice and name new repeats before publishing
+- Count copies when naming a repeated team match, and say which sheet digit is unclear
+
 ## 0.18.2 — 2026-12-24
 
 - Read ΕΛΛΗΝΟΦΡΕΝΕΙΑ as ΕΛΛΗΝΙΚΟΦΡΕΝΕΙΑ in one Attica Δ Α' fixture
