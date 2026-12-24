@@ -270,7 +270,7 @@ def repeated(before, after):
         sides = [(norm(n), s) for n, s in zip(m['names'], m['score'])]
         return tuple(sides if ordered else sorted(sides))
     seasons = {e['id']: e.get('season') for e in after['events']}
-    held, ties = results(before), defaultdict(list)
+    held, now, ties = results(before), results(after), defaultdict(list)
     for m in after['matches']:
         clubs = tuple(m.get('clubs') or ())
         if len(clubs) == 2 and all(clubs):
@@ -280,7 +280,8 @@ def repeated(before, after):
         for side, club in enumerate(tie[0]):
             beside[(side, club, tie[1])].append(tie)
     names = {c['id']: c['name'] for c in after.get('clubs', [])}
-    fresh = {tie for tie, games in ties.items() if any(not held[result_key(m)] for m in games)}
+    # By count: a second copy under another provisional athlete has the name, and so the key, of the first.
+    fresh = {tie for tie, games in ties.items() if any(now[k] > held[k] for k in map(result_key, games))}
     found = {}
     for new in fresh:
         clubs, season, played, source = new

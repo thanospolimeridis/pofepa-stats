@@ -233,6 +233,10 @@ class RepeatedTests(unittest.TestCase):
     def test_the_same_day_from_another_source_is_named_whichever_side_is_first(self):
         self.assertTrue(self.check(self.tie('2026-11-17'), self.tie('2026-11-17', 's-2', swap=True)))
 
+    def test_the_same_games_from_a_second_source_are_named(self):
+        # As in November 2026: only the provisional athlete's id differed, so every name and score agreed.
+        self.assertEqual(len(self.check(self.tie('2026-11-17'), self.tie('2026-11-17', 's-2'))), 1)
+
     def test_return_legs_and_other_results_are_ordinary(self):
         held = self.tie('2026-10-28')
         self.assertEqual(self.check(held, self.tie('2026-11-20', 's-2', swap=True)), [])
