@@ -5,6 +5,12 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.18.1 — 2026-12-24
+
+- Void a withdrawn team's fixtures and keep their reviewed match sheets
+- Void BLOCK MAMBA's fixtures after its withdrawal and update data (2026-12-24)
+- Test the PDF reader, fixture decisions and collection steps on invented sources
+
 ## 0.18.0 — 2026-12-24
 
 - Protect local recovery, previews, reviewed workbooks and interrupted releases
