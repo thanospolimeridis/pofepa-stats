@@ -150,6 +150,7 @@ class CollectorFailsClosedTests(unittest.TestCase):
         with mock.patch.object(collect, 'seasons', return_value=[('2026-2027', SEASON_PAGE)]) as found, \
              mock.patch.object(collect, 'content_links', return_value=[('Κύπελλο', 'https://www.pofepa.gr/cup.pdf')]), \
              mock.patch.object(collect, 'regional_links', return_value={}), \
+             mock.patch.object(collect, 'doubles_tournaments', return_value=[]), \
              mock.patch('import_match_sheets.import_reviews'):  # match-sheet replay needs the real catalog
             data = collect.collect(cache, date(2026, 11, 26))
         # Seasons come from the results menu on the ranking index, not a fixed season page.
@@ -199,6 +200,7 @@ class ResultRowTests(unittest.TestCase):
         with mock.patch.object(collect, 'workbook_inventory', return_value=[dict(self.WORKBOOK)]), \
              mock.patch.object(collect, 'open_book', return_value=book), \
              mock.patch.object(collect, 'seasons', return_value=[]), \
+             mock.patch.object(collect, 'doubles_tournaments', return_value=[]), \
              mock.patch('import_match_sheets.import_reviews'):
             return collect.collect(FakeCache(), date(2026, 11, 26))
 

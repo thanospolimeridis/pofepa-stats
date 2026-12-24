@@ -220,6 +220,7 @@ class CheckTests(unittest.TestCase):
             self.addCleanup(patch.stop)
         (self.dir / 'data').mkdir()
         (self.dir / 'data/document-reviews.json').write_text(json.dumps([{'url': CUP}]))
+        (self.dir / 'data/doubles-reviews.json').write_text('[]')
 
     def fetch(self, url):
         self.fetched.append(url)
@@ -278,6 +279,13 @@ class CheckTests(unittest.TestCase):
             name = collect.uid('', LEAGUE) + '.html'
             (self.cache / name).write_text(self.site[LEAGUE])  # the second run finds the page unchanged
         self.assertEqual(report['changes'], [])
+
+    def test_a_new_version_of_a_reviewed_doubles_tournament_is_held(self):
+        (self.dir / 'data/document-reviews.json').write_text('[]')
+        (self.dir / 'data/doubles-reviews.json').write_text(json.dumps([{'url': CUP}]))
+        self.site[CUP] = b'%PDF another version'
+        document = next(c for c in self.check()['changes'] if c['kind'] == 'document')
+        self.assertEqual((document['url'], document['new'], bool(document.get('held'))), (CUP, False, True))
 
     def test_a_new_document_no_one_has_reviewed_is_held_and_deferred(self):
         new_cup = 'http://files.ping-pong.gr/2026-2027/CUP-NEW-2026-27.pdf'

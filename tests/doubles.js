@@ -13,6 +13,11 @@ const root=path.resolve(__dirname,'..');
     g([['a','b'],['x','y']],[['A','B'],['X','Y']],[3,0],{status:'walkover'}),
     g([['b','c'],['x','y']],[['B','C'],['X','Y']],[3,0]),
   ];
+  // A tournament sheet may name the winner without a score; a walkover there has no score either.
+  const named=[g([['a','b'],['x','y']],[['A','B'],['X','Y']],null,{winner:0}),g([['x','y'],['a','b']],[['X','Y'],['A','B']],null,{winner:0}),
+    g([['a','b'],['x','y']],[['A','B'],['X','Y']],null,{winner:0,status:'walkover'})];
+  assert.deepEqual(named.map(C.doublesWinner),[0,0,0]);assert.equal(C.doublesWinner(games[3]),1);
+  const w=C.doublesRecord(named,'a');assert.deepEqual([w.played,w.wins,w.losses],[2,1,1],'A result without a score still counts');
   const r=C.doublesRecord(games,'a',{name:id=>({b:'ΒΗΤΑ'})[id]||id});
   assert.deepEqual([r.played,r.wins,r.losses],[4,3,1],'Either side and either seat; a walkover and other people’s games count nowhere');
   assert.deepEqual(r.partners,[{id:'',name:'Παπάς',wins:2,losses:0},{id:'b',name:'ΒΗΤΑ',wins:1,losses:1}],'An unlinked partner is told apart by the printed name, accents aside');

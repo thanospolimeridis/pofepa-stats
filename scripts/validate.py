@@ -4,6 +4,8 @@ import math
 import re
 from urllib.parse import urlparse
 
+import doubles
+
 # A published schedule line with a dash or a row of X's (Latin "XXX" or Greek
 # "ΧΧΧ") opposite a team is a bye: it keeps the text as printed and has no
 # club. Any other team name must contain a letter, which rejects separator
@@ -107,15 +109,23 @@ def validate(data):
     for game in data.get('doubles', []):
         require(game['source'] in indices['sources'] and game['event'] in indices['events'], 'Invalid doubles reference')
         require(date.fromisoformat(game['date']) <= date.fromisoformat(data['coverage']['as_of']), 'Future doubles game')
-        a, b = game['score']
-        require(type(a) is int and type(b) is int and max(a, b) == 3 and 0 <= min(a, b) < 3, 'Invalid doubles score')
+        if game['score'] is not None:
+            a, b = game['score']
+            require(type(a) is int and type(b) is int and max(a, b) == 3 and 0 <= min(a, b) < 3, 'Invalid doubles score')
+        require((game['score'] is None) == (game.get('winner') in (0, 1)) and game.get('status', 'walkover') == 'walkover'
+                and not (game['score'] and 'status' in game), 'Doubles game without one clear outcome')
+        # A workbook game has its row; a tournament game its category, stage and page.
+        require(('row' in game) != ('category' in game) and (game['score'] is not None or 'category' in game), 'Invalid doubles source')
+        if 'category' in game:
+            require(game['category'] in doubles.CATEGORIES and game['stage'] in doubles.STAGES
+                    and (game['stage'] == 'group') == bool(game.get('group')) and game['order'] > 0, 'Invalid doubles stage')
         require(all(len(game[k]) == 2 and all(len(side) == 2 for side in game[k]) for k in ('names', 'players', 'links')), 'Doubles need two pairs')
         require(all(name for side in game['names'] for name in side), 'Doubles game without a name')
         linked = [pid for side in game['players'] for pid in side if pid]
         require(len(set(linked)) == len(linked) and all(p in indices['players'] and not p.startswith('u-') for p in linked), 'Invalid doubles athletes')
         require(all(bool(pid) == bool(how) for ids, hows in zip(game['players'], game['links']) for pid, how in zip(ids, hows)), 'Doubles link without its reason')
         require(all(not c or c in indices['clubs'] for c in game['clubs']), 'Invalid doubles clubs')
-        require(bool(game['evidence']) and all(e['source'] in indices['sources'] and e['row'] > 0 for e in game['evidence']), 'Missing doubles evidence')
+        require(bool(game['evidence']) and all(e['source'] in indices['sources'] and e.get('row', e.get('page', 0)) > 0 for e in game['evidence']), 'Missing doubles evidence')
     if 'doubles' in data:
         require(len({g['id'] for g in data['doubles']} | indices['matches']) == len(data['doubles']) + len(data['matches']), 'Duplicate IDs: doubles')
         require(data['coverage'].get('doubles') == len(data['doubles']), 'Coverage mismatch: doubles')

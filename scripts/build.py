@@ -319,7 +319,7 @@ def build():
     for bucket, records in shards.items():
         save(records, dist / f'data/players-{bucket:03}.json.gz')
     for event in data['events']:
-        event['match_count'] = len(event_matches[event['id']]) if event['kind'] == 'singles' else sum(f['event'] == event['id'] for f in data['fixtures'])
+        event['match_count'] = len(event_matches[event['id']]) if event['kind'] == 'singles' else doubles_count[event['id']] if event['kind'] == 'doubles' else sum(f['event'] == event['id'] for f in data['fixtures'])
         if doubles_count[event['id']]:
             event['doubles_count'] = doubles_count[event['id']]
         if event['kind'] == 'singles':

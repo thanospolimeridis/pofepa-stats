@@ -3735,6 +3735,41 @@ p.me-points{
 .doubles-partners th:last-child{
   text-align:right
 }
+.doubles-stage{
+  margin-bottom:24px
+}
+.doubles-stage h3{
+  margin:0 0 10px;
+  font-size:16px
+}
+.doubles-games{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));
+  gap:10px
+}
+.doubles-game{
+  padding:6px 14px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--paper);
+  font-size:14px
+}
+/* A result without a printed score holds a word, so its chip is as wide as the word. */
+.doubles-game .pair,.doubles-table .pair{
+  grid-template-columns:minmax(0,1fr) minmax(34px,auto)
+}
+.doubles-game .set-score,.doubles-table .set-score{
+  padding:0 8px;
+  white-space:nowrap
+}
+.doubles-game .set-score:empty,.doubles-table .set-score:empty{
+  background:none
+}
+.doubles-meta{
+  margin:0 0 18px;
+  color:var(--muted);
+  font-size:14px
+}
 .fixture-rubber-list td.won a{
   font-weight:750
 }

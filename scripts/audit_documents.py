@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+import doubles
 from collect import Cache, uid
 from dataset import load
 from reviewed_documents import extract_document, fixture_digest
@@ -26,7 +27,14 @@ def audit(directory=ROOT / 'capture'):
         if fixture_digest(parsed) != fixture_digest(committed) or cache.sources[sid]['sha256'] != review['sha256']:
             raise ValueError(f"Document audit failed: {review['url']}")
         count+=len(parsed)
-    print(f'Verified {len(reviews)} source hashes and replayed {count:,} reviewed document results.')
+    events={e['id']:e for e in data['events'] if e['kind']!='doubles'}
+    games=doubles.import_reviews(cache,events,{p['id']:p for p in data['players']})
+    held={g['id']:g for g in data['doubles'] if 'category' in g}
+    if len(held)!=len(games) or any(held.get(g['id'])!=g for g in games):
+        raise ValueError('Reviewed doubles tournaments differ from the catalog')
+    if {e['id'] for e in data['events']}!=set(events):
+        raise ValueError('Doubles tournaments without a reviewed document')
+    print(f'Verified {len(reviews)} source hashes and replayed {count:,} reviewed document results; {len(games):,} tournament doubles match their reviewed documents.')
 
 
 if __name__ == '__main__':

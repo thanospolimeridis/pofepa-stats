@@ -928,6 +928,9 @@
 {"id":"e-2882288881e65452","name":"Πίνακας αποτελεσμάτων · 2043880_orig.jpg","season":"2007-2008","kind":"fixtures","sources":["s-2882288881e65452"]}
 {"id":"e-8b841dedaee9155e","name":"Πίνακας αποτελεσμάτων · 7039928_orig.jpg","season":"2007-2008","kind":"fixtures","sources":["s-8b841dedaee9155e"]}
 {"id":"e-94506e26eccac426","name":"Πίνακας αποτελεσμάτων · 6537061_orig.jpg","season":"2007-2008","kind":"fixtures","sources":["s-94506e26eccac426"]}
+{"id":"e-427c6edde8b32224","name":"6η ΦΙΛΙΚΗ ΣΥΝΑΝΤΗΣΗ ΔΙΠΛΩΝ 2012-2013","season":"2012-2013","region":"south","regions":["south"],"kind":"doubles","sources":["s-427c6edde8b32224"],"competition_region":"attica-south"}
+{"id":"e-a5938000b3cb3cb0","name":"7η ΦΙΛΙΚΗ ΣΥΝΑΝΤΗΣΗ ΔΙΠΛΩΝ 2013-2014","season":"2013-2014","region":"south","regions":["south"],"kind":"doubles","sources":["s-a5938000b3cb3cb0"],"competition_region":"attica-south"}
+{"id":"e-1416e25659ac683a","name":"1η ΦΙΛΙΚΗ ΣΥΝΑΝΤΗΣΗ ΔΙΠΛΩΝ Β. ΕΛΛΑΔΑΣ 2013-2014","season":"2013-2014","region":"north","regions":["north"],"kind":"doubles","sources":["s-1416e25659ac683a"],"competition_region":"central-macedonia"}
 {"id":"e-0ccbf9090b2daa8b","name":"Α2 ΚΑΤΗΓΟΡΙΑ ΑΤΤΙΚΗΣ 2026-2027 · Φύλλα αγώνων","season":"2026-2027","kind":"singles","region":"national","regions":["national"],"sources":["s-0ec1cd225cef335c"]}
 {"id":"e-545732b054493ab6","name":"Δ ΚΑΤΗΓΟΡΙΑ (Α' όμιλος) ΑΤΤΙΚΗΣ 2026-2027 · Φύλλα αγώνων","season":"2026-2027","kind":"singles","region":"national","regions":["national"],"sources":["s-d6a35b380d113fb6"]}
 {"id":"e-60d876190e65b5e3","name":"Ε ΚΑΤΗΓΟΡΙΑ (Β' όμιλος) ΑΤΤΙΚΗΣ 2026-2027 · Φύλλα αγώνων","season":"2026-2027","kind":"singles","region":"national","regions":["national"],"sources":["s-35038a3ca0c4b68a"]}

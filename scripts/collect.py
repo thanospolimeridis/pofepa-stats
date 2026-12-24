@@ -24,7 +24,7 @@ from season_sources import EXTRA_SOURCES, content_links, seasons, with_extras
 from competition_regions import regional_links
 from reviewed_documents import extract_document
 from validate import VOIDING, bye
-from doubles import split as split_doubles
+from doubles import import_reviews as doubles_tournaments, reviews as doubles_reviews, split as split_doubles
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://www.pofepa.gr/"
@@ -774,7 +774,8 @@ def collect(cache, as_of):
             matches.append(match)
             records_by_fingerprint[fingerprint].append(match)
 
-    visited = set()
+    # A reviewed doubles tournament has its own reader, should a season page ever link it.
+    visited = {document["url"] for document in doubles_reviews()}
     deferred = []
     document_reviews = []
     season_inventory = []
@@ -828,6 +829,7 @@ def collect(cache, as_of):
 
     deferred = order_deferred(deferred)
     matches, games = split_doubles(matches, list(players.values()), snapshots)
+    games += doubles_tournaments(cache, events, players)
     referenced_players = {m[p] for m in matches for p in ("p1", "p2")}
     players = {pid: p for pid, p in players.items() if not p["provisional"] or pid in referenced_players}
     for table in (matches, games):

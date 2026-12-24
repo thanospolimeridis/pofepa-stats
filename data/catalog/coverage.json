@@ -147,7 +147,7 @@
  "fixtures": 20857,
  "reported_fixtures": 17850,
  "ranking_rows": 751602,
- "events": 941,
+ "events": 944,
  "match_date_min": "2011-10-26",
  "match_date_max": "2026-11-30",
  "excluded_rows": {
@@ -24810,5 +24810,5 @@
    }
   ]
  },
- "doubles": 943
+ "doubles": 1561
 }

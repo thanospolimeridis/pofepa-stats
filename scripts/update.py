@@ -42,7 +42,7 @@ or, when the catalog no longer records those sources, sets it aside in
 
 Some changes wait for a person instead of stopping the rest:
 
-- a new version of a reviewed PDF or image (data/document-reviews.json pins
+- a new version of a reviewed PDF or image (data/document-reviews.json and data/doubles-reviews.json pin
   each to its SHA-256) is held in capture/held/ for a fresh visual review;
 - a competition page whose fixture rows now name other teams (fixture ids
   are positional, so a row was inserted, removed or renamed), or that no longer
@@ -325,7 +325,7 @@ def check(cache_dir, staging, newest_seasons=2, deep=False, catalog=None):
     base, live = Cache(cache_dir, offline=True), Cache(overlay)
     report = {'checked_at': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'seasons': [],
               'changes': [], 'unavailable': [], 'unread': [], 'requests': 0, 'downloads': 0}
-    reviewed = {r['url'] for r in json.loads((ROOT / 'data/document-reviews.json').read_text())}
+    reviewed = {r['url'] for name in ('document-reviews.json', 'doubles-reviews.json') for r in json.loads((ROOT / 'data' / name).read_text())}
 
     def cached(url, filename=None):
         try:

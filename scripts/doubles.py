@@ -7,17 +7,35 @@ its pair is no athlete, so collect.py moves it from `matches` to `doubles`:
     id, date, event, region, regions, score, clubs, source, row, evidence   as for a singles match
     names     [[a, b], [c, d]]: each athlete as printed
     players   the same shape: the athlete's id, or '' when the evidence does not point to one person
-    links     the same shape: how each athlete was linked (TEAM or SEASON), or ''
+    links     the same shape: how each athlete was linked (TEAM, SEASON or LISTED), or ''
     printed   both name cells as the source has them
     pairs     the provisional ids these cells had as "athletes", so an old address still leads somewhere
+
+The federation's doubles tournaments are PDFs of group tables and brackets, read once and
+reviewed page by page: data/doubles-reviews.json holds what they say, pinned to their
+bytes, and import_reviews() adds them. Such a game has no row and no cells, but:
+
+    category  men, women, mixed, random (partners drawn) or open (partners chosen, one category)
+    stage     group, preliminary, last32, last16, quarter, semi or final; `group` names the group
+    order     its place in the document
+    score     null when the source names only the winner, or for a walkover
+    winner    the side that won, 0 or 1, when there is no score
+    status    walkover, when the game was not played
 """
 from collections import defaultdict
 from difflib import SequenceMatcher
+import hashlib
+import json
+from pathlib import Path
 import re
+
+REVIEWS = Path(__file__).resolve().parents[1] / 'data/doubles-reviews.json'
+CATEGORIES = ('men', 'women', 'mixed', 'random', 'open')
+STAGES = ('group', 'preliminary', 'last32', 'last16', 'quarter', 'semi', 'final')
 
 # A slash inside a shortened first name (ΚΩΝ/ΝΟΣ, ΑΛΕΞ/ΔΡΟΣ) separates no athletes.
 SHORTENED = re.compile(r'\b(ΚΩΝ|ΑΛΕΞ)/(?=(?:Ν?ΔΡΟΣ|ΡΟΣ|ΝΟΣ|ΝΤΙΝΟΣ|ΛΗΣ))')
-TEAM, SEASON = 'surname_in_team', 'surname_in_season'
+TEAM, SEASON, LISTED = 'surname_in_team', 'surname_in_season', 'entry_list'
 
 
 def key(text):
@@ -49,15 +67,28 @@ def is_doubles(match):
     return all(pid.startswith('u-') for pid in (match['p1'], match['p2'])) and all(map(pair, match['names']))
 
 
+def outcome(game):
+    """[a, b] of a game: its score, else who won, and whether it was played."""
+    if game.get('score'):
+        return game['score']
+    marks = ['walkover', ''] if game.get('status') == 'walkover' else ['won', 'lost']
+    return marks if game['winner'] == 0 else marks[::-1]
+
+
 def as_row(game):
-    """A doubles game in the shape of the singles row it was read from, for checks that count source rows."""
-    return {**game, 'names': game.get('printed') or [' / '.join(side) for side in game['names']],
+    """A doubles game in the shape of the singles row it was read from, for checks that compare results."""
+    return {**game, 'score': outcome(game), 'names': game.get('printed') or [' / '.join(side) for side in game['names']],
             'p1': (game.get('pairs') or ['u-', 'u-'])[0], 'p2': (game.get('pairs') or ['u-', 'u-'])[1]}
 
 
 def rows(data):
-    """Every individual result of a catalog, singles and doubles, as source rows."""
+    """Every individual result of a catalog, singles and doubles, in one shape."""
     return [*data['matches'], *map(as_row, data.get('doubles', []))]
+
+
+def workbook_rows(data):
+    """The doubles games read from a workbook row, in the shape of that row."""
+    return [as_row(game) for game in data.get('doubles', []) if 'row' in game]
 
 
 def words(name):
@@ -159,3 +190,54 @@ def split(matches, players, snapshots):
                       'links': how, 'score': m['score'], 'clubs': m['clubs'], 'printed': m['names'], 'pairs': [m['p1'], m['p2']],
                       **{k: m[k] for k in ('source', 'row', 'evidence')}})
     return singles, games
+
+
+def reviews():
+    return json.loads(REVIEWS.read_text()) if REVIEWS.exists() else []
+
+
+def import_reviews(cache, events, players, documents=None):
+    """The games of the reviewed doubles tournaments; adds the events that only they have.
+
+    `events` and `players` map ids to records. A changed document, an unknown athlete or
+    one whose surname is neither the printed one nor the entry list's stops the collection.
+    """
+    from collect import uid
+    games = []
+    for document in reviews() if documents is None else documents:
+        url = document['url']
+        sid, path = cache.get(url)
+        if hashlib.sha256(path.read_bytes()).hexdigest() != document['sha256']:
+            raise ValueError(f'Reviewed doubles document changed: {url}')
+        eid = document.get('event') or uid('e-', url)
+        if 'event' not in document:
+            events[eid] = {'id': eid, 'name': document['name'], 'season': document['season'], 'region': document['region'],
+                           'regions': [document['region']], 'kind': 'doubles', 'sources': [sid],
+                           'competition_region': document['competition_region']}
+        elif eid not in events:
+            raise ValueError(f'Reviewed doubles belong to an unknown competition: {url}')
+        event, order = events[eid], 0
+        for category in document['categories']:
+            pairs = category['pairs']
+            for pair_ in pairs:
+                for name, listed, pid, how in zip(pair_['names'], pair_.get('listed', ['', '']), pair_['players'], pair_['links']):
+                    if bool(pid) != bool(how):
+                        raise ValueError(f'Doubles link without its reason: {name} in {url}')
+                    if pid and (pid not in players or not any(
+                            SequenceMatcher(None, words(text)[0], words(known)[0]).ratio() >= .8
+                            for text in filter(None, (name, listed)) for known in (players[pid]['name'], *players[pid].get('aliases', [])))):
+                        raise ValueError(f'Reviewed doubles name another athlete: {name} is not {pid} in {url}')
+            blocks = [('group', g['group'], g) for g in category['groups']] + [(k['round'], '', k) for k in category['knockout']]
+            for stage, group, block in blocks:
+                for number, game in enumerate(block['games'], 1):
+                    order += 1
+                    sides = [pairs[i] for i in game['pairs']]
+                    page = game.get('page', block['page'])
+                    games.append({
+                        'id': uid('d-', f"{url}:{category['category']}:{stage}{group}:{number}"), 'date': category['date'], 'event': eid,
+                        'region': event['region'], 'regions': event['regions'], 'category': category['category'], 'stage': stage,
+                        **({'group': group} if group else {}), 'order': order,
+                        'names': [s['names'] for s in sides], 'players': [s['players'] for s in sides], 'links': [s['links'] for s in sides],
+                        'score': game.get('score'), **{k: game[k] for k in ('winner', 'status') if k in game}, 'clubs': ['', ''],
+                        'source': sid, 'evidence': [{'source': sid, 'page': page}]})
+    return games

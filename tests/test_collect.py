@@ -67,6 +67,7 @@ class CollectCase(unittest.TestCase):
         with mock.patch.object(collect, 'workbook_inventory', return_value=inventory), \
              mock.patch.object(collect, 'open_book', side_effect=lambda path: by_name[path.name]), \
              mock.patch.object(collect, 'seasons', return_value=list(seasons)), \
+             mock.patch.object(collect, 'doubles_tournaments', return_value=[]), \
              mock.patch('import_match_sheets.import_reviews'):  # replaying the reviews needs the real catalog
             return collect.collect(self, date(2026, 11, 26))
 
