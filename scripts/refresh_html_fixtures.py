@@ -7,7 +7,8 @@ beside the score (score_text) is added, updated or dropped in place. New fixture
 score changed, are taken from the parser. A fixture that carries match-sheet
 results, or that a review or availability record cites, is never changed or
 dropped. Bye lines (a dash or a row of X's opposite a team) keep no club. Rounds
-whose columns do not align are listed again under coverage. Held match sheets
+whose columns do not align, and pages that print results the parser does not read,
+are listed again under coverage. Held match sheets
 are re-pointed to the one fixture that links them, and sheet coverage is
 recomputed. Repeated runs change nothing.
 """
@@ -15,7 +16,8 @@ import argparse
 import json
 from pathlib import Path
 
-from collect import Cache, order_deferred, parse_fixture_tables, uid, unaligned_rounds
+from collect import (PAGE_REASONS, Cache, order_deferred, parse_fixture_tables, uid, unaligned_rounds,
+                     unread_page, unread_results)
 from dataset import load, save
 from import_match_sheets import ISSUES, MANIFEST, UNAVAILABLE, import_reviews
 from validate import bye, validate
@@ -55,7 +57,8 @@ def refresh(data, cache, issues):
         _, path = cache.get(url)
         skipped = []
         parsed = parse_fixture_tables(path.read_text(), event['sources'][0], url, event['id'], skipped)
-        rounds.extend(unaligned_rounds(event['name'], url, skipped))
+        rounds.extend(unaligned_rounds(event['name'], url, skipped)
+                      + unread_page(event['name'], url, unread_results(path.read_text(), parsed, skipped)))
         old = {f['id']: f for f in data['fixtures'] if f['event'] == event['id']}
         rows, ids = [], {f['id'] for f in parsed}
         for gone in set(old) - ids:
@@ -108,7 +111,7 @@ def refresh(data, cache, issues):
     referenced.update(row[3] for snapshot in data['snapshots'] for row in snapshot['rows'])
     data['clubs'] = [c for cid, c in clubs.items() if cid in referenced]
     data['coverage'].update(fixtures=len(fixtures), reported_fixtures=sum(f['status'] == 'reported' for f in fixtures))
-    data['coverage']['deferred'] = order_deferred([d for d in data['coverage']['deferred'] if d['reason'] != 'unaligned_round'] + rounds)
+    data['coverage']['deferred'] = order_deferred([d for d in data['coverage']['deferred'] if d['reason'] not in PAGE_REASONS] + rounds)
     import_reviews(data, cache, reviews=reviews, issues=issues, unavailable=unavailable)
     validate(data)
     return summary

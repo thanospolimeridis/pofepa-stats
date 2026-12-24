@@ -1513,7 +1513,7 @@ window.pofepaReady = (async () => {
         L('Σελίδες και αγωνιστικές που χρειάζονται ξεχωριστή εισαγωγή','Pages and rounds needing separate ingestion')} (${
         c.deferred.length})</summary>${
         table([L('Πηγή','Source'),L('Αιτία','Reason')],c.deferred.map(d=>`<tr><td>${external(d.url,d.label)}</td><td>${
-          E(d.reason)}${d.reason==='unaligned_round'?' · '+num(d.printed_results)+' '+L('αποτελέσματα στη σελίδα','results printed'):''}</td></tr>`).join(''))}</details>`;
+          E(d.reason)}${d.printed_results!==undefined?' · '+num(d.printed_results)+' '+L('αποτελέσματα στη σελίδα','results printed'):''}</td></tr>`).join(''))}</details>`;
   }
   function about(){
     return aboutBase()+matchSheetCoverage()+documentReviews()+`<section class="panel panel-pad"><h2>${

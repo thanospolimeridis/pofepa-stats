@@ -764,6 +764,15 @@ class MainEntryTests(Repositories):
         self.assertEqual(status['message'], 'Nothing new on pofepa.gr. Could not fetch: 1 (gone.html).')
         self.assertFalse(status['retry'])  # a missing page will not come back by trying again
 
+    def test_a_page_the_parser_does_not_read_in_full_joins_the_message(self):
+        line = ('  Not read: 2026-2027 · ΑΝΑΤΟΛΙΚΗ ΜΑΚΕΔΟΝΙΑ prints 15 result(s) the parser does not read '
+                '(https://www.pofepa.gr/2026-27-a-mak-d.html)\n')
+        Job.answers['scripts/update.py'] = lambda job, args: (0, line + 'Nothing new to apply.\n')
+        code, status = self.enter()
+        self.assertEqual(code, 0)
+        self.assertEqual(status['message'], 'Nothing new on pofepa.gr. Needs a parser fix, results are missing: 1 page(s) '
+                                            '(2026-2027 · ΑΝΑΤΟΛΙΚΗ ΜΑΚΕΔΟΝΙΑ prints 15 result(s)).')
+
     def record(self, started, **fields):
         (self.dir / 'logs').mkdir(exist_ok=True)
         status = {'started': started.isoformat(timespec='seconds'), 'dry_run': False, 'retry': False, **fields}

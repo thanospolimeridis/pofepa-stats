@@ -148,6 +148,11 @@ def held_documents(output):
     return re.findall(r'^  (?:Document )?(.+?) \((?:changed|new); held', output, re.M)
 
 
+def unread_pages(output):
+    """Competition pages that print results the parser does not read, as update.py names them."""
+    return re.findall(r'^  Not read: (.+? prints \d+ result\(s\)) the parser', output, re.M)
+
+
 def fixture_line(output):
     found = re.findall(r'^Team fixtures: (.+)\.$', output, re.M)
     return found[-1] if found else None
@@ -545,7 +550,7 @@ def run(job, status):
     result = job.run(*update, '--check' if job.dry_run else '--commit', check=False, timeout=3600)
     output = result.stdout + result.stderr
     fixtures = fixture_line(output)
-    status.update(held=held_documents(output), fixtures=fixtures, unfetched=unfetched(output))
+    status.update(held=held_documents(output), unread=unread_pages(output), fixtures=fixtures, unfetched=unfetched(output))
     if result.returncode not in ((0, 3) if job.dry_run else (0,)):
         lines = [line for line in output.splitlines() if line.strip()]
         # Its own reason, not a warning some library printed after it.
@@ -673,6 +678,10 @@ def main_entry(args):
     held = status.get('held') or []
     if held:
         message += f' Held for a person: {len(held)} ({"; ".join(held[:3])}{"; …" if len(held) > 3 else ""}).'
+    unread = status.get('unread') or []
+    if unread:
+        message += (f' Needs a parser fix, results are missing: {len(unread)} page(s) '
+                    f'({"; ".join(unread[:3])}{"; …" if len(unread) > 3 else ""}).')
     missed = status.pop('unfetched', None) or []
     if missed:
         names = [url.rstrip('/').rsplit('/', 1)[-1] for url, _ in missed]

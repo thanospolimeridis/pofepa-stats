@@ -266,6 +266,19 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(len(self.staged()), 1)
         self.assertEqual(json.loads((self.staging / 'report.json').read_text())['requests'], report['requests'])
 
+    def test_results_in_an_unknown_layout_are_named_on_every_run(self):
+        # A result the parser does not read is no change to what it reads, so without
+        # this the page would look the same for ever (East Macedonia, autumn 2026).
+        unknown = '<h2>Αποτελέσματα</h2><table><tr><td>Α</td><td>Β</td><td>5-1</td></tr><tr><td>Γ</td><td>Δ</td><td>5-2</td></tr></table>'
+        self.site[LEAGUE] = self.site[LEAGUE] + unknown
+        for _ in range(2):
+            report = self.check()
+            self.assertEqual([(u['url'], u['count']) for u in report['unread']], [(LEAGUE, 2)])
+            self.assertRegex(update.describe(report), r'(?m)^  Not read: 2026-2027 · .+ prints 2 result\(s\) the parser does not read')
+            name = collect.uid('', LEAGUE) + '.html'
+            (self.cache / name).write_text(self.site[LEAGUE])  # the second run finds the page unchanged
+        self.assertEqual(report['changes'], [])
+
     def test_a_new_document_no_one_has_reviewed_is_held_and_deferred(self):
         new_cup = 'http://files.ping-pong.gr/2026-2027/CUP-NEW-2026-27.pdf'
         self.site[SEASON] = season_page([(LEAGUE, 'Α1'), (CUP, 'Κύπελλο'), (new_cup, 'Νέο Κύπελλο')])

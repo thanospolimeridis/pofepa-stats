@@ -2,10 +2,12 @@
 from pathlib import Path
 import sys
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from collect import order_deferred, parse_fixture_tables, unaligned_rounds
+import collect
+from collect import order_deferred, parse_fixture_tables, unaligned_rounds, unread_results
 from validate import bye, fixture_side_ok
 
 URL = 'https://www.pofepa.gr/league.html'
@@ -101,6 +103,74 @@ class NestedFixtureTableTests(unittest.TestCase):
         # A cell with its own text is not expanded, so its parts cannot shift columns.
         mixed = HOME_BESIDE_NESTED.replace('<div><div class="wsite-multicol">', '<div>Σημείωση<div class="wsite-multicol">')
         self.assertEqual(results(mixed), [])
+
+
+HEADED = '''<h2>1η Αγωνιστική (1/11/2026)</h2><table>
+<tr><td>Ομάδα Α</td><td>Ομάδα Χ</td><td>Τόπος</td><td>Αποτέλεσμα</td></tr>
+<tr><td>ΑΕΤΟΙ</td><td>ΚΕΝΤΑΥΡΟΙ</td><td>ΚΟΜΟΤΗΝΗ</td><td><a href="/FA26-27/AET-KEN.jpg">5-0</a></td></tr>
+<tr><td>ΜΑΧΗΤΕΣ</td><td>ANTTIKES</td><td>ΞΑΝΘΗ</td><td>-</td></tr></table>'''
+PLAYOFF = '''<h2>PLAY OFFs (στις αντίθετες έδρες)</h2><table>
+<tr><td>1η αγωνιστική (17-24/4/2023)</td><td></td><td></td><td></td></tr>
+<tr><td>ΦΟΙΝΙΚΕΣ</td><td>-</td><td>ΒΙΛΛΕΑΡΔΟΥΙΝΟΙ</td><td>5-0</td></tr>
+<tr><td>ΙΦΙΤΟΣ</td><td>-</td><td>ΓΑΛΗΝΗ</td><td>0-5 α/α</td></tr></table>'''
+
+
+class RoundTableLayoutTests(unittest.TestCase):
+    def test_the_result_is_read_under_its_own_heading_and_never_the_venue(self):
+        played, open_ = parse_fixture_tables(HEADED, 'source', URL, 'event')
+        self.assertEqual((played['home'], played['away'], played['score'], played['schedule_note']), ('ΑΕΤΟΙ', 'ΚΕΝΤΑΥΡΟΙ', [5, 0], ''))
+        self.assertEqual(played['sheet_url'], 'https://www.pofepa.gr/FA26-27/AET-KEN.jpg')
+        self.assertEqual((open_['score'], open_['schedule_note']), (None, 'ΞΑΝΘΗ'), 'an open fixture keeps its venue')
+        self.assertEqual([f['row'] for f in (played, open_)], [2, 3], 'the heading keeps its row number, so ids do not move')
+
+    def test_a_play_off_puts_a_dash_between_the_teams_under_a_row_naming_the_round(self):
+        rows = parse_fixture_tables(PLAYOFF, 'source', URL, 'event')
+        self.assertEqual([(f['home'], f['away'], f['score']) for f in rows], [('ΦΟΙΝΙΚΕΣ', 'ΒΙΛΛΕΑΡΔΟΥΙΝΟΙ', [5, 0]), ('ΙΦΙΤΟΣ', 'ΓΑΛΗΝΗ', [0, 5])])
+        self.assertEqual({f['round'] for f in rows}, {'PLAY OFFs · 1η αγωνιστική (17-24/4/2023)'})
+        self.assertEqual(rows[1]['score_text'], '0-5 α/α')
+
+    def test_a_round_is_also_headed_first_or_second_leg(self):
+        page = '<h2>{}</h2><table><tr><td>Α</td><td>Β</td><td>5-1</td></tr><tr><td>Γ</td><td>Δ</td><td>10/1. ΙΩΑΝΝΙΝΑ</td></tr></table>'
+        self.assertEqual(results(page.format('1ος Γύρος (ΙΩΑΝΝΙΝΑ 15/11/2026)')), [('Α', 'Β', [5, 1]), ('Γ', 'Δ', None)])
+        self.assertEqual(results(page.format('Χορηγοί')), [])
+
+    def test_a_sheet_link_after_an_invisible_character_is_kept(self):
+        page = ('<h2>1η Αγωνιστική</h2><table><tr><td>Α<br>Β</td><td>-<br>-</td><td>Γ<br>Δ</td>'
+                '<td><a href="/FA/A-G.jpg">\u200b5-4</a><br><a href="/FA/B-D.jpg">5-0</a></td></tr></table>')
+        self.assertEqual([f['sheet_url'] for f in parse_fixture_tables(page, 'source', URL, 'event')],
+                         ['https://www.pofepa.gr/FA/A-G.jpg', 'https://www.pofepa.gr/FA/B-D.jpg'])
+
+
+class UnreadResultTests(unittest.TestCase):
+    def unread(self, page):
+        skipped = []
+        return unread_results(page, parse_fixture_tables(page, 'source', URL, 'event', skipped), skipped)
+
+    def test_a_page_read_in_full_has_none(self):
+        for page in (HEADED, PLAYOFF, HOME_BESIDE_NESTED, HOME_AND_DASH_BESIDE_NESTED):
+            self.assertEqual(self.unread(page), 0)
+
+    def test_an_unknown_layout_is_counted_but_dates_and_misaligned_rounds_are_not(self):
+        self.assertEqual(self.unread(HEADED.replace('1η Αγωνιστική (1/11/2026)', 'Αποτελέσματα')), 1)
+        dates = '<h2>Χ</h2><table><tr><td>7-8/11/2026</td><td>10-16/2/2025</td><td>12:30</td><td>2022-23</td></tr></table>'
+        self.assertEqual(self.unread(dates), 0)
+        skipped_round = '<h2>1η Αγωνιστική</h2><table><tr><td>Α<br>Β</td><td>-<br>-</td><td>Γ</td><td>5-4<br>5-0</td></tr></table>'
+        self.assertEqual(self.unread(skipped_round), 0, 'already listed as an unaligned round')
+
+
+class ReviewedAlignmentTests(unittest.TestCase):
+    PAGE = ('<h2>1η Αγωνιστική</h2><table><tr><td>Α Β<br>Γ</td><td>-<br>-<br>-</td><td>Δ<br>Ε<br>Ζ</td>'
+            '<td>5-4<br>[pic]<br>5-0<br>-</td></tr></table>')
+
+    def read(self, page, home):
+        entry = {URL: [{'table': 0, 'home': home, 'away': ['Δ', 'Ε', 'Ζ']}]}
+        with mock.patch.dict(collect.ROUND_ALIGNMENTS, entry):
+            return results(page)
+
+    def test_the_entry_only_adds_line_breaks_to_the_printed_text(self):
+        self.assertEqual(self.read(self.PAGE, ['Α', 'Β', 'Γ']), [('Α', 'Δ', [5, 4]), ('Β', 'Ε', [5, 0]), ('Γ', 'Ζ', None)])
+        self.assertEqual(self.read(self.PAGE, ['Α', 'Χ', 'Γ']), [], 'a name the page does not print')
+        self.assertEqual(self.read(self.PAGE.replace('5-0', '5-0<br>5-1'), ['Α', 'Β', 'Γ']), [], 'one result too many')
 
 
 class FixtureTeamValidationTests(unittest.TestCase):

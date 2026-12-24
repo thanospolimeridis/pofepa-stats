@@ -58,7 +58,9 @@ Some changes wait for a person instead of stopping the rest:
   period (scripts/data_guard.py compares by content, not by id), is listed in
   its log and commit, so the weekly job does not publish it unreviewed.
 
-Each held item is reported on every run until it is dealt with. Individual
+Each held item is reported on every run until it is dealt with. So is a
+competition page that prints more results than the parser reads from it: a
+layout it does not know would otherwise look like no change. Individual
 match sheets are not transcribed: new sheet links become pending reviews.
 Publishing stays a release (README, "Deployment").
 """
@@ -88,7 +90,7 @@ from bs4 import BeautifulSoup
 from catalog_delta import Conflict, merge, summary, unordered
 import data_guard
 from collect import (BASE, FETCH_ERRORS, RANKINGS, Cache, OverlayCache, SourceUnavailable, DecisionNeedsReview, clean,
-                     parse_fixture_tables, unmarked,
+                     parse_fixture_tables, unmarked, unread_results,
                      safe_url, sha, uid, write_atomic)
 from competition_regions import manifest, regional_links, write_manifest
 from dataset import load, save
@@ -146,7 +148,7 @@ def page_view(path, url):
     title = clean(page.title.get_text()).split(' - ΠΑΝΕΛ')[0] if page.title else ''
     skipped = []
     fixtures = parse_fixture_tables(html, uid('s-', url), url, uid('e-', url), skipped)
-    return {'title': title, 'fixtures': fixtures, 'skipped': skipped}
+    return {'title': title, 'fixtures': fixtures, 'skipped': skipped, 'unread': unread_results(html, fixtures, skipped)}
 
 
 def same_teams(a, b):
@@ -322,7 +324,7 @@ def check(cache_dir, staging, newest_seasons=2, deep=False, catalog=None):
     overlay.mkdir(parents=True)
     base, live = Cache(cache_dir, offline=True), Cache(overlay)
     report = {'checked_at': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'seasons': [],
-              'changes': [], 'unavailable': [], 'requests': 0, 'downloads': 0}
+              'changes': [], 'unavailable': [], 'unread': [], 'requests': 0, 'downloads': 0}
     reviewed = {r['url'] for r in json.loads((ROOT / 'data/document-reviews.json').read_text())}
 
     def cached(url, filename=None):
@@ -422,7 +424,11 @@ def check(cache_dir, staging, newest_seasons=2, deep=False, catalog=None):
                 change('page', url, f'{season} · {label}', old, season=season, fixtures={},
                        needs_decision=str(error), held=new.name)
                 continue
-            previous = page_view(old, url) if old else {'title': '', 'fixtures': [], 'skipped': []}
+            # Results in a layout the parser does not know would look like no change at
+            # all, so they are named on every run, whether or not the page changed.
+            if after['unread']:
+                report['unread'].append({'url': url, 'label': f'{season} · {after["title"] or label}', 'count': after['unread']})
+            previous = page_view(old, url) if old else {'title': '', 'fixtures': [], 'skipped': [], 'unread': 0}
             if previous == after:
                 discard(new)
                 continue
@@ -595,6 +601,8 @@ def describe(report):
             lines.append(f'  Document {item["label"]} ({state}; held for a {"new " if state == "changed" else ""}visual review)')
         else:
             lines.append(f'  {item["kind"].title()} {item["label"]} ({state})')
+    for item in report.get('unread', []):
+        lines.append(f'  Not read: {item["label"]} prints {item["count"]} result(s) the parser does not read ({item["url"]})')
     for item in report['unavailable']:
         lines.append(f'  Could not fetch {item["url"]}: {item["detail"]}')
     if report.get('waiting'):

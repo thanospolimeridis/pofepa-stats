@@ -207,17 +207,25 @@ class DatasetTests(unittest.TestCase):
 
     def test_skipped_rounds_are_listed_and_new_ones_with_results_need_review(self):
         # A parallel-column round that does not align yields no fixtures and is
-        # listed under coverage. These ten print results that are not in the
-        # catalog; a new one must be looked at before this list is extended.
+        # listed under coverage. None of them prints a result: the ten that did are
+        # read through data/round-alignments.json. A new one must be looked at.
         rounds = [d for d in self.data["coverage"]["deferred"] if d["reason"] == "unaligned_round"]
         self.assertEqual(len({(d["url"], d["table"]) for d in rounds}), len(rounds))
         with_results = {(d["url"].rsplit("/", 1)[-1], d["table"]): d["printed_results"] for d in rounds if d["printed_results"]}
-        self.assertEqual(with_results, {
-            ("2010-11-b.html", 0): 5, ("2012-13-a.html", 6): 5, ("2012-13-a.html", 8): 5, ("2012-13-b.html", 5): 5,
-            ("2012-13-b.html", 7): 5, ("2012-13-c2.html", 0): 6, ("2012-13-d-mak.html", 0): 2, ("2012-13-a-mak.html", 3): 2,
-            ("2015-16-b.html", 1): 4, ("2024-2025-e3.html", 9): 7})
+        self.assertEqual(with_results, {})
+        # Nor does any page print results in a layout the parser does not know.
+        self.assertEqual([d["label"] for d in self.data["coverage"]["deferred"] if d["reason"] == "unread_results"], [])
         listed = {(f["source"], f["table"]) for f in self.data["fixtures"] if "table" in f}
         sources = {s["url"]: s["id"] for s in self.data["sources"]}
+        # The reviewed rounds are all in use, and split names other rounds of the page print alone.
+        import json
+        reviewed = json.loads((ROOT / "data/round-alignments.json").read_text())
+        self.assertEqual({(sources[url], item["table"]) for url, items in reviewed.items() for item in items} - listed, set())
+        for url, items in reviewed.items():
+            for item in items:
+                elsewhere = {team for f in self.data["fixtures"] if f["source"] == sources[url] and f.get("table") != item["table"]
+                             for team in (f["home"], f["away"])}
+                self.assertEqual({t.replace(" ", "") for t in item["home"] + item["away"]} - {t.replace(" ", "") for t in elsewhere}, set(), url)
         self.assertFalse([d["label"] for d in rounds if (sources[d["url"]], d["table"]) in listed], "a listed round has no fixtures")
 
     def test_cross_region_results_count_once_and_retain_both_sources(self):

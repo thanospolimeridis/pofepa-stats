@@ -325,6 +325,73 @@ def score_note(result, score):
     return text if RESULT_NOTE.search(''.join(c for c in folded if not unicodedata.combining(c))) else None
 
 
+# Tables without column headings are read as fixtures only under a round heading:
+# "3η Αγωνιστική", "1ος Γύρος", "PLAY OFFs".
+ROUND_HEADING = re.compile(r'ΑΓΩΝΙΣΤΙΚ|\b\d+ΟΣ ΓΥΡΟΣ\b|\bPLAY[ -]?OFF')
+DASHES = ('-', '–', '—')
+PRINTED_SCORE = re.compile(r'(?:\d{1,2}\s*[-–]\s*\d{1,2}|\d\s*:\s*\d)(?:\s*[^\d\s:/.–-].*)?')
+
+# Parallel-column rounds whose page joins two teams on one line, reviewed one round
+# at a time: {page: [{table, home, away, ...}]}, the teams in the order printed.
+ROUND_ALIGNMENTS = json.loads((ROOT / 'data/round-alignments.json').read_text())
+
+
+def reviewed_alignment(url, table_index, home_lines, away_lines, score_lines):
+    """The columns of a misaligned round as reviewed, or None.
+
+    The entry only adds line breaks to what the page prints: its names must be the
+    page's own text, in order, with one printed result for each fixture.
+    """
+    squeezed = lambda values: ''.join(''.join(clean(v).split()) for v in values)
+    results = [line for line in score_lines if clean(MEDIA_LABEL.sub(' ', line))]  # not a photo label on its own line
+    for item in ROUND_ALIGNMENTS.get(url, []):
+        if (item['table'] == table_index and len(item['home']) == len(item['away']) == len(results)
+                and squeezed(item['home']) == squeezed(home_lines) and squeezed(item['away']) == squeezed(away_lines)):
+            return [item['home'], [], item['away'], results]
+    return None
+
+
+def round_columns(rows):
+    """Where a round table without the usual headings prints its teams and result.
+
+    Returns (home, away, result, venue, heading rows, sub-heading). Most print home,
+    away and result. Some head the columns "Ομάδα Α | Ομάδα Χ | Τόπος | Αποτέλεσμα", and
+    play-offs put a dash between the teams, under a row that only names the round.
+    """
+    cells = [[clean(c.get_text(' ')) for c in tr.find_all(['td', 'th'], recursive=False)] for tr in rows]
+    first = [key(c) for c in cells[0]]
+    if 'ΟΜΑΔΑ Α' in first and 'ΟΜΑΔΑ Χ' in first and 'ΑΠΟΤΕΛΕΣΜΑ' in first:
+        return (first.index('ΟΜΑΔΑ Α'), first.index('ΟΜΑΔΑ Χ'), first.index('ΑΠΟΤΕΛΕΣΜΑ'),
+                first.index('ΤΟΠΟΣ') if 'ΤΟΠΟΣ' in first else None, 1, '')
+    titled = 1 if len([c for c in cells[0] if c]) == 1 and 'ΑΓΩΝΙΣΤΙΚ' in first[0] else 0
+    if cells[titled:] and all(len(row) == 4 and row[1] in DASHES for row in cells[titled:]):
+        return 0, 2, 3, None, titled, cells[0][0] if titled else ''
+    return 0, 1, 2, None, 0, ''
+
+
+def printed_results(soup):
+    """How many results the page prints in its tables: lines that are a score, with or without a note."""
+    count = 0
+    for table in BeautifulSoup(str(soup), 'html.parser').find_all('table'):
+        if table.find_parent('table'):
+            continue
+        for node in table.find_all(['br', 'td', 'th', 'tr', 'p', 'div', 'li']):
+            node.insert_before('\n')
+        count += sum(bool(PRINTED_SCORE.fullmatch(clean(line))) for line in re.split(r'\n| {5,}|\xa0{3,}', table.get_text()))
+    return count
+
+
+def unread_results(html, fixtures, skipped):
+    """Results a page prints that are neither fixtures nor in a round already listed as skipped.
+
+    Anything above zero is a layout the parser does not know. It is never silent: the
+    page is listed under coverage and every update names it (scripts/update.py).
+    """
+    soup = BeautifulSoup(html, 'html.parser')
+    read = sum(bool(f['score'] or f.get('original_result')) for f in fixtures) + sum(s['printed_results'] for s in skipped)
+    return max(0, printed_results(soup) - read)
+
+
 def parse_fixture_tables(html, source_id, source_url, event_id, skipped=None):
     """Team fixtures printed on a page. A parallel-column round whose columns do
     not align yields nothing; pass a list as `skipped` to receive one record for
@@ -343,16 +410,21 @@ def parse_fixture_tables(html, source_id, source_url, event_id, skipped=None):
         if "Γηπεδούχος" not in header or "Φιλοξενούμενος" not in header:
             heading = table.find_previous(['h2', 'h3'])
             round_name = clean(heading.get_text(' ')) if heading else ''
-            if len(rows) > 1 and 'ΑΓΩΝΙΣΤΙΚ' in key(round_name):
-                for row_index, tr in enumerate(rows, 1):
+            if len(rows) > 1 and ROUND_HEADING.search(key(round_name)):
+                home_at, away_at, result_at, venue_at, headed, title = round_columns(rows)
+                if title:  # "PLAY OFFs (…)" over "1η αγωνιστική (17-24/4/2023)"
+                    round_name = f"{re.sub(r' *[(].*', '', round_name)} · {title}"
+                for row_index, tr in enumerate(rows, 1):  # heading rows keep their number: ids are positional
                     cells = tr.find_all(['td', 'th'], recursive=False)
-                    if len(cells) < 3:
+                    if row_index <= headed or len(cells) <= max(away_at, result_at):
                         continue
-                    home, away, result = [clean(c.get_text(' ')) for c in cells[:3]]
+                    home, away, result = [clean(cells[i].get_text(' ')) for i in (home_at, away_at, result_at)]
                     if not home or not away:
                         continue
+                    if venue_at is not None and result in ('', *DASHES):
+                        result = clean(cells[venue_at].get_text(' ')) or result
                     score = re.match(r'^(\d+)\s*[-–:]\s*(\d+)(?:\s|$)', result)
-                    links = [urljoin(source_url, a['href']) for a in cells[2].find_all('a', href=True)]
+                    links = [urljoin(source_url, a['href']) for a in cells[result_at].find_all('a', href=True)]
                     fixtures.append({'id': uid('f-', f'{event_id}:{table_index}:{row_index}'), 'event': event_id,
                         'home': home, 'away': away, 'score': [int(score[1]), int(score[2])] if score else None,
                         'status': 'reported' if score else 'scheduled', 'round': round_name,
@@ -371,7 +443,7 @@ def parse_fixture_tables(html, source_id, source_url, event_id, skipped=None):
                 if retain_links:
                     for anchor in copy.find_all('a', href=True):
                         target = urljoin(source_url, anchor['href'])
-                        if safe_url(target) and re.match(r'^\s*\d+\s*[-–:]\s*\d+', anchor.get_text()):
+                        if safe_url(target) and re.match(r'\d+\s*[-–:]\s*\d+', clean(anchor.get_text())):
                             for node in anchor.find_all(string=True):
                                 if re.search(r'\d+\s*[-–:]\s*\d+', str(node)):
                                     node.replace_with(re.sub(r'(\d+\s*[-–:]\s*\d+)', lambda m:m[0]+'[[SHEET:'+target+']]', str(node), count=1))
@@ -414,6 +486,8 @@ def parse_fixture_tables(html, source_id, source_url, event_id, skipped=None):
                 explicit = [lines(cells[offset+i], retain_links=i==3, split_spacing=False) for i in range(4)]
                 if explicit[0] and len({len(col) for col in explicit}) == 1 and all(value in ('-', '–', '—') for value in explicit[1]):
                     columns = explicit
+            if columns is None:
+                columns = reviewed_alignment(source_url, table_index, home_lines, away_lines, score_lines)
             if columns is None:
                 # A column of dashes between team columns is a round. Never guess
                 # which line is missing; report the round so it is not lost silently.
@@ -519,10 +593,18 @@ def unaligned_rounds(title, url, skipped):
              "table": item["table"], "printed_results": item["printed_results"]} for item in skipped]
 
 
+def unread_page(title, url, count):
+    """The coverage record of a page that prints results the parser did not read; none for a page read in full."""
+    return [{"label": title, "url": url, "reason": "unread_results", "printed_results": count}] if count else []
+
+
+PAGE_REASONS = ("unaligned_round", "unread_results")  # found while reading a page, not a source left out
+
+
 def order_deferred(deferred):
-    """Whole sources first in their recorded order, then skipped rounds by page and table."""
-    rounds = sorted((d for d in deferred if d["reason"] == "unaligned_round"), key=lambda d: (d["url"], d["table"]))
-    return [d for d in deferred if d["reason"] != "unaligned_round"] + rounds
+    """Whole sources first in their recorded order, then skipped rounds and unread results by page and table."""
+    rounds = sorted((d for d in deferred if d["reason"] in PAGE_REASONS), key=lambda d: (d["url"], d.get("table", -1)))
+    return [d for d in deferred if d["reason"] not in PAGE_REASONS] + rounds
 
 
 def collect(cache, as_of):
@@ -726,7 +808,7 @@ def collect(cache, as_of):
                 title = clean(page.title.get_text()).split(" - ΠΑΝΕΛ")[0] if page.title else label
                 skipped = []
                 parsed = parse_fixture_tables(html, sid, url, eid, skipped)
-                deferred.extend(unaligned_rounds(title, url, skipped))
+                deferred.extend(unaligned_rounds(title, url, skipped) + unread_page(title, url, unread_results(html, parsed, skipped)))
             events[eid] = {"id": eid, "name": title, "season": season_name, "kind": "fixtures", "sources": [sid]}
             if url in regions:
                 events[eid]['competition_region'] = regions[url]['region']

@@ -144,8 +144,8 @@
  "players": 9170,
  "ranked_players": 3891,
  "provisional_players": 5279,
- "fixtures": 20496,
- "reported_fixtures": 17465,
+ "fixtures": 20559,
+ "reported_fixtures": 17543,
  "ranking_rows": 751602,
  "events": 932,
  "match_date_min": "2011-10-26",
@@ -491,69 +491,6 @@
      "printed_winner": "ΑΤΡΟΜΗΤΟΙ"
     }
    ]
-  },
-  {
-   "label": "2010-11 B · 1η Αγωνιστική",
-   "url": "https://www.pofepa.gr/2010-11-b.html",
-   "reason": "unaligned_round",
-   "table": 0,
-   "printed_results": 5
-  },
-  {
-   "label": "2012-13 A-MAK · 4η Αγωνιστική",
-   "url": "https://www.pofepa.gr/2012-13-a-mak.html",
-   "reason": "unaligned_round",
-   "table": 3,
-   "printed_results": 2
-  },
-  {
-   "label": "2012-13 A · 7η Αγωνιστική",
-   "url": "https://www.pofepa.gr/2012-13-a.html",
-   "reason": "unaligned_round",
-   "table": 6,
-   "printed_results": 5
-  },
-  {
-   "label": "2012-13 A · 9η Αγωνιστική",
-   "url": "https://www.pofepa.gr/2012-13-a.html",
-   "reason": "unaligned_round",
-   "table": 8,
-   "printed_results": 5
-  },
-  {
-   "label": "2012-13 B · 6η Αγωνιστική",
-   "url": "https://www.pofepa.gr/2012-13-b.html",
-   "reason": "unaligned_round",
-   "table": 5,
-   "printed_results": 5
-  },
-  {
-   "label": "2012-13 B · 8η Αγωνιστική",
-   "url": "https://www.pofepa.gr/2012-13-b.html",
-   "reason": "unaligned_round",
-   "table": 7,
-   "printed_results": 5
-  },
-  {
-   "label": "2012-13 C2 · 1η Αγωνιστική",
-   "url": "https://www.pofepa.gr/2012-13-c2.html",
-   "reason": "unaligned_round",
-   "table": 0,
-   "printed_results": 6
-  },
-  {
-   "label": "2012-13 D-MAK · 1η Αγωνιστική",
-   "url": "https://www.pofepa.gr/2012-13-d-mak.html",
-   "reason": "unaligned_round",
-   "table": 0,
-   "printed_results": 2
-  },
-  {
-   "label": "2015-16 B · 2η Αγωνιστική (30/11-6/12/2015)",
-   "url": "https://www.pofepa.gr/2015-16-b.html",
-   "reason": "unaligned_round",
-   "table": 1,
-   "printed_results": 4
   },
   {
    "label": "2019-20 A DYTELL · 3η Αγωνιστική (2-8/3/2020)",
@@ -974,13 +911,6 @@
    "reason": "unaligned_round",
    "table": 1,
    "printed_results": 0
-  },
-  {
-   "label": "Ε ΚΑΤΗΓΟΡΙΑ ΑΤΤΙΚΗΣ Α' ΟΜΙΛΟΣ 2023-2024 · 10η Αγωνιστική (10-16/2/2025)",
-   "url": "https://www.pofepa.gr/2024-2025-e3.html",
-   "reason": "unaligned_round",
-   "table": 9,
-   "printed_results": 7
   }
  ],
  "workbook_inventory": [
@@ -6088,11 +6018,11 @@
   }
  ],
  "match_sheets": {
-  "linked": 13793,
+  "linked": 13987,
   "reviewed": 1992,
   "imported_sheets": 1689,
   "held": 303,
-  "pending": 11800,
+  "pending": 11994,
   "issues": [
    {
     "source": "s-0233d63549960870",
@@ -9138,68 +9068,68 @@
   ],
   "seasons": {
    "2026-2027": {
-    "linked": 627,
+    "linked": 647,
     "reviewed": 396,
     "accepted": 326,
     "held": 70,
     "unavailable": 0,
-    "pending": 231
+    "pending": 251
    },
    "2025-2026": {
-    "linked": 1604,
+    "linked": 1626,
     "reviewed": 1596,
     "accepted": 1363,
     "held": 233,
     "unavailable": 1,
-    "pending": 7
+    "pending": 29
    },
    "2024-2025": {
-    "linked": 1524,
+    "linked": 1536,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 1524
+    "pending": 1536
    },
    "2023-2024": {
-    "linked": 1374,
+    "linked": 1387,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 1374
+    "pending": 1387
    },
    "2022-2023": {
-    "linked": 1206,
+    "linked": 1249,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 1206
+    "pending": 1249
    },
    "2020-2021": {
-    "linked": 1007,
+    "linked": 1033,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 1007
+    "pending": 1033
    },
    "2019-2020": {
-    "linked": 929,
+    "linked": 952,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 929
+    "pending": 952
    },
    "2018-2019": {
-    "linked": 1311,
+    "linked": 1312,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 1311
+    "pending": 1312
    },
    "2017-2018": {
     "linked": 1024,
@@ -9210,28 +9140,28 @@
     "pending": 1024
    },
    "2016-2017": {
-    "linked": 1058,
+    "linked": 1059,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 1058
+    "pending": 1059
    },
    "2015-2016": {
-    "linked": 763,
+    "linked": 768,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 763
+    "pending": 768
    },
    "2014-2015": {
-    "linked": 616,
+    "linked": 617,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 616
+    "pending": 617
    },
    "2013-2014": {
     "linked": 512,
@@ -9242,12 +9172,12 @@
     "pending": 512
    },
    "2012-2013": {
-    "linked": 277,
+    "linked": 306,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 277
+    "pending": 306
    }
   },
   "imported": 79,

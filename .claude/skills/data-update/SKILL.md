@@ -88,6 +88,10 @@ it starts). To test under launchd, bootstrap a one-off plist with `RunAtLoad` an
   `ps -p <pid>`; never delete the lock file while that process lives.
 - **Held for a person: N (…)** — see the hold procedures below; these repeat every
   week until dealt with, and the rest of the update still goes ahead.
+- **Needs a parser fix, results are missing: N page(s)** — a competition page prints
+  scores that `parse_fixture_tables` does not read (coverage reason `unread_results`).
+  It repeats every week. Teach the parser that layout with a test, and apply it by the
+  delta method below; never wave it through.
 - **Needs a look: update.py stopped: …** — nothing was applied. Read the run's log:
   - *capture/ does not hold the sources data/catalog records* → `update.py --repair`;
   - *The unit tests fail with the updated data* → read the FAIL lines in the run's log
