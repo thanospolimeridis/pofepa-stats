@@ -2463,5 +2463,3086 @@
     "expected_fixtures": 13,
     "fixture_digest": "558a6a59cbe7cae4b8ea33c1cfbfb27289aaecf3df5528bd02c84dec57ce40f1",
     "notes": "Page 1, Group A, pairing 4–2. The detailed row gives 3–4, confirmed by the reverse 4–3 entry. The summary cell at row 4, column 2 reads 2–4."
+  },
+  {
+    "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_4o_panellinio.pdf",
+    "sha256": "78b0fe41eb3294cbd21a1ddf9c447b326d2a68a7a88145de9d0b98f84a4c8815",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 31,
+    "additional_fixtures": [
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες",
+        "home": "ΟΙ ΑΡΧΟΝΤΕΣ",
+        "away": "ΑΕΤΟΙ ΚΟΜΟΤΗΝΗΣ",
+        "score": [
+          5,
+          1
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες",
+        "home": "ΚΡΟΚΟΔΕΙΛΟΙ ΦΛΩΡΙΝΑΣ",
+        "away": "ΠΑΝΘΕΟ",
+        "score": [
+          5,
+          3
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες",
+        "home": "ΑΕΤΟΙ ΚΟΜΟΤΗΝΗΣ",
+        "away": "ΠΑΝΘΕΟ",
+        "score": [
+          1,
+          5
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες",
+        "home": "ΟΙ ΑΡΧΟΝΤΕΣ",
+        "away": "ΚΡΟΚΟΔΕΙΛΟΙ ΦΛΩΡΙΝΑΣ",
+        "score": [
+          2,
+          5
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες",
+        "home": "ΚΡΟΚΟΔΕΙΛΟΙ ΦΛΩΡΙΝΑΣ",
+        "away": "ΑΕΤΟΙ ΚΟΜΟΤΗΝΗΣ",
+        "score": [
+          5,
+          1
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "ΟΙ ΑΡΧΟΝΤΕΣ",
+        "score": [
+          3,
+          5
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Κυπελλούχοι",
+        "home": "ΚΑΤΑΛΥΤΕΣ",
+        "away": "ΑΟ ΝΕΜΕΣΙΣ",
+        "score": [
+          3,
+          4
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Κυπελλούχοι",
+        "home": "ΔΕΙΝΟΣΑΥΡΟΙ ΦΛΩΡΙΝΑΣ",
+        "away": "ΑΟ ΝΕΜΕΣΙΣ",
+        "score": [
+          0,
+          4
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Κυπελλούχοι",
+        "home": "ΔΕΙΝΟΣΑΥΡΟΙ ΦΛΩΡΙΝΑΣ",
+        "away": "ΚΑΤΑΛΥΤΕΣ",
+        "score": [
+          2,
+          4
+        ]
+      }
+    ],
+    "expected_fixtures": 9,
+    "reviewed_at": "2026-12-24",
+    "fixture_digest": "fb0ffb2561aca0de8998deb0c40a6525f8e9c893d58312d36f6c9650977576cc"
+  },
+  {
+    "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata__2013-2014.pdf",
+    "sha256": "52757e6b1f50e7b3c3e8cfad3efc32adc509926532660c6c6c6340d66fc35b39",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 36,
+    "additional_fixtures": [
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΑΠΑΙΧΤΟΙ ΚΑΒΑΛΑΣ",
+        "away": "Π.Κ.Ε. ΟΤΕ",
+        "score": [
+          5,
+          2
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/APA-OTE.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΑΚΤΩΡ",
+        "away": "Π.Κ.Ε. ΟΤΕ",
+        "score": [
+          5,
+          0
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/AKT-OTE.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΑΚΤΩΡ",
+        "away": "ΑΠΑΙΧΤΟΙ ΚΑΒΑΛΑΣ",
+        "score": [
+          5,
+          1
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/AKT-APA.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΚΡΟΚΟΔΕΙΛΟΙ ΦΛΩΡΙΝΑΣ",
+        "away": "ΠΑΛΑΙΜΑΧΟΙ ΖΕΥΓΟΛΑΤΙΟΥ",
+        "score": [
+          5,
+          1
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/KRO-ZEY.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΑΟ ΝΕΜΕΣΙΣ",
+        "away": "ΠΑΛΑΙΜΑΧΟΙ ΖΕΥΓΟΛΑΤΙΟΥ",
+        "score": [
+          5,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/NEM-ZEY.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΑΟ ΝΕΜΕΣΙΣ",
+        "away": "ΚΡΟΚΟΔΕΙΛΟΙ ΦΛΩΡΙΝΑΣ",
+        "score": [
+          1,
+          5
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/NEM-KRO.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Τελικός",
+        "home": "ΑΚΤΩΡ",
+        "away": "ΚΡΟΚΟΔΕΙΛΟΙ ΦΛΩΡΙΝΑΣ",
+        "score": [
+          5,
+          3
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/AKT-KRO.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Μικρός τελικός",
+        "home": "ΑΠΑΙΧΤΟΙ ΚΑΒΑΛΑΣ",
+        "away": "ΑΟ ΝΕΜΕΣΙΣ",
+        "score": [
+          2,
+          5
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/APA-NEM.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "ΚΕΡΑΥΝΟΣ ΚΑΛΑΜΑΤΑΣ",
+        "away": "Α.Σ. ΚΕΡΑΥΝΟΣ ΠΑΤΡΩΝ",
+        "score": [
+          1,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/KER-KER.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "Α.Σ. ΚΕΡΑΥΝΟΣ ΠΑΤΡΩΝ",
+        "score": [
+          4,
+          0
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/PAN-KERP.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "ΚΕΡΑΥΝΟΣ ΚΑΛΑΜΑΤΑΣ",
+        "score": [
+          4,
+          0
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/PAN-KER.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Β' Όμιλος",
+        "home": "ΟΙ ΑΡΧΟΝΤΕΣ",
+        "away": "ΔΕΙΝΟΣΑΥΡΟΙ ΦΛΩΡΙΝΑΣ",
+        "score": [
+          2,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/ARX-DEIN.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Τελικός",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "ΔΕΙΝΟΣΑΥΡΟΙ ΦΛΩΡΙΝΑΣ",
+        "score": [
+          4,
+          3
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/PAN-DEIN.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Μικρός τελικός",
+        "home": "Α.Σ. ΚΕΡΑΥΝΟΣ ΠΑΤΡΩΝ",
+        "away": "ΟΙ ΑΡΧΟΝΤΕΣ",
+        "score": [
+          1,
+          4
+        ],
+        "source_text": {
+          "home": "Α.Σ ΚΕΡΑΥΝΟΣ ΠΑΤΡΩΝ"
+        },
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/KER-ARX.jpg"
+      }
+    ],
+    "expected_fixtures": 14,
+    "reviewed_at": "2026-12-24",
+    "fixture_digest": "58c6eb3d5194e5e73d1b86561fdfb3bca99899eb077617c57117517b4a1d47be"
+  },
+  {
+    "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_kyp_anex.pdf",
+    "sha256": "6d86c426d6b920b83f8cea81c434dc7787c0cc9829b8db1159c3df2af5223633",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 1,
+    "additional_fixtures": [
+      {
+        "page": 1,
+        "round": "Α' Όμιλος",
+        "home": "HOT SHOTS",
+        "away": "OUZOMASTERS",
+        "score": [
+          6,
+          1
+        ],
+        "date": "2014-03-22",
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/HOT-OUZO.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Α' Όμιλος",
+        "home": "Π. ΦΑΛΗΡΟ / ΤΑΤΑΥΛΑ",
+        "away": "OUZOMASTERS",
+        "score": [
+          6,
+          0
+        ],
+        "date": "2014-03-22",
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/PFT-OUZO.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Α' Όμιλος",
+        "home": "Π. ΦΑΛΗΡΟ / ΤΑΤΑΥΛΑ",
+        "away": "HOT SHOTS",
+        "score": [
+          1,
+          5
+        ],
+        "date": "2014-03-22",
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/PFT-HOT.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Β' Όμιλος",
+        "home": "ΠΟΣΕΙΔΩΝ ΑΜΑΡΟΥΣΙΟΥ",
+        "away": "ΠΑΟ 1908",
+        "score": [
+          7,
+          0
+        ],
+        "date": "2014-03-22",
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/POS-PAO.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Β' Όμιλος",
+        "home": "ΑΤΑΛΑΝΤΟΙ Π.Α.Σ.Κ.Α.",
+        "away": "ΠΑΟ 1908",
+        "score": [
+          2,
+          5
+        ],
+        "source_text": {
+          "home": "ΑΤΑΛΑΝΤΟΙ Π.Α.Σ.Κ.Α"
+        },
+        "date": "2014-03-22",
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/ATA-PAO.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Β' Όμιλος",
+        "home": "ΑΤΑΛΑΝΤΟΙ Π.Α.Σ.Κ.Α.",
+        "away": "ΠΟΣΕΙΔΩΝ ΑΜΑΡΟΥΣΙΟΥ",
+        "score": [
+          0,
+          7
+        ],
+        "source_text": {
+          "home": "ΑΤΑΛΑΝΤΟΙ Π.Α.Σ.Κ.Α"
+        },
+        "date": "2014-03-22",
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/ATA-POS.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Ημιτελικοί",
+        "home": "HOT SHOTS",
+        "away": "ΠΑΟ 1908",
+        "score": [
+          5,
+          0
+        ],
+        "date": "2014-03-23",
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/HOT-PAO.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Ημιτελικοί",
+        "home": "ΠΟΣΕΙΔΩΝ ΑΜΑΡΟΥΣΙΟΥ",
+        "away": "Π. ΦΑΛΗΡΟ / ΤΑΤΑΥΛΑ",
+        "score": [
+          4,
+          1
+        ],
+        "date": "2014-03-23",
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/PFT-POS.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Μικρός τελικός",
+        "home": "Π. ΦΑΛΗΡΟ / ΤΑΤΑΥΛΑ",
+        "away": "ΠΑΟ 1908",
+        "score": [
+          6,
+          1
+        ],
+        "date": "2014-03-23",
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/PFT-PAO.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Τελικός",
+        "home": "HOT SHOTS",
+        "away": "ΠΟΣΕΙΔΩΝ ΑΜΑΡΟΥΣΙΟΥ",
+        "score": [
+          4,
+          2
+        ],
+        "date": "2014-03-23",
+        "sheet_url": "http://files.ping-pong.gr/FA13-14/HOT-POS.jpg"
+      }
+    ],
+    "expected_fixtures": 10,
+    "reviewed_at": "2026-12-24",
+    "notes": "FREDDOMASTERS is struck out: its three fixtures were not played.",
+    "fixture_digest": "1dc9b1a3f5d977285a4fc90865a759ce43623ae341246d4690795a995408467f"
+  },
+  {
+    "url": "http://files.ping-pong.gr/2014-2015/APOTELESMATAPANELLHNIO2014-15.pdf",
+    "sha256": "8f55cf98806f6edf2654c99b893535cbfe157183cf7fb0b91117df274c3fe934",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 32,
+    "additional_fixtures": [
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "ΑΠΑΙΧΤΟΙ ΚΑΒΑΛΑΣ",
+        "score": [
+          5,
+          2
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA14-15/PAN-APA.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΠΑΛΑΙΜΑΧΟΙ ΖΕΥΓΟΛΑΤΙΟΥ",
+        "away": "ΠΑΝΘΕΟ",
+        "score": [
+          1,
+          5
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA14-15/ZEY-PAN.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΑΠΑΙΧΤΟΙ ΚΑΒΑΛΑΣ",
+        "away": "ΠΑΛΑΙΜΑΧΟΙ ΖΕΥΓΟΛΑΤΙΟΥ",
+        "score": [
+          5,
+          3
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA14-15/APA-ZEY.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΑΡΧΟΝΤΕΣ",
+        "away": "ΚΡΟΚΟΔΕΙΛΟΙ ΦΛΩΡΙΝΑΣ",
+        "score": [
+          5,
+          2
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA14-15/ARX-KRO.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ",
+        "away": "ΑΡΧΟΝΤΕΣ",
+        "score": [
+          1,
+          5
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA14-15/GAL-ARX.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΚΡΟΚΟΔΕΙΛΟΙ ΦΛΩΡΙΝΑΣ",
+        "away": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ",
+        "score": [
+          2,
+          5
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA14-15/KRO-GAL.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Τελικός",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "ΑΡΧΟΝΤΕΣ",
+        "score": [
+          5,
+          0
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA14-15/PAN-ARX.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Μικρός τελικός",
+        "home": "ΑΠΑΙΧΤΟΙ ΚΑΒΑΛΑΣ",
+        "away": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ",
+        "score": [
+          3,
+          5
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA14-15/APA-GAL.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "ΑΚΤΩΡ",
+        "away": "ΕΚΤΟΣ ΑΘΗΝΩΝ",
+        "score": [
+          4,
+          0
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA14-15/AKT-EKT.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "ΦΑΕΘΩΝ ΠΑΤΡΑΣ",
+        "away": "ΑΚΤΩΡ",
+        "score": [
+          0,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA14-15/FAE-AKT.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "ΕΚΤΟΣ ΑΘΗΝΩΝ",
+        "away": "ΦΑΕΘΩΝ ΠΑΤΡΑΣ",
+        "score": [
+          3,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA14-15/EKT-FAE.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Β' Όμιλος",
+        "home": "ΑΟ ΝΕΜΕΣΙΣ",
+        "away": "ΦΕΑ ΙΩΑΝΝΙΝΩΝ",
+        "score": [
+          4,
+          0
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA14-15/FEA-NEM.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Τελικός",
+        "home": "ΑΚΤΩΡ",
+        "away": "ΑΟ ΝΕΜΕΣΙΣ",
+        "score": [
+          4,
+          0
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA14-15/AKT-NEM.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Μικρός τελικός",
+        "home": "ΦΑΕΘΩΝ ΠΑΤΡΑΣ",
+        "away": "ΦΕΑ ΙΩΑΝΝΙΝΩΝ",
+        "score": [
+          2,
+          5
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA14-15/FAE-FEA.jpg"
+      }
+    ],
+    "expected_fixtures": 14,
+    "reviewed_at": "2026-12-24",
+    "notes": "The cup winners' group table prints ΦΑΕΘΩΝ ΠΑΤΡΑΣ's two results in each other's column; the fixture list and the other rows agree and are used.",
+    "fixture_digest": "5d74e87bbf73bd838037b87bac9be3653079d2959d71c6c4c6ecfd8649a0f028"
+  },
+  {
+    "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_hlikiaka.pdf",
+    "sha256": "832fc23cbdc3f0407616af916f1188344dee0de6b8458f3ae12f2cf44945a328",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 41,
+    "additional_fixtures": [
+      {
+        "page": 2,
+        "round": "18-39 · Όμιλος",
+        "home": "ΤΑ ΣΚΟΥΠΙΔΙΑ",
+        "away": "ΑΝΕΤΟΙ ΤΑΤΑΥΛΑ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 2,
+        "round": "18-39 · Όμιλος",
+        "home": "ΛΕΟΝΤΕΣ",
+        "away": "ΑΛΦΑ",
+        "score": [
+          3,
+          1
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 2,
+        "round": "18-39 · Όμιλος",
+        "home": "ΔΕ ΚΟΙΛΕΡΣ",
+        "away": "ΤΑ ΣΚΟΥΠΙΔΙΑ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 2,
+        "round": "18-39 · Όμιλος",
+        "home": "ΑΛΦΑ",
+        "away": "ΑΝΕΤΟΙ ΤΑΤΑΥΛΑ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 2,
+        "round": "18-39 · Όμιλος",
+        "home": "ΔΕ ΚΟΙΛΕΡΣ",
+        "away": "ΛΕΟΝΤΕΣ",
+        "score": [
+          1,
+          3
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 2,
+        "round": "18-39 · Όμιλος",
+        "home": "ΑΛΦΑ",
+        "away": "ΤΑ ΣΚΟΥΠΙΔΙΑ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 2,
+        "round": "18-39 · Όμιλος",
+        "home": "ΑΝΕΤΟΙ ΤΑΤΑΥΛΑ",
+        "away": "ΛΕΟΝΤΕΣ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 2,
+        "round": "18-39 · Όμιλος",
+        "home": "ΔΕ ΚΟΙΛΕΡΣ",
+        "away": "ΑΛΦΑ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 2,
+        "round": "18-39 · Όμιλος",
+        "home": "ΤΑ ΣΚΟΥΠΙΔΙΑ",
+        "away": "ΛΕΟΝΤΕΣ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 2,
+        "round": "18-39 · Όμιλος",
+        "home": "ΔΕ ΚΟΙΛΕΡΣ",
+        "away": "ΑΝΕΤΟΙ ΤΑΤΑΥΛΑ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 3,
+        "round": "40-49 · Α' Όμιλος",
+        "home": "PINGIΠΟΠΟΥΛΑ",
+        "away": "ΕΛΛΗΝΙΚΟ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 3,
+        "round": "40-49 · Α' Όμιλος",
+        "home": "ΔΑΦΝΗ",
+        "away": "ΕΛΛΗΝΙΚΟ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 3,
+        "round": "40-49 · Α' Όμιλος",
+        "home": "ΔΑΦΝΗ",
+        "away": "PINGIΠΟΠΟΥΛΑ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 3,
+        "round": "40-49 · Β' Όμιλος",
+        "home": "ΝΕΜΕΣΙΣ",
+        "away": "ΗΤΤ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 3,
+        "round": "40-49 · Β' Όμιλος",
+        "home": "ΠΡΙΓΚΗΠΟΝΗΣΙΑ",
+        "away": "ΗΤΤ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 3,
+        "round": "40-49 · Β' Όμιλος",
+        "home": "ΠΡΙΓΚΗΠΟΝΗΣΙΑ",
+        "away": "ΝΕΜΕΣΙΣ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 4,
+        "round": "40-49 · Γ' Όμιλος",
+        "home": "ΤΑΤΑΥΛΑ",
+        "away": "ΓΝΟ ΑΡΗΣ ΝΙΚΑΙΑΣ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 4,
+        "round": "40-49 · Γ' Όμιλος",
+        "home": "ΗΦΑΙΣΤΟΣ",
+        "away": "ΓΝΟ ΑΡΗΣ ΝΙΚΑΙΑΣ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 4,
+        "round": "40-49 · Γ' Όμιλος",
+        "home": "ΗΦΑΙΣΤΟΣ",
+        "away": "ΤΑΤΑΥΛΑ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 4,
+        "round": "40-49 · Δ' Όμιλος",
+        "home": "ΒΕΤ. ΕΛΛΗΝΙΚΟΥ",
+        "away": "ΟΦΕΑΝ",
+        "score": [
+          2,
+          1
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 4,
+        "round": "40-49 · Δ' Όμιλος",
+        "home": "PINK PONG",
+        "away": "ΟΦΕΑΝ",
+        "score": [
+          0,
+          3
+        ],
+        "source_text": {
+          "home": "ΡΙΝΚ PONG"
+        },
+        "date": "2014-09-07"
+      },
+      {
+        "page": 4,
+        "round": "40-49 · Δ' Όμιλος",
+        "home": "PINK PONG",
+        "away": "ΒΕΤ. ΕΛΛΗΝΙΚΟΥ",
+        "score": [
+          0,
+          3
+        ],
+        "source_text": {
+          "home": "ΡΙΝΚ PONG"
+        },
+        "date": "2014-09-07"
+      },
+      {
+        "page": 5,
+        "round": "50-59 · Α' Όμιλος",
+        "home": "ΙΩΝΕΣ",
+        "away": "ΠΑΙΚΤΕΣ ΑΙΓΑΛΕΩ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 5,
+        "round": "50-59 · Α' Όμιλος",
+        "home": "ΣΥΝΠΑΙΚΤΕΣ",
+        "away": "ΤΟΥΡΙΣΤΡΙΕΣ",
+        "score": [
+          2,
+          1
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 5,
+        "round": "50-59 · Α' Όμιλος",
+        "home": "ΤΟΥΡΙΣΤΡΙΕΣ",
+        "away": "ΠΑΙΚΤΕΣ ΑΙΓΑΛΕΩ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 5,
+        "round": "50-59 · Α' Όμιλος",
+        "home": "ΙΩΝΕΣ",
+        "away": "ΣΥΝΠΑΙΚΤΕΣ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 5,
+        "round": "50-59 · Α' Όμιλος",
+        "home": "ΠΑΙΚΤΕΣ ΑΙΓΑΛΕΩ",
+        "away": "ΣΥΝΠΑΙΚΤΕΣ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 5,
+        "round": "50-59 · Α' Όμιλος",
+        "home": "ΤΟΥΡΙΣΤΡΙΕΣ",
+        "away": "ΙΩΝΕΣ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 5,
+        "round": "50-59 · Β' Όμιλος",
+        "home": "BAD LEGS",
+        "away": "ΑΙΣΘΗΣΕΙΣ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 5,
+        "round": "50-59 · Β' Όμιλος",
+        "home": "ΠΑΝΘΕΟ 11",
+        "away": "ΝΟ ΝΑΜΕ",
+        "score": [
+          2,
+          1
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 5,
+        "round": "50-59 · Β' Όμιλος",
+        "home": "ΝΟ ΝΑΜΕ",
+        "away": "ΑΙΣΘΗΣΕΙΣ",
+        "score": [
+          1,
+          2
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 5,
+        "round": "50-59 · Β' Όμιλος",
+        "home": "BAD LEGS",
+        "away": "ΠΑΝΘΕΟ 11",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 5,
+        "round": "50-59 · Β' Όμιλος",
+        "home": "ΑΙΣΘΗΣΕΙΣ",
+        "away": "ΠΑΝΘΕΟ 11",
+        "score": [
+          1,
+          2
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 5,
+        "round": "50-59 · Β' Όμιλος",
+        "home": "ΝΟ ΝΑΜΕ",
+        "away": "BAD LEGS",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 6,
+        "round": "40-49 · Προημιτελικοί",
+        "home": "PINGIΠΟΠΟΥΛΑ",
+        "away": "ΤΑΤΑΥΛΑ",
+        "score": [
+          3,
+          2
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 6,
+        "round": "40-49 · Προημιτελικοί",
+        "home": "ΠΡΙΓΚΗΠΟΝΗΣΙΑ",
+        "away": "ΒΕΤ. ΕΛΛΗΝΙΚΟΥ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 6,
+        "round": "40-49 · Προημιτελικοί",
+        "home": "ΗΦΑΙΣΤΟΣ",
+        "away": "ΔΑΦΝΗ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 6,
+        "round": "40-49 · Προημιτελικοί",
+        "home": "ΟΦΕΑΝ",
+        "away": "ΝΕΜΕΣΙΣ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 6,
+        "round": "40-49 · Ημιτελικοί",
+        "home": "PINGIΠΟΠΟΥΛΑ",
+        "away": "ΒΕΤ. ΕΛΛΗΝΙΚΟΥ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 6,
+        "round": "40-49 · Ημιτελικοί",
+        "home": "ΗΦΑΙΣΤΟΣ",
+        "away": "ΝΕΜΕΣΙΣ",
+        "score": [
+          3,
+          1
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 6,
+        "round": "40-49 · Τελικός",
+        "home": "PINGIΠΟΠΟΥΛΑ",
+        "away": "ΗΦΑΙΣΤΟΣ",
+        "score": [
+          1,
+          3
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 7,
+        "round": "50-59 · Ημιτελικοί",
+        "home": "ΙΩΝΕΣ",
+        "away": "ΠΑΝΘΕΟ 11",
+        "score": [
+          2,
+          3
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 7,
+        "round": "50-59 · Ημιτελικοί",
+        "home": "ΣΥΝΠΑΙΚΤΕΣ",
+        "away": "BAD LEGS",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2014-09-07"
+      },
+      {
+        "page": 7,
+        "round": "50-59 · Τελικός",
+        "home": "ΠΑΝΘΕΟ 11",
+        "away": "BAD LEGS",
+        "score": [
+          1,
+          3
+        ],
+        "date": "2014-09-07"
+      }
+    ],
+    "expected_fixtures": 44,
+    "reviewed_at": "2026-12-24",
+    "fixture_digest": "d3d79e58d3b1ae10130f6ffd2871a1b61ba7d8e8660ebe35d9337ca5b5ea367f"
+  },
+  {
+    "url": "http://files.ping-pong.gr/2014-2015/APOTELESMATA-KYP-ANE.pdf",
+    "sha256": "b51fc1c32cfe069d66028beb72a315d23768e615f32f9005c0928bc3bbca2f65",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 1,
+    "additional_fixtures": [
+      {
+        "page": 1,
+        "round": "Όμιλος",
+        "home": "TOP MASTERS ΕΛΛΗΝΙΚΟΥ",
+        "away": "ΣΥΝΠΑΙΚΤΕΣ",
+        "score": [
+          3,
+          4
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Όμιλος",
+        "home": "ΓΝΟ ΑΡΗΣ ΝΙΚΑΙΑΣ",
+        "away": "APACHE ΧΟΛΑΡΓΟΥ",
+        "score": [
+          4,
+          1
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Όμιλος",
+        "home": "ΠΑΡΑ ΠΕΝΤΕ",
+        "away": "TOP MASTERS ΕΛΛΗΝΙΚΟΥ",
+        "score": [
+          3,
+          4
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Όμιλος",
+        "home": "APACHE ΧΟΛΑΡΓΟΥ",
+        "away": "ΣΥΝΠΑΙΚΤΕΣ",
+        "score": [
+          1,
+          4
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Όμιλος",
+        "home": "ΠΑΡΑ ΠΕΝΤΕ",
+        "away": "APACHE ΧΟΛΑΡΓΟΥ",
+        "score": [
+          4,
+          1
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Όμιλος",
+        "home": "ΣΥΝΠΑΙΚΤΕΣ",
+        "away": "ΓΝΟ ΑΡΗΣ ΝΙΚΑΙΑΣ",
+        "score": [
+          4,
+          2
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Όμιλος",
+        "home": "APACHE ΧΟΛΑΡΓΟΥ",
+        "away": "TOP MASTERS ΕΛΛΗΝΙΚΟΥ",
+        "score": [
+          3,
+          4
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Όμιλος",
+        "home": "ΓΝΟ ΑΡΗΣ ΝΙΚΑΙΑΣ",
+        "away": "ΠΑΡΑ ΠΕΝΤΕ",
+        "score": [
+          4,
+          1
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Όμιλος",
+        "home": "TOP MASTERS ΕΛΛΗΝΙΚΟΥ",
+        "away": "ΓΝΟ ΑΡΗΣ ΝΙΚΑΙΑΣ",
+        "score": [
+          4,
+          3
+        ]
+      },
+      {
+        "page": 1,
+        "round": "Όμιλος",
+        "home": "ΠΑΡΑ ΠΕΝΤΕ",
+        "away": "ΣΥΝΠΑΙΚΤΕΣ",
+        "score": [
+          1,
+          4
+        ]
+      }
+    ],
+    "expected_fixtures": 10,
+    "reviewed_at": "2026-12-24",
+    "fixture_digest": "e417b6217966ea3f70b532fa93fe282daa4dee01c63428e5453b99bdb0eb6741"
+  },
+  {
+    "url": "http://files.ping-pong.gr/2015-2016/APOTELESMATA-PANEL7.pdf",
+    "sha256": "92a480f8233569428ca0f18e7801f5697fd6016edabffb58afc431aef2e0f93a",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 38,
+    "additional_fixtures": [
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΚΡΟΚΟΔΕΙΛΟΙ ΦΛΩΡΙΝΑΣ",
+        "away": "ΧΑΝΙΑ",
+        "score": [
+          5,
+          3
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/KRO-XAN.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΑΚΤΩΡ",
+        "away": "ΚΡΟΚΟΔΕΙΛΟΙ ΦΛΩΡΙΝΑΣ",
+        "score": [
+          5,
+          3
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/AKT-KRO.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΑΟ ΝΕΜΕΣΙΣ",
+        "away": "Α.Σ. ΙΦΙΤΟΣ ΠΑΤΡΩΝ",
+        "score": [
+          5,
+          2
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/NEM-IFI.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "Α.Σ. ΙΦΙΤΟΣ ΠΑΤΡΩΝ",
+        "away": "ΑΠΑΙΧΤΟΙ ΚΑΒΑΛΑΣ",
+        "score": [
+          3,
+          5
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/IFI-APA.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΑΠΑΙΧΤΟΙ ΚΑΒΑΛΑΣ",
+        "away": "ΑΟ ΝΕΜΕΣΙΣ",
+        "score": [
+          1,
+          5
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/APA-NEM.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Τελικός",
+        "home": "ΑΚΤΩΡ",
+        "away": "ΑΟ ΝΕΜΕΣΙΣ",
+        "score": [
+          5,
+          0
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/ΑΚΤ-ΝΕΜ.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Μικρός τελικός",
+        "home": "ΚΡΟΚΟΔΕΙΛΟΙ ΦΛΩΡΙΝΑΣ",
+        "away": "ΑΠΑΙΧΤΟΙ ΚΑΒΑΛΑΣ",
+        "score": [
+          5,
+          2
+        ],
+        "source_text": {
+          "home": "ΚΡΟΚΟΔΕΙΛΟΙ ΦΛΩΡ."
+        },
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/APA-KRO.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "ΑΕΤΟΙ ΚΟΜΟΤΗΝΗΣ",
+        "away": "Φ.Ε.Α. ΚΕΡΚΥΡΑΣ",
+        "score": [
+          4,
+          2
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/AET-FEAK.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "Φ.Ε.Α. ΚΕΡΚΥΡΑΣ",
+        "away": "ΠΑΝΘΕΟ",
+        "score": [
+          0,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/FEAK-PAN.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "ΑΕΤΟΙ ΚΟΜΟΤΗΝΗΣ",
+        "score": [
+          4,
+          1
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/PAN-AET.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Β' Όμιλος",
+        "home": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑ",
+        "away": "ΑΙΓΑΓΡΟΙ ΧΑΝΙΩΝ",
+        "score": [
+          4,
+          1
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/GAL-AIG.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Β' Όμιλος",
+        "home": "ΑΙΓΑΓΡΟΙ ΧΑΝΙΩΝ",
+        "away": "PONG VIVEURS",
+        "score": [
+          0,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/AIG-PONG.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Β' Όμιλος",
+        "home": "PONG VIVEURS",
+        "away": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑ",
+        "score": [
+          4,
+          3
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/PONG-GAL.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Τελικός",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "PONG VIVEURS",
+        "score": [
+          4,
+          1
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/PAN-PONG.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Μικρός τελικός",
+        "home": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑ",
+        "away": "ΑΕΤΟΙ ΚΟΜΟΤΗΝΗΣ",
+        "score": [
+          4,
+          1
+        ],
+        "source_text": {
+          "away": "ΑΕΤΟΙ ΚΟΜΟΤ."
+        },
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/GAL-AET.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΧΑΝΙΑ",
+        "away": "ΑΚΤΩΡ",
+        "score": [
+          0,
+          5
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA15-16/XAN-AKT.jpg"
+      }
+    ],
+    "expected_fixtures": 16,
+    "reviewed_at": "2026-12-24",
+    "fixture_digest": "88a3b82056a7e6c4fd00b6ed771e65a3efa8ae83de792dd75d9c724b86d24b85"
+  },
+  {
+    "url": "http://files.ping-pong.gr/2016-2017/RESULTS-PANEL-2016-17.pdf",
+    "sha256": "ea1476d6bc1585292172aee402d8c933f16590adef9022f1502e4c08b75169ff",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 31,
+    "additional_fixtures": [
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες",
+        "home": "ΑΟ ΝΕΜΕΣΙΣ",
+        "away": "ΧΑΝΙΑ",
+        "score": [
+          5,
+          1
+        ],
+        "date": "2017-05-27",
+        "sheet_url": "http://files.ping-pong.gr/FA16-17/NEM-XAN.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες",
+        "home": "ΑΚΤΩΡ",
+        "away": "ΑΟ ΝΕΜΕΣΙΣ",
+        "score": [
+          5,
+          3
+        ],
+        "date": "2017-05-27",
+        "sheet_url": "http://files.ping-pong.gr/FA16-17/AKT-NEM.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Κυπελλούχοι",
+        "home": "PONG VIVEURS",
+        "away": "Ο.Α.Α. ΗΡΑΚΛΕΙΟΥ",
+        "score": [
+          4,
+          0
+        ],
+        "source_text": {
+          "away": "O.Α.Α. ΗΡΑΚΛΕΙΟ"
+        },
+        "date": "2017-05-27",
+        "sheet_url": "http://files.ping-pong.gr/FA16-17/PONG-HRA.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Κυπελλούχοι",
+        "home": "Ο.Α.Α. ΗΡΑΚΛΕΙΟΥ",
+        "away": "ΠΑΝΘΕΟ 16",
+        "score": [
+          1,
+          4
+        ],
+        "source_text": {
+          "home": "Ο.Α.Α. ΗΡΑΚΛΕΙΟ",
+          "away": "ΠΑΝΘΕΟΝ 16"
+        },
+        "date": "2017-05-27",
+        "sheet_url": "http://files.ping-pong.gr/FA16-17/HRA-PAN16.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Κυπελλούχοι",
+        "home": "ΠΑΝΘΕΟ 16",
+        "away": "PONG VIVEURS",
+        "score": [
+          3,
+          4
+        ],
+        "source_text": {
+          "away": "PONF VIVEURS"
+        },
+        "date": "2017-05-27",
+        "sheet_url": "http://files.ping-pong.gr/FA16-17/PAN-PONG.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες",
+        "home": "ΧΑΝΙΑ",
+        "away": "ΑΚΤΩΡ",
+        "score": [
+          2,
+          5
+        ],
+        "date": "2017-05-27",
+        "sheet_url": "http://files.ping-pong.gr/FA16-17/XAN-AKT.jpg"
+      }
+    ],
+    "expected_fixtures": 6,
+    "reviewed_at": "2026-12-24",
+    "fixture_digest": "4e888d2087553da5f166924a9d2317c98c1ca4a8ad2a820ccd865585ecdcdf45"
+  },
+  {
+    "url": "http://files.ping-pong.gr/2017-2018/RESULTS-PANEL-2017-2018.pdf",
+    "sha256": "afc30b96b8c918e370ed24bf806a96afa5a381c1093684535407b53450dacbd0",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 2,
+    "additional_fixtures": [
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "ΒΕΤΕΡΑΝΟΙ ΔΡΑΜΑΣ",
+        "score": [
+          5,
+          0
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/PAN-DRA.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑ",
+        "away": "ΔΑΙΔΑΛΟΣ ΚΟΡΙΝΘΙΑΣ",
+        "score": [
+          5,
+          1
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/GAL-DAI.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΒΕΤΕΡΑΝΟΙ ΔΡΑΜΑΣ",
+        "away": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑ",
+        "score": [
+          0,
+          5
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/GAL-DRA.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΔΑΙΔΑΛΟΣ ΚΟΡΙΝΘΙΑΣ",
+        "away": "ΠΑΝΘΕΟ",
+        "score": [
+          1,
+          5
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/DAI-PAN.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑ",
+        "score": [
+          5,
+          2
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/PAN-GAL.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΔΑΙΔΑΛΟΣ ΚΟΡΙΝΘΙΑΣ",
+        "away": "ΒΕΤΕΡΑΝΟΙ ΔΡΑΜΑΣ",
+        "score": [
+          5,
+          3
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/DAI-DRA.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΝΕΜΕΣΙΣ ΩΡΑΙΟΚΑΣΤΡΟΥ",
+        "away": "ΧΑΝΙΑ",
+        "score": [
+          5,
+          2
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/XAN-NEM.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΑΠΑΙΧΤΟΙ ΚΑΒΑΛΑΣ",
+        "away": "Φ.Ε.Α. ΚΕΡΚΥΡΑΣ",
+        "score": [
+          5,
+          2
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/KER-APA.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΧΑΝΙΑ",
+        "away": "ΑΠΑΙΧΤΟΙ ΚΑΒΑΛΑΣ",
+        "score": [
+          5,
+          2
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/APA-XAN.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "Φ.Ε.Α. ΚΕΡΚΥΡΑΣ",
+        "away": "ΝΕΜΕΣΙΣ ΩΡΑΙΟΚΑΣΤΡΟΥ",
+        "score": [
+          0,
+          5
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/KER-NEM.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΝΕΜΕΣΙΣ ΩΡΑΙΟΚΑΣΤΡΟΥ",
+        "away": "ΑΠΑΙΧΤΟΙ ΚΑΒΑΛΑΣ",
+        "score": [
+          5,
+          0
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/NEM-APA.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "Φ.Ε.Α. ΚΕΡΚΥΡΑΣ",
+        "away": "ΧΑΝΙΑ",
+        "score": [
+          3,
+          5
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/XAN-KER.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Τελικός",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "ΝΕΜΕΣΙΣ ΩΡΑΙΟΚΑΣΤΡΟΥ",
+        "score": [
+          5,
+          2
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/PAN-NEM.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Μικρός τελικός",
+        "home": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑ",
+        "away": "ΧΑΝΙΑ",
+        "score": [
+          5,
+          1
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/GAL-XAN.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "ΑΔΑΜΑΣΤΟΙ ΚΟΜΟΤΗΝΗΣ",
+        "away": "Φ.Ε.Α. ΙΩΑΝΝΙΝΩΝ",
+        "score": [
+          2,
+          4
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/IWA-ADA.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "Φ.Ε.Α. ΙΩΑΝΝΙΝΩΝ",
+        "away": "ΑΚΤΩΡ",
+        "score": [
+          0,
+          4
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/IWA-AKT.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "ΑΚΤΩΡ",
+        "away": "ΑΔΑΜΑΣΤΟΙ ΚΟΜΟΤΗΝΗΣ",
+        "score": [
+          4,
+          0
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/ADA-AKT.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Β' Όμιλος",
+        "home": "UNDERGROUND ΑΛΕΞ/ΠΟΛΗΣ",
+        "away": "ΑΙΓΑΓΡΟΙ ΧΑΝΙΩΝ",
+        "score": [
+          1,
+          4
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/UND-AIG.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Β' Όμιλος",
+        "home": "ΑΙΓΑΓΡΟΙ ΧΑΝΙΩΝ",
+        "away": "PONG VIVEURS",
+        "score": [
+          1,
+          4
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/PON-AIG.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Β' Όμιλος",
+        "home": "PONG VIVEURS",
+        "away": "UNDERGROUND ΑΛΕΞ/ΠΟΛΗΣ",
+        "score": [
+          4,
+          1
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/PON-UND.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Τελικός",
+        "home": "ΑΚΤΩΡ",
+        "away": "PONG VIVEURS",
+        "score": [
+          1,
+          4
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/AKT-PON.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Μικρός τελικός",
+        "home": "ΑΙΓΑΓΡΟΙ ΧΑΝΙΩΝ",
+        "away": "Φ.Ε.Α. ΙΩΑΝΝΙΝΩΝ",
+        "score": [
+          4,
+          1
+        ],
+        "date": "2018-06-02",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/AIG-IWA.jpg"
+      }
+    ],
+    "expected_fixtures": 22,
+    "reviewed_at": "2026-12-24",
+    "fixture_digest": "e746036369d534a83cc3636d4d9dd94d1ad1ad83693ee92213dfb6ff6c1f40bc"
+  },
+  {
+    "url": "http://files.ping-pong.gr/2017-2018/RESULTS-KMAK-ANEXCUP-2017-2018.pdf",
+    "sha256": "2de8549c147efe0000a79c792b3737d0403182be7dfca028cb1a7b8d172aa862",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 3,
+    "additional_fixtures": [
+      {
+        "page": 2,
+        "round": "Α' Όμιλος",
+        "home": "ΠΟΛΥΝΙΚΟΣ ΘΕΡΜΗΣ",
+        "away": "PONGERS 4 ALL",
+        "score": [
+          4,
+          1
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/POL-4A.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Α' Όμιλος",
+        "home": "PONGERS 4 ALL",
+        "away": "ΠΑΥΛΟΣ ΜΕΛΑΣ 1",
+        "score": [
+          1,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/4A-MEL1.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Α' Όμιλος",
+        "home": "ΠΑΥΛΟΣ ΜΕΛΑΣ 1",
+        "away": "ΠΟΛΥΝΙΚΟΣ ΘΕΡΜΗΣ",
+        "score": [
+          4,
+          0
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/MEL1-POL.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Β' Όμιλος",
+        "home": "ΕΛΠΙΔΑ ΕΥΟΣΜΟΥ",
+        "away": "THERMINATORS",
+        "score": [
+          4,
+          0
+        ]
+      },
+      {
+        "page": 2,
+        "round": "Β' Όμιλος",
+        "home": "ΠΑΥΛΟΣ ΜΕΛΑΣ 3",
+        "away": "PONG VIVEURS",
+        "score": [
+          4,
+          1
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/MEL3-PON.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Β' Όμιλος",
+        "home": "PONG VIVEURS",
+        "away": "ΕΛΠΙΔΑ ΕΥΟΣΜΟΥ",
+        "score": [
+          1,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/PON-ELP.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Β' Όμιλος",
+        "home": "THERMINATORS",
+        "away": "ΠΑΥΛΟΣ ΜΕΛΑΣ 3",
+        "score": [
+          0,
+          4
+        ]
+      },
+      {
+        "page": 2,
+        "round": "Β' Όμιλος",
+        "home": "ΕΛΠΙΔΑ ΕΥΟΣΜΟΥ",
+        "away": "ΠΑΥΛΟΣ ΜΕΛΑΣ 3",
+        "score": [
+          1,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/ELP-MEL3.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Β' Όμιλος",
+        "home": "PONG VIVEURS",
+        "away": "THERMINATORS",
+        "score": [
+          4,
+          1
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/PON-THE.jpg"
+      },
+      {
+        "page": 3,
+        "round": "Ημιτελικοί",
+        "home": "ΠΑΥΛΟΣ ΜΕΛΑΣ 1",
+        "away": "ΕΛΠΙΔΑ ΕΥΟΣΜΟΥ",
+        "score": [
+          4,
+          1
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/MEL1-ELP.jpg"
+      },
+      {
+        "page": 3,
+        "round": "Ημιτελικοί",
+        "home": "ΠΟΛΥΝΙΚΟΣ ΘΕΡΜΗΣ",
+        "away": "ΠΑΥΛΟΣ ΜΕΛΑΣ 3",
+        "score": [
+          0,
+          4
+        ]
+      },
+      {
+        "page": 3,
+        "round": "Τελικός",
+        "home": "ΠΑΥΛΟΣ ΜΕΛΑΣ 1",
+        "away": "ΠΑΥΛΟΣ ΜΕΛΑΣ 3",
+        "score": [
+          1,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/MEL3-MEL1.jpg"
+      },
+      {
+        "page": 3,
+        "round": "Μικρός τελικός",
+        "home": "ΕΛΠΙΔΑ ΕΥΟΣΜΟΥ",
+        "away": "ΠΟΛΥΝΙΚΟΣ ΘΕΡΜΗΣ",
+        "score": [
+          3,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/POL-ELP.jpg"
+      }
+    ],
+    "expected_fixtures": 13,
+    "reviewed_at": "2026-12-24",
+    "notes": "The heading says team championship; the file is named ANEXCUP.",
+    "fixture_digest": "703b0da14eb90283596d33bda24189aa5bcbe9937c64779adb6255f6aeea5e09"
+  },
+  {
+    "url": "http://files.ping-pong.gr/2017-2018/RESULTS-ATTIKI-ANEXCUP-2017-2018.pdf",
+    "sha256": "5758ba0ab52e95613461d6dbfd8c5482ff7ccd2404f7f77312c780c1bbb5a6b7",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 3,
+    "additional_fixtures": [
+      {
+        "page": 2,
+        "round": "Α' Όμιλος",
+        "home": "APACHE 4",
+        "away": "ΝΤΕΦΟΡΜΕ",
+        "score": [
+          0,
+          7
+        ],
+        "date": "2018-06-24",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/APA4-DE.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Α' Όμιλος",
+        "home": "ΝΤΕΦΟΡΜΕ",
+        "away": "ΛΕΟΝΤΕΣ",
+        "score": [
+          0,
+          7
+        ],
+        "date": "2018-06-24",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/DE-LEO.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Α' Όμιλος",
+        "home": "ΛΕΟΝΤΕΣ",
+        "away": "APACHE 4",
+        "score": [
+          4,
+          0
+        ],
+        "score_text": "4-0 α/α",
+        "date": "2018-06-24"
+      },
+      {
+        "page": 2,
+        "round": "Β' Όμιλος",
+        "home": "ΑΝΕΞ. ΑΟ ΤΑΤΑΥΛΑ",
+        "away": "ΠΑΝΑΘΗΝΑΪΚΟΣ 1908",
+        "score": [
+          4,
+          3
+        ],
+        "date": "2018-06-24",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/TAT-PAO.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Β' Όμιλος",
+        "home": "TOP MASTERS",
+        "away": "APACHE 2",
+        "score": [
+          4,
+          2
+        ],
+        "date": "2018-06-24",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/TOP-APA2.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Β' Όμιλος",
+        "home": "APACHE 2",
+        "away": "ΑΝΕΞ. ΑΟ ΤΑΤΑΥΛΑ",
+        "score": [
+          2,
+          4
+        ],
+        "date": "2018-06-24",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/APA2-TAT.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Β' Όμιλος",
+        "home": "ΠΑΝΑΘΗΝΑΪΚΟΣ 1908",
+        "away": "TOP MASTERS",
+        "score": [
+          1,
+          4
+        ],
+        "date": "2018-06-24",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/PAO-TOPM.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Β' Όμιλος",
+        "home": "ΑΝΕΞ. ΑΟ ΤΑΤΑΥΛΑ",
+        "away": "TOP MASTERS",
+        "score": [
+          2,
+          4
+        ],
+        "date": "2018-06-24",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/TAT-TOP.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Β' Όμιλος",
+        "home": "APACHE 2",
+        "away": "ΠΑΝΑΘΗΝΑΪΚΟΣ 1908",
+        "score": [
+          3,
+          4
+        ],
+        "date": "2018-06-24",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/APA2-PAO.jpg"
+      },
+      {
+        "page": 3,
+        "round": "Ημιτελικοί",
+        "home": "ΛΕΟΝΤΕΣ",
+        "away": "ΑΝΕΞ. ΑΟ ΤΑΤΑΥΛΑ",
+        "score": [
+          4,
+          0
+        ],
+        "date": "2018-06-24",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/LEO-TAT.jpg"
+      },
+      {
+        "page": 3,
+        "round": "Ημιτελικοί",
+        "home": "ΝΤΕΦΟΡΜΕ",
+        "away": "TOP MASTERS",
+        "score": [
+          2,
+          4
+        ],
+        "date": "2018-06-24",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/DEF-TOP.jpg"
+      },
+      {
+        "page": 3,
+        "round": "Τελικός",
+        "home": "ΛΕΟΝΤΕΣ",
+        "away": "TOP MASTERS",
+        "score": [
+          4,
+          0
+        ],
+        "date": "2018-06-24",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/LEO-TOP.jpg"
+      },
+      {
+        "page": 3,
+        "round": "Μικρός τελικός",
+        "home": "ΑΝΕΞ. ΑΟ ΤΑΤΑΥΛΑ",
+        "away": "ΝΤΕΦΟΡΜΕ",
+        "score": [
+          4,
+          0
+        ],
+        "date": "2018-06-24",
+        "sheet_url": "http://files.ping-pong.gr/FA17-18/TAT-DE.jpg"
+      }
+    ],
+    "expected_fixtures": 13,
+    "reviewed_at": "2026-12-24",
+    "notes": "The heading says team championship; the file is named ANEXCUP.",
+    "fixture_digest": "35f306daad6718061807397737d349e4c4483727c1bbd3d430ae44eceb88098e"
+  },
+  {
+    "url": "http://files.ping-pong.gr/2018-2019/RESULTS-PANEL.pdf",
+    "sha256": "210941d39be0ba13866b1956d9037ff6377fe7620ffcf48b2ef2ca5e9aaec41b",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 1,
+    "additional_fixtures": [
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "ΦΑΡΗΣ ΚΑΛΑΜΑΤΑΣ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2019-06-08",
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/PAN-FAR.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες",
+        "home": "ΑΙΓΑΓΡΟΙ ΧΑΝΙΩΝ",
+        "away": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2019-06-08",
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/AIG-GAL.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες",
+        "home": "ΦΑΡΗΣ ΚΑΛΑΜΑΤΑΣ",
+        "away": "ΑΙΓΑΓΡΟΙ ΧΑΝΙΩΝ",
+        "score": [
+          1,
+          3
+        ],
+        "date": "2019-06-08",
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/FAR-AIG.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες",
+        "home": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑ",
+        "away": "ΠΑΝΘΕΟ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2019-06-08",
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/GAL-PAN.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "ΑΙΓΑΓΡΟΙ ΧΑΝΙΩΝ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2019-06-08",
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/PAN-AIG.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες",
+        "home": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑ",
+        "away": "ΦΑΡΗΣ ΚΑΛΑΜΑΤΑΣ",
+        "score": [
+          3,
+          0
+        ],
+        "score_text": "3-0 α/α",
+        "date": "2019-06-08"
+      },
+      {
+        "page": 1,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "ΧΑΝΙΑ",
+        "away": "Ο.Ε.Α. ΚΑΛΑΜΑΤΑΣ",
+        "score": [
+          3,
+          1
+        ],
+        "date": "2019-06-08",
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/XAN-OEA.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "Ο.Ε.Α. ΚΑΛΑΜΑΤΑΣ",
+        "away": "ΑΚΤΩΡ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2019-06-08",
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/OEA-AKT.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Κυπελλούχοι · Β' Όμιλος",
+        "home": "Α.Σ. ΙΦΙΤΟΣ ΠΑΤΡΩΝ",
+        "away": "Φ.Ε.Α. ΚΕΡΚΥΡΑΣ",
+        "score": [
+          3,
+          2
+        ],
+        "date": "2019-06-08",
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/IFI-FEAK.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Κυπελλούχοι · Β' Όμιλος",
+        "home": "Φ.Ε.Α. ΚΕΡΚΥΡΑΣ",
+        "away": "PONG VIVEURS",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2019-06-08",
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/FEAK-PON.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Κυπελλούχοι · Β' Όμιλος",
+        "home": "PONG VIVEURS",
+        "away": "Α.Σ. ΙΦΙΤΟΣ ΠΑΤΡΩΝ",
+        "score": [
+          3,
+          1
+        ],
+        "date": "2019-06-08",
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/PON-IFI.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Κυπελλούχοι · Τελικός",
+        "home": "ΑΚΤΩΡ",
+        "away": "PONG VIVEURS",
+        "score": [
+          3,
+          2
+        ],
+        "date": "2019-06-08",
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/AKT-PON.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Κυπελλούχοι · Μικρός τελικός",
+        "home": "Α.Σ. ΙΦΙΤΟΣ ΠΑΤΡΩΝ",
+        "away": "ΧΑΝΙΑ",
+        "score": [
+          3,
+          1
+        ],
+        "date": "2019-06-08",
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/IFI-XAN.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "ΑΚΤΩΡ",
+        "away": "ΧΑΝΙΑ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2019-06-08",
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/AKT-XAN.jpg"
+      }
+    ],
+    "expected_fixtures": 14,
+    "reviewed_at": "2026-12-24",
+    "fixture_digest": "52d5ccf9127cafef40c0814a81e5d64033906fee19c290620a7269d37e9314d3"
+  },
+  {
+    "url": "http://files.ping-pong.gr/2018-2019/RESULTS-KYP-ANEX.pdf",
+    "sha256": "cc18108eb2f1ea8cc9471d6209655d229b0c420235927aeac18f4c6d8a9f1d30",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 3,
+    "additional_fixtures": [
+      {
+        "page": 2,
+        "round": "Α' Όμιλος",
+        "home": "ΛΕΟΝΤΕΣ",
+        "away": "PLAY4FAN",
+        "score": [
+          4,
+          0
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/LEO-FAN.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Α' Όμιλος",
+        "home": "APACHE 2",
+        "away": "PLAY4FAN",
+        "score": [
+          1,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/APA2-FAN.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Α' Όμιλος",
+        "home": "APACHE 2",
+        "away": "ΛΕΟΝΤΕΣ",
+        "score": [
+          0,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/APA2-LEO.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Β' Όμιλος",
+        "home": "ΑΝΕΞ. ΑΟ ΤΑΤΑΥΛΑ",
+        "away": "APACHE 6",
+        "score": [
+          4,
+          0
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/TAT-APA6.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Β' Όμιλος",
+        "home": "ΣΥΤΕ 1",
+        "away": "APACHE 6",
+        "score": [
+          4,
+          1
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/SYTE1-APA6.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Β' Όμιλος",
+        "home": "ΣΥΤΕ 1",
+        "away": "ΑΝΕΞ. ΑΟ ΤΑΤΑΥΛΑ",
+        "score": [
+          0,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/SYTE1-TAT.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Γ' Όμιλος",
+        "home": "TOP MASTERS",
+        "away": "APACHE 4",
+        "score": [
+          4,
+          1
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/TOP-APA4.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Γ' Όμιλος",
+        "home": "CINCO",
+        "away": "APACHE 4",
+        "score": [
+          4,
+          1
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/CIN-APA4.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Γ' Όμιλος",
+        "home": "CINCO",
+        "away": "TOP MASTERS",
+        "score": [
+          3,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/CINC-TOP.jpg"
+      },
+      {
+        "page": 3,
+        "round": "Προημιτελικοί",
+        "home": "ΣΥΤΕ 1",
+        "away": "CINCO",
+        "score": [
+          2,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/SYTE1-CIN.jpg"
+      },
+      {
+        "page": 3,
+        "round": "Προημιτελικοί",
+        "home": "TOP MASTERS",
+        "away": "PLAY4FAN",
+        "score": [
+          4,
+          0
+        ],
+        "score_text": "4-0 α/α"
+      },
+      {
+        "page": 3,
+        "round": "Ημιτελικοί",
+        "home": "ΛΕΟΝΤΕΣ",
+        "away": "CINCO",
+        "score": [
+          4,
+          0
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/LEO-CIN.jpg"
+      },
+      {
+        "page": 3,
+        "round": "Ημιτελικοί",
+        "home": "TOP MASTERS",
+        "away": "ΑΝΕΞ. ΑΟ ΤΑΤΑΥΛΑ",
+        "score": [
+          3,
+          4
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/TOP-TAT.jpg"
+      },
+      {
+        "page": 3,
+        "round": "Τελικός",
+        "home": "ΛΕΟΝΤΕΣ",
+        "away": "ΑΝΕΞ. ΑΟ ΤΑΤΑΥΛΑ",
+        "score": [
+          4,
+          0
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/LEO-ATAT.jpg"
+      },
+      {
+        "page": 3,
+        "round": "Μικρός τελικός",
+        "home": "TOP MASTERS",
+        "away": "CINCO",
+        "score": [
+          4,
+          2
+        ],
+        "sheet_url": "http://files.ping-pong.gr/FA18-19/TOP-CIN.jpg"
+      }
+    ],
+    "expected_fixtures": 15,
+    "reviewed_at": "2026-12-24",
+    "notes": "The third-place line prints only its winner; the opponent is the other beaten semi-finalist, as the final ranking confirms.",
+    "fixture_digest": "82c43d9b44f2100ed3d6e4afb617d340a8eb41cbe73ef8deffd1f9d236c741fe"
+  },
+  {
+    "url": "http://files.ping-pong.gr/2020-2021/PANEL-TEAM.pdf",
+    "sha256": "fb71c9c89507397a38acba169cdad1f712484008398f468e5b7c761f8f60ee9f",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 2,
+    "additional_fixtures": [
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΒΕΤΕΡΑΝΟΙ ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑΣ",
+        "away": "ΦΑΡΗΣ ΚΑΛΑΜΑΤΑΣ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2022-05-28",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/GAL-FAR.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΦΑΡΗΣ ΚΑΛΑΜΑΤΑΣ",
+        "away": "ΑΚΤΩΡ",
+        "score": [
+          0,
+          3
+        ],
+        "score_text": "0-3 α/α",
+        "date": "2022-05-28"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΑΚΤΩΡ",
+        "away": "ΒΕΤΕΡΑΝΟΙ ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑΣ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2022-05-28",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/AKT-GAL.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΧΑΝΙΑ",
+        "away": "ΜΑΧΗΤΕΣ ΞΑΝΘΗΣ",
+        "score": [
+          3,
+          2
+        ],
+        "date": "2022-05-28",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/XAN-MAX.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΜΑΧΗΤΕΣ ΞΑΝΘΗΣ",
+        "away": "ΒΕΤΕΡΑΝΟΙ ΛΟΥΤΡΑΚΙΟΥ",
+        "score": [
+          1,
+          3
+        ],
+        "date": "2022-05-28",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/MAX-LOY.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΒΕΤΕΡΑΝΟΙ ΛΟΥΤΡΑΚΙΟΥ",
+        "away": "ΧΑΝΙΑ",
+        "score": [
+          3,
+          1
+        ],
+        "date": "2022-05-28",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/LOY-XAN.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Τελικός",
+        "home": "ΑΚΤΩΡ",
+        "away": "ΒΕΤΕΡΑΝΟΙ ΛΟΥΤΡΑΚΙΟΥ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2022-05-28",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/AKT-LOY.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Μικρός τελικός",
+        "home": "ΒΕΤΕΡΑΝΟΙ ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑΣ",
+        "away": "ΧΑΝΙΑ",
+        "score": [
+          3,
+          1
+        ],
+        "date": "2022-05-28",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/GAL-XAN.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "ΑΕΚ ΤΡΙΠΟΛΗΣ",
+        "away": "ΦΕΑ ΙΩΑΝΝΙΝΩΝ",
+        "score": [
+          1,
+          3
+        ],
+        "date": "2022-05-28",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/AEK-FEA.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "ΦΕΑ ΙΩΑΝΝΙΝΩΝ",
+        "away": "ΠΑΝΘΕΟ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2022-05-28",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/FEA-PAN.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Α' Όμιλος",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "ΑΕΚ ΤΡΙΠΟΛΗΣ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2022-05-28",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/PAN-AEK.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Β' Όμιλος",
+        "home": "ΑΙΓΑΓΡΟΙ ΧΑΝΙΩΝ",
+        "away": "ΑΓΙΑ ΣΚΕΠΗ",
+        "score": [
+          3,
+          1
+        ],
+        "date": "2022-05-28",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/AIG-AGS.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Β' Όμιλος",
+        "home": "ΑΓΙΑ ΣΚΕΠΗ",
+        "away": "PONG VIVEURS",
+        "score": [
+          1,
+          3
+        ],
+        "date": "2022-05-28",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/AGS-PON.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Β' Όμιλος",
+        "home": "PONG VIVEURS",
+        "away": "ΑΙΓΑΓΡΟΙ ΧΑΝΙΩΝ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2022-05-28",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/PON-AIG.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Τελικός",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "PONG VIVEURS",
+        "score": [
+          3,
+          1
+        ],
+        "date": "2022-05-28",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/PAN-PON.jpg"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι · Μικρός τελικός",
+        "home": "ΦΕΑ ΙΩΑΝΝΙΝΩΝ",
+        "away": "ΑΙΓΑΓΡΟΙ ΧΑΝΙΩΝ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2022-05-28",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/AIG-FEA.jpg"
+      }
+    ],
+    "expected_fixtures": 16,
+    "reviewed_at": "2026-12-24",
+    "notes": "The PDF text layer is broken; read from the page.",
+    "fixture_digest": "a3fa7dab6a02b55ca6a6bcec8c88fd8ddc0ee974fc9eb2ae08c4739cfbfa4619"
+  },
+  {
+    "url": "http://files.ping-pong.gr/2020-2021/CUP-ANEX-2020-2021.pdf",
+    "sha256": "a2900be1ceca804f6543894683e03cbc6ff1393d7f80b3c2d716ce7e985f1618",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 1,
+    "additional_fixtures": [
+      {
+        "page": 1,
+        "round": "Α' Όμιλος",
+        "home": "CINCO",
+        "away": "RED LIONS",
+        "score": [
+          4,
+          1
+        ],
+        "date": "2022-06-18",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/CIN-RED.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Α' Όμιλος",
+        "home": "ΚΑΛΑ ΠΑΙΔΙΑ",
+        "away": "BLADE WALKERS",
+        "score": [
+          4,
+          3
+        ],
+        "date": "2022-06-18",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/KAL-BLA.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Α' Όμιλος",
+        "home": "BLADE WALKERS",
+        "away": "CINCO",
+        "score": [
+          1,
+          4
+        ],
+        "date": "2022-06-18",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/BLA-CIN.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Α' Όμιλος",
+        "home": "RED LIONS",
+        "away": "ΚΑΛΑ ΠΑΙΔΙΑ",
+        "score": [
+          3,
+          4
+        ],
+        "date": "2022-06-18"
+      },
+      {
+        "page": 1,
+        "round": "Α' Όμιλος",
+        "home": "CINCO",
+        "away": "ΚΑΛΑ ΠΑΙΔΙΑ",
+        "score": [
+          4,
+          0
+        ],
+        "date": "2022-06-18"
+      },
+      {
+        "page": 1,
+        "round": "Β' Όμιλος",
+        "home": "ΑΝΕΞΑΡΤΗΤΟΙ ΑΟ ΤΑΤΑΥΛΑ",
+        "away": "TAVROS DREAM TEAM",
+        "score": [
+          4,
+          1
+        ],
+        "date": "2022-06-18",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/TAT-TAV.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Β' Όμιλος",
+        "home": "TAVROS DREAM TEAM",
+        "away": "ΛΕΟΝΤΕΣ",
+        "score": [
+          0,
+          4
+        ],
+        "date": "2022-06-18",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/TAV-LEO.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Β' Όμιλος",
+        "home": "ΛΕΟΝΤΕΣ",
+        "away": "ΑΝΕΞΑΡΤΗΤΟΙ ΑΟ ΤΑΤΑΥΛΑ",
+        "score": [
+          4,
+          1
+        ],
+        "date": "2022-06-18",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/LEO-ATAT1.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Ημιτελικοί",
+        "home": "CINCO",
+        "away": "ΑΝΕΞΑΡΤΗΤΟΙ ΑΟ ΤΑΤΑΥΛΑ",
+        "score": [
+          4,
+          2
+        ],
+        "date": "2022-06-18",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/TAT-CIN.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Ημιτελικοί",
+        "home": "ΚΑΛΑ ΠΑΙΔΙΑ",
+        "away": "ΛΕΟΝΤΕΣ",
+        "score": [
+          4,
+          2
+        ],
+        "date": "2022-06-18",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/KAL-LEO.jpg"
+      },
+      {
+        "page": 1,
+        "round": "Τελικός",
+        "home": "CINCO",
+        "away": "ΚΑΛΑ ΠΑΙΔΙΑ",
+        "score": [
+          4,
+          1
+        ],
+        "date": "2022-06-18"
+      },
+      {
+        "page": 1,
+        "round": "Μικρός τελικός",
+        "home": "ΛΕΟΝΤΕΣ",
+        "away": "ΑΝΕΞΑΡΤΗΤΟΙ ΑΟ ΤΑΤΑΥΛΑ",
+        "score": [
+          4,
+          0
+        ],
+        "date": "2022-06-18",
+        "sheet_url": "http://files.ping-pong.gr/FA20-21/LEO-TAT2.jpg"
+      }
+    ],
+    "expected_fixtures": 12,
+    "reviewed_at": "2026-12-24",
+    "notes": "BLADE WALKERS – RED LIONS was not played. The PDF text layer is broken; read from the page.",
+    "fixture_digest": "79e9c3f237df46be735eff462a177f9b5a3bc21ee861cf261593b43651d7e12a"
+  },
+  {
+    "url": "http://files.ping-pong.gr/2024-2025/PAN-TEAMGAMES-RESULTS.pdf",
+    "sha256": "73097ff95241a5ded75108d5c9a036cb7daeb9d016c4c3b0cfc3e27aa11720fe",
+    "status": "results_imported",
+    "transcribed": true,
+    "pages": 3,
+    "additional_fixtures": [
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΑΚΤΩΡ",
+        "away": "Φ.Ε.Α. ΚΕΡΚΥΡΑΣ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΘΥΕΛΛΑ ΕΥΟΣΜΟΥ",
+        "away": "ΓΑΤΕΛΟΥΖΟΙ",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΓΑΤΕΛΟΥΖΟΙ",
+        "away": "ΑΚΤΩΡ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "Φ.Ε.Α. ΚΕΡΚΥΡΑΣ",
+        "away": "ΘΥΕΛΛΑ ΕΥΟΣΜΟΥ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΑΚΤΩΡ",
+        "away": "ΘΥΕΛΛΑ ΕΥΟΣΜΟΥ",
+        "score": [
+          3,
+          1
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Α' Όμιλος",
+        "home": "ΓΑΤΕΛΟΥΖΟΙ",
+        "away": "Φ.Ε.Α. ΚΕΡΚΥΡΑΣ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΠΕΥΚΙΑΣ ΞΥΛΟΚΑΣΤΡΟΥ",
+        "away": "CRETAN DENTISTS",
+        "score": [
+          1,
+          3
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "CRETAN DENTISTS",
+        "away": "ΦΟΙΝΙΚΕΣ ΠΑΤΡΑΣ 1991",
+        "score": [
+          1,
+          3
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Β' Όμιλος",
+        "home": "ΦΟΙΝΙΚΕΣ ΠΑΤΡΑΣ 1991",
+        "away": "ΠΕΥΚΙΑΣ ΞΥΛΟΚΑΣΤΡΟΥ",
+        "score": [
+          3,
+          2
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Τελικός",
+        "home": "ΑΚΤΩΡ",
+        "away": "ΦΟΙΝΙΚΕΣ ΠΑΤΡΑΣ 1991",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 1,
+        "round": "Πρωταθλήτριες · Μικρός τελικός",
+        "home": "ΘΥΕΛΛΑ ΕΥΟΣΜΟΥ",
+        "away": "CRETAN DENTISTS",
+        "score": [
+          1,
+          3
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "GASMADES",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι",
+        "home": "THE INDEPENDENTS",
+        "away": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑ",
+        "score": [
+          1,
+          3
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι",
+        "home": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑ",
+        "away": "ΠΑΝΘΕΟ",
+        "score": [
+          0,
+          3
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι",
+        "home": "GASMADES",
+        "away": "THE INDEPENDENTS",
+        "score": [
+          1,
+          3
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι",
+        "home": "ΠΑΝΘΕΟ",
+        "away": "THE INDEPENDENTS",
+        "score": [
+          3,
+          0
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 2,
+        "round": "Κυπελλούχοι",
+        "home": "ΒΕΤ. ΑΟ ΓΑΛΗΝΗ ΠΑΤΡΑ",
+        "away": "GASMADES",
+        "score": [
+          3,
+          1
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 3,
+        "round": "Ανεξάρτητοι · Α' Όμιλος",
+        "home": "ΘΥΕΛΛΑ ΕΥΟΣΜΟΥ",
+        "away": "ΑΛΛΑ ΚΟΛΠΑ ΠΤΟΛΕΜΑΪΔΑΣ",
+        "score": [
+          4,
+          0
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 3,
+        "round": "Ανεξάρτητοι · Α' Όμιλος",
+        "home": "ΑΛΛΑ ΚΟΛΠΑ ΠΤΟΛΕΜΑΪΔΑΣ",
+        "away": "ΑΡΗΣ ΝΙΚΑΙΑΣ ΤΤ ARENA",
+        "score": [
+          0,
+          4
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 3,
+        "round": "Ανεξάρτητοι · Α' Όμιλος",
+        "home": "ΑΡΗΣ ΝΙΚΑΙΑΣ ΤΤ ARENA",
+        "away": "ΘΥΕΛΛΑ ΕΥΟΣΜΟΥ",
+        "score": [
+          4,
+          2
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 3,
+        "round": "Ανεξάρτητοι · Β' Όμιλος",
+        "home": "THE INDEPENDENTS",
+        "away": "POLYGYROS TABLE TENNIS",
+        "score": [
+          2,
+          4
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 3,
+        "round": "Ανεξάρτητοι · Β' Όμιλος",
+        "home": "POLYGYROS TABLE TENNIS",
+        "away": "ΛΕΟΝΤΕΣ",
+        "score": [
+          4,
+          3
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 3,
+        "round": "Ανεξάρτητοι · Β' Όμιλος",
+        "home": "ΛΕΟΝΤΕΣ",
+        "away": "THE INDEPENDENTS",
+        "score": [
+          3,
+          4
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 3,
+        "round": "Ανεξάρτητοι · Τελικός",
+        "home": "ΑΡΗΣ ΝΙΚΑΙΑΣ ΤΤ ARENA",
+        "away": "POLYGYROS TABLE TENNIS",
+        "score": [
+          4,
+          1
+        ],
+        "date": "2025-05-30"
+      },
+      {
+        "page": 3,
+        "round": "Ανεξάρτητοι · Μικρός τελικός",
+        "home": "ΘΥΕΛΛΑ ΕΥΟΣΜΟΥ",
+        "away": "THE INDEPENDENTS",
+        "score": [
+          4,
+          0
+        ],
+        "date": "2025-05-30"
+      }
+    ],
+    "expected_fixtures": 25,
+    "reviewed_at": "2026-12-24",
+    "fixture_digest": "22b4f929be904f703b373fa02f7cbdb9d732a545923791bec25029d568d9291e"
   }
 ]

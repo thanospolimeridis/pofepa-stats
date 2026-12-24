@@ -59,6 +59,21 @@ class ExtractDocumentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'changed since visual review'):
             self.extract(review)
 
+    def test_a_transcribed_document_gives_only_the_rows_read_by_eye(self):
+        rows = [{'page': 2, 'round': 'Τελικός', 'home': 'ΑΚΤΩΡ', 'away': 'ΑΤΝ', 'score': [4, 0], 'score_text': '4-0 α/α', 'date': '2018-06-24'},
+                {'page': 2, 'round': 'Μικρός τελικός', 'home': 'ΧΑΝΙΑ', 'away': 'PLAYS7', 'score': [1, 4]}]
+        review = self.review(transcribed=True, pages=30, additional_fixtures=rows, expected_fixtures=2)
+        with mock.patch.object(reviewed_documents, 'page_count', return_value=30):
+            fixtures, info = self.extract(review)
+        reviewed_documents.extract_pdf.assert_not_called()
+        self.assertEqual([(f['round'], f['home'], f['away'], f['score']) for f in fixtures],
+                         [('Τελικός', 'ΑΚΤΩΡ', 'ΑΤΝ', [4, 0]), ('Μικρός τελικός', 'ΧΑΝΙΑ', 'PLAYS7', [1, 4])])
+        self.assertEqual((fixtures[0]['score_text'], fixtures[0]['date'], fixtures[0]['document_method']),
+                         ('4-0 α/α', '2018-06-24', 'visual_transcription'))
+        self.assertEqual((info['pages'], info['result_pages'], info['fixtures']), (30, [2], 2))
+        with mock.patch.object(reviewed_documents, 'page_count', return_value=31), self.assertRaisesRegex(ValueError, 'page count'):
+            self.extract(review)
+
     def test_the_review_corrects_names_drops_repeats_and_adds_what_the_parser_missed(self):
         review = self.review(
             name_corrections={'ΠΡΟΟΔ': 'ΠΡΟΟΔΟΣ'}, duplicate_pages=[2],

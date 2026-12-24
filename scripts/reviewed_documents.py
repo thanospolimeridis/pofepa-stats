@@ -13,12 +13,23 @@ def fixture_digest(fixtures):
     return hashlib.sha256(json.dumps(rows,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
 
 
+def page_count(path):
+    import pymupdf
+    with pymupdf.open(path) as document:
+        return len(document)
+
+
 def extract_document(path, source_id, event_id, uid, reviews=None):
     reviews = reviews if reviews is not None else json.loads((ROOT / 'data/document-reviews.json').read_text())
     review = next((r for r in reviews if uid('s-',r['url']) == source_id), None)
     if review and hashlib.sha256(Path(path).read_bytes()).hexdigest() != review['sha256']:
         raise ValueError('Document changed since visual review; transcription must be checked again')
-    fixtures, info = extract_pdf(path, source_id, event_id, uid) if Path(path).suffix.lower()=='.pdf' else ([], {'pages':1})
+    if review and review.get('transcribed'):
+        # Every result was read from the page by eye. The machine reading is left out: these
+        # layouts repeat each result in a group table, or share the file with singles events.
+        fixtures, info = [], {'pages':page_count(path),'result_pages':sorted({r['page'] for r in review['additional_fixtures']})}
+    else:
+        fixtures, info = extract_pdf(path, source_id, event_id, uid) if Path(path).suffix.lower()=='.pdf' else ([], {'pages':1})
     if not review:
         return fixtures, {**info, 'review_status':'pending'}
     corrections = review.get('name_corrections',{})

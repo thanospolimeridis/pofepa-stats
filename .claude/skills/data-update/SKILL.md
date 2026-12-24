@@ -182,6 +182,12 @@ under `data/cup-draws/` for a cup, via `cup_draws.py`), move the bytes into `cap
 with the data commit, and expect the tests pinning document and cup counts to change:
 that is a new competition, so a minor release.
 
+When the parser cannot read the layout (results repeated in a group table, a broken text
+layer, team pages in a file that goes on with singles events), set `transcribed: true` in
+the review: only its `additional_fixtures`, read by eye, are imported. Check them against
+the group tables and the count on the page. A document no competition page links also needs
+an entry in `data/extra-sources.json` (16 were added this way on 2026-12-24).
+
 ### Reviewed PDF or image held (not yet exercised)
 
 `data/document-reviews.json` pins each reviewed document to its SHA-256. A new

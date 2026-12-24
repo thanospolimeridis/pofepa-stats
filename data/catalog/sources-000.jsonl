@@ -380,6 +380,7 @@
 {"id":"s-892a98473e2c6708","url":"http://files.ping-pong.gr/2024-2025/CUP-AMAK-2024-25.pdf","retrieved_at":"2026-11-26T06:25:48+00:00","sha256":"6921caf89a365a3d5daa255f0c6d7a172c682aa05ae6b10cc897d58d37f3ded1","bytes":95322}
 {"id":"s-9893e8fd55375e58","url":"http://files.ping-pong.gr/2024-2025/CUP-PELOP-2024-25.pdf","retrieved_at":"2026-11-26T06:25:48+00:00","sha256":"39b36a25017f4ec3c5762029ccd506c4d9f181fe0de220dfa107f9202557869e","bytes":123392}
 {"id":"s-74f527609c822145","url":"http://files.ping-pong.gr/2024-2025/CUP-AIGAIO-2024-2025.pdf","retrieved_at":"2026-11-26T06:25:48+00:00","sha256":"4c3d4af951f5f08ba3b785664bc14d89685456ab9405bb7c1d1164b09e8133d3","bytes":162020}
+{"id":"s-18c8c9b40128178d","url":"http://files.ping-pong.gr/2024-2025/PAN-TEAMGAMES-RESULTS.pdf","retrieved_at":"2026-12-24T16:04:36+00:00","sha256":"73097ff95241a5ded75108d5c9a036cb7daeb9d016c4c3b0cfc3e27aa11720fe","bytes":821288}
 {"id":"s-578213c49798b97a","url":"https://www.pofepa.gr/2023-2024.html","retrieved_at":"2026-11-26T06:25:03+00:00","sha256":"c00878489634f95669e56c75111c36a52265fc25fb7a9b2a490bef6b25ec9196","bytes":85572}
 {"id":"s-3a4a9578ee1a5071","url":"https://www.pofepa.gr/2023-24-a1.html","retrieved_at":"2026-11-26T06:25:48+00:00","sha256":"4f291170ba8d27904a4060288c8029406c9c3e42eb7ca4101a18902214a93fe4","bytes":118325}
 {"id":"s-5386df049e1ea399","url":"https://www.pofepa.gr/2023-24-a2.html","retrieved_at":"2026-11-26T06:25:49+00:00","sha256":"1493254b560852931d65575db7d8fb8328d56aee2359b6c43017bd65300c978f","bytes":115744}
@@ -473,6 +474,8 @@
 {"id":"s-dd3a32d260f4e5e9","url":"http://files.ping-pong.gr/2020-2021/CUP-DMAK-2020-2021.pdf","retrieved_at":"2026-11-26T06:26:15+00:00","sha256":"3e6793f822e63f1ff8c3b271aba959ad9349ef2c705722cc22bdd9955d28ea9d","bytes":534975}
 {"id":"s-ff9b768219f90ed6","url":"http://files.ping-pong.gr/2020-2021/CUP-AMAK-2020-2021.pdf","retrieved_at":"2026-11-26T06:26:15+00:00","sha256":"517583eabc3969a5cca328dae3b84ee9f4036837f72ab0ae2a6fcd18a16d75dd","bytes":624265}
 {"id":"s-d4006eb0d2a637c0","url":"http://files.ping-pong.gr/2020-2021/CUP-PELOP-2020-2021.pdf","retrieved_at":"2026-11-26T06:26:15+00:00","sha256":"e2a04c945239a012382acc176e84f87977bb5d0e0355c91cdf957609058c83dd","bytes":522383}
+{"id":"s-1410efb822e59a5e","url":"http://files.ping-pong.gr/2020-2021/PANEL-TEAM.pdf","retrieved_at":"2026-12-24T16:04:34+00:00","sha256":"fb71c9c89507397a38acba169cdad1f712484008398f468e5b7c761f8f60ee9f","bytes":1089216}
+{"id":"s-d49175ab3f54824b","url":"http://files.ping-pong.gr/2020-2021/CUP-ANEX-2020-2021.pdf","retrieved_at":"2026-12-24T16:04:35+00:00","sha256":"a2900be1ceca804f6543894683e03cbc6ff1393d7f80b3c2d716ce7e985f1618","bytes":563492}
 {"id":"s-bee6c096535fc443","url":"https://www.pofepa.gr/2019-2020.html","retrieved_at":"2026-11-26T06:25:04+00:00","sha256":"9637af7406415f777d6ce50f9864585e576b4c8b2374971eb204621d1a89bde0","bytes":83847}
 {"id":"s-f5617591a7aa613e","url":"https://www.pofepa.gr/2019-20-a1.html","retrieved_at":"2026-11-26T06:26:16+00:00","sha256":"796be013e37e6f065741e5ed114cfece67861e075024d14d4b37a2e7deff46d1","bytes":90687}
 {"id":"s-5178e11d08fec331","url":"https://www.pofepa.gr/2019-20-a2.html","retrieved_at":"2026-11-26T06:26:16+00:00","sha256":"a6355fab979819f77bdecfe4d27f601216f2f11cb7352c1717a2f27eddf13f28","bytes":103129}
@@ -526,6 +529,8 @@
 {"id":"s-5360ff2078cbbb76","url":"http://files.ping-pong.gr/2018-2019/RESULTS-DMAK-CUP.pdf","retrieved_at":"2026-11-26T06:26:30+00:00","sha256":"c343aeae62de058741b79420fe196711139b00d4631a02af7d2b53b77bb50e9d","bytes":260201}
 {"id":"s-5a4da998bc6c6ceb","url":"http://files.ping-pong.gr/2018-2019/RESULTS-AMAK-CUP.pdf","retrieved_at":"2026-11-26T06:26:30+00:00","sha256":"a963d796ea6c92a5f38a77bfe86de3733e224aef00b8cd5f87d467df1ff8cfd9","bytes":208993}
 {"id":"s-004820d3750ecc52","url":"http://files.ping-pong.gr/2018-2019/RESULTS-PELOP-CUP.pdf","retrieved_at":"2026-11-26T06:26:30+00:00","sha256":"b939ef490cd3ab516f82b38d163cd16b8333679fcbaebca72fc148eac0bb741f","bytes":257292}
+{"id":"s-12b86f1197c5f9d6","url":"http://files.ping-pong.gr/2018-2019/RESULTS-PANEL.pdf","retrieved_at":"2026-12-24T16:04:32+00:00","sha256":"210941d39be0ba13866b1956d9037ff6377fe7620ffcf48b2ef2ca5e9aaec41b","bytes":460778}
+{"id":"s-e6c81f5bd1c1f5b2","url":"http://files.ping-pong.gr/2018-2019/RESULTS-KYP-ANEX.pdf","retrieved_at":"2026-12-24T16:04:33+00:00","sha256":"cc18108eb2f1ea8cc9471d6209655d229b0c420235927aeac18f4c6d8a9f1d30","bytes":671999}
 {"id":"s-6a232df5ca839caa","url":"https://www.pofepa.gr/2017-2018.html","retrieved_at":"2026-11-26T06:25:04+00:00","sha256":"fd0300726eb3e52c230a994d4af9922c2a15cd5e6e943fa8a1fcc81bcaba38e2","bytes":84594}
 {"id":"s-65bdb95bbb7ed02c","url":"https://www.pofepa.gr/2017-18-a.html","retrieved_at":"2026-11-26T06:26:31+00:00","sha256":"6ae4084b5a581b9b68203145686e03ddaac6aa6fcd731d205a89ae5158f3458f","bytes":105043}
 {"id":"s-3fa007378c569f7b","url":"https://www.pofepa.gr/2017-18-b.html","retrieved_at":"2026-11-26T06:26:31+00:00","sha256":"25c85214448757ee63d8fd2976ed6564f560177b006decad5b903673591b5466","bytes":114526}
@@ -554,6 +559,9 @@
 {"id":"s-4d895ff50c180dee","url":"http://files.ping-pong.gr/2017-2018/RESULTS-DMAK-CUP.pdf","retrieved_at":"2026-11-26T06:26:38+00:00","sha256":"a4f35514ec5244cbc4f05f14b8bf5eb701f61a5908b2e23a02ed566c51e0774a","bytes":259633}
 {"id":"s-fca99ea793dc8476","url":"http://files.ping-pong.gr/2017-2018/RESULTS-AMAK-CUP.pdf","retrieved_at":"2026-11-26T06:26:38+00:00","sha256":"882d793f3d1fc6356aab2278f474f1a1392580581c80a33a33e8dfd9d0d742fb","bytes":204998}
 {"id":"s-1df35a03494f4ada","url":"http://files.ping-pong.gr/2017-2018/RESULTS-PELOP-CUP.pdf","retrieved_at":"2026-11-26T06:26:38+00:00","sha256":"90b3d82cb2ef88ed3f2ec00459130080c4d256a59c968809e155191f5756bac9","bytes":314285}
+{"id":"s-ea91aae18d06a5c1","url":"http://files.ping-pong.gr/2017-2018/RESULTS-PANEL-2017-2018.pdf","retrieved_at":"2026-12-24T16:04:29+00:00","sha256":"afc30b96b8c918e370ed24bf806a96afa5a381c1093684535407b53450dacbd0","bytes":432429}
+{"id":"s-3bbe286146c1cfe0","url":"http://files.ping-pong.gr/2017-2018/RESULTS-KMAK-ANEXCUP-2017-2018.pdf","retrieved_at":"2026-12-24T16:04:30+00:00","sha256":"2de8549c147efe0000a79c792b3737d0403182be7dfca028cb1a7b8d172aa862","bytes":540186}
+{"id":"s-c77885db5db10f47","url":"http://files.ping-pong.gr/2017-2018/RESULTS-ATTIKI-ANEXCUP-2017-2018.pdf","retrieved_at":"2026-12-24T16:04:31+00:00","sha256":"5758ba0ab52e95613461d6dbfd8c5482ff7ccd2404f7f77312c780c1bbb5a6b7","bytes":770289}
 {"id":"s-503fa56b3f02e960","url":"https://www.pofepa.gr/2016-20171.html","retrieved_at":"2026-11-26T06:25:04+00:00","sha256":"78b59763ea0560c782fd27c94859d308884bda6839766a197f34911390f6c199","bytes":77988}
 {"id":"s-0042a476c4ea0c84","url":"https://www.pofepa.gr/2016-17-a.html","retrieved_at":"2026-11-26T06:26:39+00:00","sha256":"7299a1bdedb4476252f78be3845e94e2c60dc46b5f7e94c3c3a8080e87dc07e9","bytes":106269}
 {"id":"s-37793e6c26c9dc58","url":"https://www.pofepa.gr/2016-17-b.html","retrieved_at":"2026-11-26T06:26:39+00:00","sha256":"e7cca9e9464618cf7d392f9f93f0adf99a20299bde45889aeafa0c08f90441fa","bytes":116933}
@@ -578,6 +586,7 @@
 {"id":"s-0e861e695000913e","url":"http://files.ping-pong.gr/2016-2017/RESULTS-PELOP-CUP.pdf","retrieved_at":"2026-11-26T06:26:45+00:00","sha256":"d268f5c10125ab5cc5879e6cf11a7bf2256e551b955fcc191a7ea4241e8a6b51","bytes":162057}
 {"id":"s-61942f67cd3bffcb","url":"http://files.ping-pong.gr/2016-2017/RESULTS-DYTELL-CUP.pdf","retrieved_at":"2026-11-26T06:26:45+00:00","sha256":"e97e88f8cacbbf3431a2210ab64f11f4415e0b189cbd95e21a98401fc028e65d","bytes":527033}
 {"id":"s-229e6478e79cdfd2","url":"http://files.ping-pong.gr/2016-2017/RESULTS-KRHTH-CUP.pdf","retrieved_at":"2026-11-26T06:26:45+00:00","sha256":"1ad33a6c7767a35000e4780dc6e85bd5d9e4b993a5588f08b16741cda21f1bab","bytes":223625}
+{"id":"s-9bb38c3fb9d22b5d","url":"http://files.ping-pong.gr/2016-2017/RESULTS-PANEL-2016-17.pdf","retrieved_at":"2026-12-24T16:04:28+00:00","sha256":"ea1476d6bc1585292172aee402d8c933f16590adef9022f1502e4c08b75169ff","bytes":666361}
 {"id":"s-89da43f8418dcba5","url":"https://www.pofepa.gr/2015-2016.html","retrieved_at":"2026-11-26T06:25:05+00:00","sha256":"64bba6e897e07b0763d65a5935bf37b6463d700fb4dc725db0eeb128dbd03315","bytes":77608}
 {"id":"s-b733cb2d4d91762e","url":"https://www.pofepa.gr/2015-16-a.html","retrieved_at":"2026-11-26T06:26:46+00:00","sha256":"b751f4e3046e3f1aab8cb1e6820bb0e7ea64a64e5ead6f84b19462dd8feecaa1","bytes":90630}
 {"id":"s-eb250498f7497a01","url":"https://www.pofepa.gr/2015-16-b.html","retrieved_at":"2026-11-26T06:26:46+00:00","sha256":"3286abb573d7cdfc0dc3b1388b922bbd8020fd8b6cb02ce57a3795eae57a65a4","bytes":96612}
@@ -601,6 +610,7 @@
 {"id":"s-f9aeeb6439a62918","url":"http://files.ping-pong.gr/2015-2016/KYPELLO-PELOP.pdf","retrieved_at":"2026-11-26T06:26:52+00:00","sha256":"c99201da2fa88eddc38fe25d7681bf693585a0938fc595ab2bfd4124b0cbd4cc","bytes":56515}
 {"id":"s-54b2d0f2ef02ca11","url":"http://files.ping-pong.gr/2015-2016/KYPELLO-DYTELL.pdf","retrieved_at":"2026-11-26T06:26:52+00:00","sha256":"2518ecd545f0c1e14c3be3cb594c1e07776032ff7a03d92402e24c1cd3331966","bytes":264708}
 {"id":"s-3612786347f39ca3","url":"http://files.ping-pong.gr/2015-2016/KYPELLO-KRHTH.pdf","retrieved_at":"2026-11-26T06:26:52+00:00","sha256":"7a1947d4df43700bb36840b1fbc239a4e24bd7bae581c9865ed311339e93ff83","bytes":224281}
+{"id":"s-aa9f795970ba69c7","url":"http://files.ping-pong.gr/2015-2016/APOTELESMATA-PANEL7.pdf","retrieved_at":"2026-12-24T16:04:27+00:00","sha256":"92a480f8233569428ca0f18e7801f5697fd6016edabffb58afc431aef2e0f93a","bytes":709318}
 {"id":"s-c35b7de83a9d5b82","url":"https://www.pofepa.gr/2014-20151.html","retrieved_at":"2026-11-26T06:25:05+00:00","sha256":"acbcf93ebd18a0e1b6d30761564a807a1ef330dc9d0732fed83b8d19d2bbd442","bytes":87430}
 {"id":"s-f9cbd7b83693ebf3","url":"https://www.pofepa.gr/2014-15-a.html","retrieved_at":"2026-11-26T06:26:53+00:00","sha256":"dbadc712ff65a79e5f5f9f74e350e6d3242b477c20c553fc4c9235e169d22130","bytes":128385}
 {"id":"s-f9b485f46c893036","url":"https://www.pofepa.gr/2014-15-b.html","retrieved_at":"2026-11-26T06:26:53+00:00","sha256":"354914abbb59c2f5fc9d22ad989a44fb15eb47ffa01a34dee3f6ae6970779c11","bytes":128381}
@@ -622,6 +632,9 @@
 {"id":"s-7ed26212a43b343c","url":"http://files.ping-pong.gr/2014-2015/KYPELLO-AMAK.pdf","retrieved_at":"2026-11-26T06:26:57+00:00","sha256":"6253f4788cc11fbde4806150196a96b16c886553fff2dc54d5b699ba8732f0e9","bytes":199346}
 {"id":"s-0b70bf64d80e67a4","url":"https://www.pofepa.gr/uploads/5/7/2/5/5725823/kypello_pelop.pdf","retrieved_at":"2026-11-26T06:26:57+00:00","sha256":"943c2bd0610a120d70805fd26d8e1edfcf9927ffe98bb37bf97befe5564a9171","bytes":262512}
 {"id":"s-7431cb79649da4d2","url":"http://files.ping-pong.gr/2014-2015/KYPELLO-DELL.pdf","retrieved_at":"2026-11-26T06:26:57+00:00","sha256":"053608f00eb6b18c920885b69a3e30b1f606888b1c7985b9ec31f9d4dea542b3","bytes":205934}
+{"id":"s-f87084f7b20b3204","url":"http://files.ping-pong.gr/2014-2015/APOTELESMATAPANELLHNIO2014-15.pdf","retrieved_at":"2026-12-24T16:04:24+00:00","sha256":"8f55cf98806f6edf2654c99b893535cbfe157183cf7fb0b91117df274c3fe934","bytes":679985}
+{"id":"s-07844a99e02d5194","url":"https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_hlikiaka.pdf","retrieved_at":"2026-12-24T16:04:25+00:00","sha256":"832fc23cbdc3f0407616af916f1188344dee0de6b8458f3ae12f2cf44945a328","bytes":1209560}
+{"id":"s-e09ddb5c69c663a8","url":"http://files.ping-pong.gr/2014-2015/APOTELESMATA-KYP-ANE.pdf","retrieved_at":"2026-12-24T16:04:26+00:00","sha256":"b51fc1c32cfe069d66028beb72a315d23768e615f32f9005c0928bc3bbca2f65","bytes":203843}
 {"id":"s-8f8b389aba9e9aed","url":"https://www.pofepa.gr/2013-20141.html","retrieved_at":"2026-11-26T06:25:05+00:00","sha256":"1ccab90f98fdedf47309c6c805eca1d9d49df75c9fb7e34d8347dcbf09a4e1b1","bytes":71538}
 {"id":"s-6836c0f4bf30a76d","url":"https://www.pofepa.gr/2013-14-a.html","retrieved_at":"2026-11-26T06:26:58+00:00","sha256":"a5ce9d462e05cdda4acd9e69b52b3158996819ff6a933a430f4ec20480035c8f","bytes":90706}
 {"id":"s-70f3f7a8d266af71","url":"https://www.pofepa.gr/2013-14-b.html","retrieved_at":"2026-11-26T06:26:58+00:00","sha256":"07ec82dd3d5f98468995598effbabad6f8ee6c75dc93c3d59a579d6e0aa6bfad","bytes":90758}
@@ -641,6 +654,8 @@
 {"id":"s-ba9f643ba24024d8","url":"https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_kyp_a-mak.pdf","retrieved_at":"2026-11-26T06:27:02+00:00","sha256":"0cbdfa281d6029f2cc622535e75825957563e064033435efc628dc97127c5557","bytes":38495}
 {"id":"s-93dac39e020ffbf2","url":"https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_kyp_pelop.pdf","retrieved_at":"2026-11-26T06:27:02+00:00","sha256":"0198de915de219109362d38b32c742303ac069cf86a311a2eda7666f886ea53b","bytes":42904}
 {"id":"s-9ce1a1671d69d200","url":"https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_kyp_dyt_ell.pdf","retrieved_at":"2026-11-26T06:27:02+00:00","sha256":"7b41bd1a995499730ed437b6fded656acb3a5bb931ae3b69ea8d70be3df45e8c","bytes":40008}
+{"id":"s-e695f034c8db9078","url":"https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata__2013-2014.pdf","retrieved_at":"2026-12-24T16:04:22+00:00","sha256":"52757e6b1f50e7b3c3e8cfad3efc32adc509926532660c6c6c6340d66fc35b39","bytes":703300}
+{"id":"s-a59dddb0ab548bd5","url":"https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_kyp_anex.pdf","retrieved_at":"2026-12-24T16:04:23+00:00","sha256":"6d86c426d6b920b83f8cea81c434dc7787c0cc9829b8db1159c3df2af5223633","bytes":313308}
 {"id":"s-ae560b0e0a3a4f08","url":"https://www.pofepa.gr/2012-2013.html","retrieved_at":"2026-11-26T06:25:05+00:00","sha256":"19b660beb117d547ec848a66d92fc3523a9e89472447eb0f6c49372838b22ad5","bytes":70158}
 {"id":"s-95cea143e91b63b7","url":"https://www.pofepa.gr/2012-13-a.html","retrieved_at":"2026-11-26T06:27:03+00:00","sha256":"2030f3df00c59bad237df8e4e66f75c30e5e3c3b7f266afbc14fb28c0e81f2a6","bytes":91439}
 {"id":"s-8455077a26908129","url":"https://www.pofepa.gr/2012-13-b.html","retrieved_at":"2026-11-26T06:27:03+00:00","sha256":"5e6c7923904180780aaefd550c0c6a8dca9b21b84967edd34a2e0862665106f6","bytes":90803}
@@ -655,6 +670,7 @@
 {"id":"s-df9707fab1c9c47f","url":"https://www.pofepa.gr/2012-13-kyp-k-mak.html","retrieved_at":"2026-11-26T06:27:06+00:00","sha256":"8d82353c0782e55e9c7da2597ff14000d0c1a9ca7ece02eb5628a6bfd3d0024d","bytes":75366}
 {"id":"s-bfd8ebf8bd3bddab","url":"https://www.pofepa.gr/2012-13-kyp-d-mak.html","retrieved_at":"2026-11-26T06:27:07+00:00","sha256":"294076da6d4186409292ee2985dde661b4c6ac6c5390af2641e66bbf852cf1fa","bytes":74155}
 {"id":"s-5d1c3230f89cd9aa","url":"https://www.pofepa.gr/2012-13-kyp-a-mak.html","retrieved_at":"2026-11-26T06:27:07+00:00","sha256":"8d479820a28a62ff36888daa4873ed19c0c610b3665eb8b6425296005935d2a2","bytes":71122}
+{"id":"s-a7988ccd5c5fba45","url":"https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_4o_panellinio.pdf","retrieved_at":"2026-12-24T16:04:22+00:00","sha256":"78b0fe41eb3294cbd21a1ddf9c447b326d2a68a7a88145de9d0b98f84a4c8815","bytes":177332}
 {"id":"s-71c38a8aaea041fb","url":"https://www.pofepa.gr/2011-2012.html","retrieved_at":"2026-11-26T06:25:05+00:00","sha256":"3d2a70ae0a44a6457efd29d257048d15a9ad91de4c30c167c3faa63aba06610c","bytes":69932}
 {"id":"s-a423d4fd5bc15d8e","url":"https://www.pofepa.gr/2011-12-a.html","retrieved_at":"2026-11-26T06:27:07+00:00","sha256":"32c7d753745471b9bd30a42375a74d6b934c6df7d7c35d2e5d1c40676afd983b","bytes":87458}
 {"id":"s-7720ca960a4641e5","url":"https://www.pofepa.gr/2011-12-b.html","retrieved_at":"2026-11-26T06:27:08+00:00","sha256":"48d6031d167127976a723a84b677641df43fe8fad1d0c155755d81d9cb02b0aa","bytes":85643}

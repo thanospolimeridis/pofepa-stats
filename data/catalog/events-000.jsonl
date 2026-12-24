@@ -627,6 +627,7 @@
 {"id":"e-892a98473e2c6708","name":"Ανατολική Μακεδονία & Θράκη","season":"2024-2025","kind":"fixtures","sources":["s-892a98473e2c6708"]}
 {"id":"e-9893e8fd55375e58","name":"Πελοπόννησος","season":"2024-2025","kind":"fixtures","sources":["s-9893e8fd55375e58"]}
 {"id":"e-74f527609c822145","name":"Νησιά Βόρειου Αιγαίου","season":"2024-2025","kind":"fixtures","sources":["s-74f527609c822145"]}
+{"id":"e-18c8c9b40128178d","name":"14ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών","season":"2024-2025","kind":"fixtures","sources":["s-18c8c9b40128178d"],"competition_region":"nationwide","competition_type":"league"}
 {"id":"e-3a4a9578ee1a5071","name":"Α1 ΚΑΤΗΓΟΡΙΑ ΑΤΤΙΚΗΣ 2023-2024","season":"2023-2024","kind":"fixtures","sources":["s-3a4a9578ee1a5071"]}
 {"id":"e-5386df049e1ea399","name":"Α2 ΚΑΤΗΓΟΡΙΑ ΑΤΤΙΚΗΣ 2023-2024","season":"2023-2024","kind":"fixtures","sources":["s-5386df049e1ea399"]}
 {"id":"e-b4dcb2a25cebe355","name":"Β' ΚΑΤΗΓΟΡΙΑ ΑΤΤΙΚΗΣ 2023-2024","season":"2023-2024","kind":"fixtures","sources":["s-b4dcb2a25cebe355"]}
@@ -717,6 +718,8 @@
 {"id":"e-dd3a32d260f4e5e9","name":"Δυτική Μακεδονία - Ήπειρος - Ιόνια Νησιά","season":"2020-2021","kind":"fixtures","sources":["s-dd3a32d260f4e5e9"]}
 {"id":"e-ff9b768219f90ed6","name":"Ανατολική Μακεδονία & Θράκη","season":"2020-2021","kind":"fixtures","sources":["s-ff9b768219f90ed6"]}
 {"id":"e-d4006eb0d2a637c0","name":"Πελοπόννησος","season":"2020-2021","kind":"fixtures","sources":["s-d4006eb0d2a637c0"]}
+{"id":"e-1410efb822e59a5e","name":"11ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών","season":"2020-2021","kind":"fixtures","sources":["s-1410efb822e59a5e"],"competition_region":"nationwide","competition_type":"league"}
+{"id":"e-d49175ab3f54824b","name":"7ο Ομαδικό Πρωτάθλημα Ομάδων Ανεξαρτήτων","season":"2020-2021","kind":"fixtures","sources":["s-d49175ab3f54824b"],"competition_region":"attica-south","competition_type":"cup"}
 {"id":"e-f5617591a7aa613e","name":"2019-20 A1","season":"2019-2020","kind":"fixtures","sources":["s-f5617591a7aa613e"]}
 {"id":"e-5178e11d08fec331","name":"2019-20 A2","season":"2019-2020","kind":"fixtures","sources":["s-5178e11d08fec331"]}
 {"id":"e-a8083962ebb1c03f","name":"2019-20 B","season":"2019-2020","kind":"fixtures","sources":["s-a8083962ebb1c03f"]}
@@ -768,6 +771,8 @@
 {"id":"e-5360ff2078cbbb76","name":"Δυτική Μακεδονία - Ήπειρος - Ιόνια Νησιά","season":"2018-2019","kind":"fixtures","sources":["s-5360ff2078cbbb76"]}
 {"id":"e-5a4da998bc6c6ceb","name":"Ανατολική Μακεδονία & Θράκη","season":"2018-2019","kind":"fixtures","sources":["s-5a4da998bc6c6ceb"]}
 {"id":"e-004820d3750ecc52","name":"Πελοπόννησος","season":"2018-2019","kind":"fixtures","sources":["s-004820d3750ecc52"]}
+{"id":"e-12b86f1197c5f9d6","name":"10ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών","season":"2018-2019","kind":"fixtures","sources":["s-12b86f1197c5f9d6"],"competition_region":"nationwide","competition_type":"league"}
+{"id":"e-e6c81f5bd1c1f5b2","name":"6ο Ομαδικό Πρωτάθλημα Ομάδων Ανεξαρτήτων","season":"2018-2019","kind":"fixtures","sources":["s-e6c81f5bd1c1f5b2"],"competition_region":"attica-south","competition_type":"cup"}
 {"id":"e-65bdb95bbb7ed02c","name":"2017-18 A","season":"2017-2018","kind":"fixtures","sources":["s-65bdb95bbb7ed02c"]}
 {"id":"e-3fa007378c569f7b","name":"2017-18 B","season":"2017-2018","kind":"fixtures","sources":["s-3fa007378c569f7b"]}
 {"id":"e-ce6bb6a87dd3ec6b","name":"2017-18 C1","season":"2017-2018","kind":"fixtures","sources":["s-ce6bb6a87dd3ec6b"]}
@@ -795,6 +800,9 @@
 {"id":"e-4d895ff50c180dee","name":"Δυτική Μακεδονία - Ήπειρος - Ιόνια Νησιά","season":"2017-2018","kind":"fixtures","sources":["s-4d895ff50c180dee"]}
 {"id":"e-fca99ea793dc8476","name":"Ανατολική Μακεδονία & Θράκη","season":"2017-2018","kind":"fixtures","sources":["s-fca99ea793dc8476"]}
 {"id":"e-1df35a03494f4ada","name":"Πελοπόννησος","season":"2017-2018","kind":"fixtures","sources":["s-1df35a03494f4ada"]}
+{"id":"e-ea91aae18d06a5c1","name":"9ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών","season":"2017-2018","kind":"fixtures","sources":["s-ea91aae18d06a5c1"],"competition_region":"nationwide","competition_type":"league"}
+{"id":"e-3bbe286146c1cfe0","name":"1ο Ομαδικό Πρωτάθλημα Ομάδων Ανεξαρτήτων Κεντρικής Μακεδονίας","season":"2017-2018","kind":"fixtures","sources":["s-3bbe286146c1cfe0"],"competition_region":"central-macedonia","competition_type":"cup"}
+{"id":"e-c77885db5db10f47","name":"4ο Ομαδικό Πρωτάθλημα Ομάδων Ανεξαρτήτων","season":"2017-2018","kind":"fixtures","sources":["s-c77885db5db10f47"],"competition_region":"attica-south","competition_type":"cup"}
 {"id":"e-0042a476c4ea0c84","name":"2016-17 A","season":"2016-2017","kind":"fixtures","sources":["s-0042a476c4ea0c84"]}
 {"id":"e-37793e6c26c9dc58","name":"2016-17 B","season":"2016-2017","kind":"fixtures","sources":["s-37793e6c26c9dc58"]}
 {"id":"e-820441c38d2d0019","name":"2016-17 G1","season":"2016-2017","kind":"fixtures","sources":["s-820441c38d2d0019"]}
@@ -818,6 +826,7 @@
 {"id":"e-0e861e695000913e","name":"Πελοπόννησος","season":"2016-2017","kind":"fixtures","sources":["s-0e861e695000913e"]}
 {"id":"e-61942f67cd3bffcb","name":"Δυτική Ελλάδα","season":"2016-2017","kind":"fixtures","sources":["s-61942f67cd3bffcb"]}
 {"id":"e-229e6478e79cdfd2","name":"Κρήτη","season":"2016-2017","kind":"fixtures","sources":["s-229e6478e79cdfd2"]}
+{"id":"e-9bb38c3fb9d22b5d","name":"8ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών","season":"2016-2017","kind":"fixtures","sources":["s-9bb38c3fb9d22b5d"],"competition_region":"nationwide","competition_type":"league"}
 {"id":"e-b733cb2d4d91762e","name":"2015-16 A","season":"2015-2016","kind":"fixtures","sources":["s-b733cb2d4d91762e"]}
 {"id":"e-eb250498f7497a01","name":"2015-16 B","season":"2015-2016","kind":"fixtures","sources":["s-eb250498f7497a01"]}
 {"id":"e-9e7cb3ba6099db54","name":"2015-16 G1","season":"2015-2016","kind":"fixtures","sources":["s-9e7cb3ba6099db54"]}
@@ -840,6 +849,7 @@
 {"id":"e-f9aeeb6439a62918","name":"Πελοπόννησος","season":"2015-2016","kind":"fixtures","sources":["s-f9aeeb6439a62918"]}
 {"id":"e-54b2d0f2ef02ca11","name":"Δυτική Ελλάδα","season":"2015-2016","kind":"fixtures","sources":["s-54b2d0f2ef02ca11"]}
 {"id":"e-3612786347f39ca3","name":"Κρήτη","season":"2015-2016","kind":"fixtures","sources":["s-3612786347f39ca3"]}
+{"id":"e-aa9f795970ba69c7","name":"7ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών","season":"2015-2016","kind":"fixtures","sources":["s-aa9f795970ba69c7"],"competition_region":"nationwide","competition_type":"league"}
 {"id":"e-f9cbd7b83693ebf3","name":"2014-15 A","season":"2014-2015","kind":"fixtures","sources":["s-f9cbd7b83693ebf3"]}
 {"id":"e-f9b485f46c893036","name":"2014-15 B","season":"2014-2015","kind":"fixtures","sources":["s-f9b485f46c893036"]}
 {"id":"e-4c5b5d7b48bf5efe","name":"2014-15 G1","season":"2014-2015","kind":"fixtures","sources":["s-4c5b5d7b48bf5efe"]}
@@ -860,6 +870,9 @@
 {"id":"e-7ed26212a43b343c","name":"Ανατολική Μακεδονία & Θράκη","season":"2014-2015","kind":"fixtures","sources":["s-7ed26212a43b343c"]}
 {"id":"e-0b70bf64d80e67a4","name":"Πελοπόννησος","season":"2014-2015","kind":"fixtures","sources":["s-0b70bf64d80e67a4"]}
 {"id":"e-7431cb79649da4d2","name":"Δυτική Ελλάδα","season":"2014-2015","kind":"fixtures","sources":["s-7431cb79649da4d2"]}
+{"id":"e-f87084f7b20b3204","name":"6ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών","season":"2014-2015","kind":"fixtures","sources":["s-f87084f7b20b3204"],"competition_region":"nationwide","competition_type":"league"}
+{"id":"e-07844a99e02d5194","name":"1η Φιλική Συνάντηση Ομαδικών Αγωνισμάτων","season":"2014-2015","kind":"fixtures","sources":["s-07844a99e02d5194"],"competition_region":"attica-south","competition_type":"cup"}
+{"id":"e-e09ddb5c69c663a8","name":"2ο Κύπελλο Ομάδων Ανεξαρτήτων Αττικής & Ν. Ελλάδας","season":"2014-2015","kind":"fixtures","sources":["s-e09ddb5c69c663a8"],"competition_region":"attica-south","competition_type":"cup"}
 {"id":"e-6836c0f4bf30a76d","name":"2013-14 A","season":"2013-2014","kind":"fixtures","sources":["s-6836c0f4bf30a76d"]}
 {"id":"e-70f3f7a8d266af71","name":"2013-14 B","season":"2013-2014","kind":"fixtures","sources":["s-70f3f7a8d266af71"]}
 {"id":"e-f051b903d99b49a8","name":"2013-14 C1","season":"2013-2014","kind":"fixtures","sources":["s-f051b903d99b49a8"]}
@@ -878,6 +891,8 @@
 {"id":"e-ba9f643ba24024d8","name":"Ανατολική Μακεδονία & Θράκη","season":"2013-2014","kind":"fixtures","sources":["s-ba9f643ba24024d8"]}
 {"id":"e-93dac39e020ffbf2","name":"Πελοπόννησος","season":"2013-2014","kind":"fixtures","sources":["s-93dac39e020ffbf2"]}
 {"id":"e-9ce1a1671d69d200","name":"Δυτική Ελλάδα","season":"2013-2014","kind":"fixtures","sources":["s-9ce1a1671d69d200"]}
+{"id":"e-e695f034c8db9078","name":"5ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών","season":"2013-2014","kind":"fixtures","sources":["s-e695f034c8db9078"],"competition_region":"nationwide","competition_type":"league"}
+{"id":"e-a59dddb0ab548bd5","name":"1ο Κύπελλο Ομάδων Ανεξαρτήτων Αττικής & Ν. Ελλάδας","season":"2013-2014","kind":"fixtures","sources":["s-a59dddb0ab548bd5"],"competition_region":"attica-south","competition_type":"cup"}
 {"id":"e-95cea143e91b63b7","name":"2012-13 A","season":"2012-2013","kind":"fixtures","sources":["s-95cea143e91b63b7"]}
 {"id":"e-8455077a26908129","name":"2012-13 B","season":"2012-2013","kind":"fixtures","sources":["s-8455077a26908129"]}
 {"id":"e-336330821c21f0d1","name":"2012-13 C1","season":"2012-2013","kind":"fixtures","sources":["s-336330821c21f0d1"]}
@@ -891,6 +906,7 @@
 {"id":"e-df9707fab1c9c47f","name":"2012-13 KYP K-MAK","season":"2012-2013","kind":"fixtures","sources":["s-df9707fab1c9c47f"]}
 {"id":"e-bfd8ebf8bd3bddab","name":"2012-13 KYP D-MAK","season":"2012-2013","kind":"fixtures","sources":["s-bfd8ebf8bd3bddab"]}
 {"id":"e-5d1c3230f89cd9aa","name":"2012-13 KYP A-MAK","season":"2012-2013","kind":"fixtures","sources":["s-5d1c3230f89cd9aa"]}
+{"id":"e-a7988ccd5c5fba45","name":"4ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών","season":"2012-2013","kind":"fixtures","sources":["s-a7988ccd5c5fba45"],"competition_region":"nationwide","competition_type":"league"}
 {"id":"e-a423d4fd5bc15d8e","name":"2011-12 A","season":"2011-2012","kind":"fixtures","sources":["s-a423d4fd5bc15d8e"]}
 {"id":"e-7720ca960a4641e5","name":"2011-12 B","season":"2011-2012","kind":"fixtures","sources":["s-7720ca960a4641e5"]}
 {"id":"e-370d747e69a84a7c","name":"2011-12 C1","season":"2011-2012","kind":"fixtures","sources":["s-370d747e69a84a7c"]}

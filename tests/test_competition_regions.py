@@ -52,7 +52,7 @@ class CompetitionRegionTests(unittest.TestCase):
         cup = next(e for e in current if e['name'] == 'Α1-Α2')
         self.assertEqual(cup['competition_region'], 'attica-south')
         self.assertEqual(cup['competition_type'], 'cup')
-        self.assertEqual(sum(e.get('competition_type') == 'cup' for e in data['events']), 115)
+        self.assertEqual(sum(e.get('competition_type') == 'cup' for e in data['events']), 122)
         by_id = {e['id']: e for e in data['events']}
         self.assertEqual(by_id['e-5cf953c77581868f']['competition_type'], 'cup')
         for eid in ('e-abed920a9f792f0d', 'e-6506a8d5f78bffbf'):

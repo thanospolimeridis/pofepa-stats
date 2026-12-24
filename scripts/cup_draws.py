@@ -36,11 +36,13 @@ def attach_draws(data):
         data['cup_draws'][event['id']] = draw
 
 
-def generate():
+def generate(cache=None):
+    """Package the pages of every cup PDF; of a file shared with singles events, only the cup's own pages."""
     import pymupdf
     data = load()
     attach_regions(data)
     sources = {s['id']: s for s in data['sources']}
+    own_pages = {r['source']: r['result_pages'] for r in data.get('coverage', {}).get('document_reviews', []) if r.get('result_pages')}
     ASSETS.mkdir(parents=True, exist_ok=True)
     count = pages = 0
     for event in data['events']:
@@ -51,12 +53,14 @@ def generate():
             continue
         draw = {'event': event['id'], 'sources': [], 'pages': []}
         for source in pdfs:
-            path = ROOT / 'capture' / (hashlib.sha256(source['url'].encode()).hexdigest()[:16] + '.pdf')
+            path = Path(cache or ROOT / 'capture') / (hashlib.sha256(source['url'].encode()).hexdigest()[:16] + '.pdf')
             if hashlib.sha256(path.read_bytes()).hexdigest() != source['sha256']:
                 raise ValueError(f'Source bytes differ from imported results: {source["url"]}')
             draw['sources'].append({k: source[k] for k in ('id', 'url', 'sha256')})
             with pymupdf.open(path) as document:
                 for number, page in enumerate(document, 1):
+                    if number not in own_pages.get(source['id'], [number]):
+                        continue
                     # Outlined glyphs preserve fonts and Greek PDFs with broken
                     # character maps. SVG is generated from graphics, never
                     # copied from remote markup; it is displayed as an image.
@@ -73,4 +77,7 @@ def generate():
 
 
 if __name__ == '__main__':
-    generate()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cache', type=Path)
+    generate(parser.parse_args().cache)

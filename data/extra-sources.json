@@ -16,5 +16,149 @@
   "competition_type": "cup",
   "found": "No page links it: the 2011-2012 season page omits this cup. The site still serves it at the address its other cups' names follow.",
   "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_4o_panellinio.pdf",
+  "season": "2012-2013",
+  "label": "4ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών",
+  "region": "nationwide",
+  "competition_type": "league",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata__2013-2014.pdf",
+  "season": "2013-2014",
+  "label": "5ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών",
+  "region": "nationwide",
+  "competition_type": "league",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_kyp_anex.pdf",
+  "season": "2013-2014",
+  "label": "1ο Κύπελλο Ομάδων Ανεξαρτήτων Αττικής & Ν. Ελλάδας",
+  "region": "attica-south",
+  "competition_type": "cup",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "http://files.ping-pong.gr/2014-2015/APOTELESMATAPANELLHNIO2014-15.pdf",
+  "season": "2014-2015",
+  "label": "6ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών",
+  "region": "nationwide",
+  "competition_type": "league",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_hlikiaka.pdf",
+  "season": "2014-2015",
+  "label": "1η Φιλική Συνάντηση Ομαδικών Αγωνισμάτων",
+  "region": "attica-south",
+  "competition_type": "cup",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "http://files.ping-pong.gr/2014-2015/APOTELESMATA-KYP-ANE.pdf",
+  "season": "2014-2015",
+  "label": "2ο Κύπελλο Ομάδων Ανεξαρτήτων Αττικής & Ν. Ελλάδας",
+  "region": "attica-south",
+  "competition_type": "cup",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "http://files.ping-pong.gr/2015-2016/APOTELESMATA-PANEL7.pdf",
+  "season": "2015-2016",
+  "label": "7ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών",
+  "region": "nationwide",
+  "competition_type": "league",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "http://files.ping-pong.gr/2016-2017/RESULTS-PANEL-2016-17.pdf",
+  "season": "2016-2017",
+  "label": "8ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών",
+  "region": "nationwide",
+  "competition_type": "league",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "http://files.ping-pong.gr/2017-2018/RESULTS-PANEL-2017-2018.pdf",
+  "season": "2017-2018",
+  "label": "9ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών",
+  "region": "nationwide",
+  "competition_type": "league",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "http://files.ping-pong.gr/2017-2018/RESULTS-KMAK-ANEXCUP-2017-2018.pdf",
+  "season": "2017-2018",
+  "label": "1ο Ομαδικό Πρωτάθλημα Ομάδων Ανεξαρτήτων Κεντρικής Μακεδονίας",
+  "region": "central-macedonia",
+  "competition_type": "cup",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "http://files.ping-pong.gr/2017-2018/RESULTS-ATTIKI-ANEXCUP-2017-2018.pdf",
+  "season": "2017-2018",
+  "label": "4ο Ομαδικό Πρωτάθλημα Ομάδων Ανεξαρτήτων",
+  "region": "attica-south",
+  "competition_type": "cup",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "http://files.ping-pong.gr/2018-2019/RESULTS-PANEL.pdf",
+  "season": "2018-2019",
+  "label": "10ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών",
+  "region": "nationwide",
+  "competition_type": "league",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "http://files.ping-pong.gr/2018-2019/RESULTS-KYP-ANEX.pdf",
+  "season": "2018-2019",
+  "label": "6ο Ομαδικό Πρωτάθλημα Ομάδων Ανεξαρτήτων",
+  "region": "attica-south",
+  "competition_type": "cup",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "http://files.ping-pong.gr/2020-2021/PANEL-TEAM.pdf",
+  "season": "2020-2021",
+  "label": "11ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών",
+  "region": "nationwide",
+  "competition_type": "league",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "http://files.ping-pong.gr/2020-2021/CUP-ANEX-2020-2021.pdf",
+  "season": "2020-2021",
+  "label": "7ο Ομαδικό Πρωτάθλημα Ομάδων Ανεξαρτήτων",
+  "region": "attica-south",
+  "competition_type": "cup",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
+ },
+ {
+  "url": "http://files.ping-pong.gr/2024-2025/PAN-TEAMGAMES-RESULTS.pdf",
+  "season": "2024-2025",
+  "label": "14ο Πανελλήνιο Πρωτάθλημα - play offs ομαδικών",
+  "region": "nationwide",
+  "competition_type": "league",
+  "found": "Linked only from a news post.",
+  "reviewed_at": "2026-12-24"
  }
 ]

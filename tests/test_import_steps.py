@@ -154,6 +154,12 @@ class CupDrawTests(FolderCase):
         self.assertEqual([[link['url'] for link in p['links']] for p in draw['pages']], [[SHEETS + 'a.jpg'], []])
         self.assertTrue(all('<svg' in p['svg'] and '<text' not in p['svg'] for p in draw['pages']))
 
+    def test_only_the_cup_pages_of_a_shared_file_are_packaged(self):
+        self.data['coverage'] = {'document_reviews': [{'source': 's-1', 'result_pages': [2]}]}
+        cup_draws.generate(self.dir / 'capture')
+        cup_draws.attach_draws(self.data)
+        self.assertEqual([p['page'] for p in self.data['cup_draws']['e-cup']['pages']], [2])
+
     def test_a_pdf_that_differs_from_the_imported_one_is_refused(self):
         self.path.write_bytes(self.path.read_bytes() + b' ')
         with self.assertRaisesRegex(ValueError, 'differ from imported results'):

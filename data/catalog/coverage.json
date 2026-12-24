@@ -144,10 +144,10 @@
  "players": 9170,
  "ranked_players": 3891,
  "provisional_players": 5279,
- "fixtures": 20597,
- "reported_fixtures": 17590,
+ "fixtures": 20850,
+ "reported_fixtures": 17843,
  "ranking_rows": 751602,
- "events": 934,
+ "events": 950,
  "match_date_min": "2011-10-26",
  "match_date_max": "2026-11-30",
  "excluded_rows": {
@@ -4548,6 +4548,22 @@
    "fixtures": 10
   },
   {
+   "source": "s-18c8c9b40128178d",
+   "url": "http://files.ping-pong.gr/2024-2025/PAN-TEAMGAMES-RESULTS.pdf",
+   "season": "2024-2025",
+   "pages": 3,
+   "result_pages": [
+    1,
+    2,
+    3
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 25
+  },
+  {
    "source": "s-5678840cd74f7bb7",
    "url": "http://files.ping-pong.gr/2023-2024/PLAY-OFF-ATTIKH-2023-2024.pdf",
    "season": "2023-2024",
@@ -5071,6 +5087,35 @@
    "fixtures": 16
   },
   {
+   "source": "s-1410efb822e59a5e",
+   "url": "http://files.ping-pong.gr/2020-2021/PANEL-TEAM.pdf",
+   "season": "2020-2021",
+   "pages": 2,
+   "result_pages": [
+    1,
+    2
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "The PDF text layer is broken; read from the page.",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 16
+  },
+  {
+   "source": "s-d49175ab3f54824b",
+   "url": "http://files.ping-pong.gr/2020-2021/CUP-ANEX-2020-2021.pdf",
+   "season": "2020-2021",
+   "pages": 1,
+   "result_pages": [
+    1
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "BLADE WALKERS – RED LIONS was not played. The PDF text layer is broken; read from the page.",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 12
+  },
+  {
    "source": "s-55640baf978a634b",
    "url": "http://files.ping-pong.gr/2019-2020/RESULTS-ATTIKI-CUP-2019-2020.pdf",
    "season": "2019-2020",
@@ -5295,6 +5340,35 @@
    "fixtures": 6
   },
   {
+   "source": "s-12b86f1197c5f9d6",
+   "url": "http://files.ping-pong.gr/2018-2019/RESULTS-PANEL.pdf",
+   "season": "2018-2019",
+   "pages": 1,
+   "result_pages": [
+    1
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 14
+  },
+  {
+   "source": "s-e6c81f5bd1c1f5b2",
+   "url": "http://files.ping-pong.gr/2018-2019/RESULTS-KYP-ANEX.pdf",
+   "season": "2018-2019",
+   "pages": 3,
+   "result_pages": [
+    2,
+    3
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "The third-place line prints only its winner; the opponent is the other beaten semi-finalist, as the final ranking confirms.",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 15
+  },
+  {
    "source": "s-af805eb2e9858ff7",
    "url": "http://files.ping-pong.gr/2017-2018/RESULTS-ATTIKI-PLAYOFFS.pdf",
    "season": "2017-2018",
@@ -5455,6 +5529,51 @@
    "fixtures": 10
   },
   {
+   "source": "s-ea91aae18d06a5c1",
+   "url": "http://files.ping-pong.gr/2017-2018/RESULTS-PANEL-2017-2018.pdf",
+   "season": "2017-2018",
+   "pages": 2,
+   "result_pages": [
+    1,
+    2
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 22
+  },
+  {
+   "source": "s-3bbe286146c1cfe0",
+   "url": "http://files.ping-pong.gr/2017-2018/RESULTS-KMAK-ANEXCUP-2017-2018.pdf",
+   "season": "2017-2018",
+   "pages": 3,
+   "result_pages": [
+    2,
+    3
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "The heading says team championship; the file is named ANEXCUP.",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 13
+  },
+  {
+   "source": "s-c77885db5db10f47",
+   "url": "http://files.ping-pong.gr/2017-2018/RESULTS-ATTIKI-ANEXCUP-2017-2018.pdf",
+   "season": "2017-2018",
+   "pages": 3,
+   "result_pages": [
+    2,
+    3
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "The heading says team championship; the file is named ANEXCUP.",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 13
+  },
+  {
    "source": "s-8c6b7c40f360286d",
    "url": "http://files.ping-pong.gr/2016-2017/DRAW-PLAYOFFS.pdf",
    "season": "2016-2017",
@@ -5599,6 +5718,20 @@
    "fixtures": 16
   },
   {
+   "source": "s-9bb38c3fb9d22b5d",
+   "url": "http://files.ping-pong.gr/2016-2017/RESULTS-PANEL-2016-17.pdf",
+   "season": "2016-2017",
+   "pages": 31,
+   "result_pages": [
+    1
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 6
+  },
+  {
    "source": "s-fe631da930dab7c5",
    "url": "http://files.ping-pong.gr/2015-2016/APOTELESMATA-PLAYOFFS-ATTIKH.pdf",
    "season": "2015-2016",
@@ -5727,6 +5860,21 @@
    "fixtures": 16
   },
   {
+   "source": "s-aa9f795970ba69c7",
+   "url": "http://files.ping-pong.gr/2015-2016/APOTELESMATA-PANEL7.pdf",
+   "season": "2015-2016",
+   "pages": 38,
+   "result_pages": [
+    1,
+    2
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 16
+  },
+  {
    "source": "s-89f77755cc77f45d",
    "url": "http://files.ping-pong.gr/2014-2015/RESULTS-PLAYOFFS-ATTIKHS-2014-2015.pdf",
    "season": "2014-2015",
@@ -5837,6 +5985,54 @@
    "review_notes": "",
    "reviewed_at": "2026-11-26",
    "fixtures": 11
+  },
+  {
+   "source": "s-f87084f7b20b3204",
+   "url": "http://files.ping-pong.gr/2014-2015/APOTELESMATAPANELLHNIO2014-15.pdf",
+   "season": "2014-2015",
+   "pages": 32,
+   "result_pages": [
+    1,
+    2
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "The cup winners' group table prints ΦΑΕΘΩΝ ΠΑΤΡΑΣ's two results in each other's column; the fixture list and the other rows agree and are used.",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 14
+  },
+  {
+   "source": "s-07844a99e02d5194",
+   "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_hlikiaka.pdf",
+   "season": "2014-2015",
+   "pages": 41,
+   "result_pages": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 44
+  },
+  {
+   "source": "s-e09ddb5c69c663a8",
+   "url": "http://files.ping-pong.gr/2014-2015/APOTELESMATA-KYP-ANE.pdf",
+   "season": "2014-2015",
+   "pages": 1,
+   "result_pages": [
+    1
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 10
   },
   {
    "source": "s-8d199f919fe2b7b0",
@@ -5951,6 +6147,49 @@
    "fixtures": 6
   },
   {
+   "source": "s-e695f034c8db9078",
+   "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata__2013-2014.pdf",
+   "season": "2013-2014",
+   "pages": 36,
+   "result_pages": [
+    1,
+    2
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 14
+  },
+  {
+   "source": "s-a59dddb0ab548bd5",
+   "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_kyp_anex.pdf",
+   "season": "2013-2014",
+   "pages": 1,
+   "result_pages": [
+    1
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "FREDDOMASTERS is struck out: its three fixtures were not played.",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 10
+  },
+  {
+   "source": "s-a7988ccd5c5fba45",
+   "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/apotelesmata_4o_panellinio.pdf",
+   "season": "2012-2013",
+   "pages": 31,
+   "result_pages": [
+    1
+   ],
+   "review_status": "results_imported",
+   "review_issues": [],
+   "review_notes": "",
+   "reviewed_at": "2026-12-24",
+   "fixtures": 9
+  },
+  {
    "source": "s-8c8d22aea60e4e5b",
    "url": "https://www.pofepa.gr/uploads/5/7/2/5/5725823/5334735_orig.jpg",
    "season": "2008-2009",
@@ -6018,11 +6257,11 @@
   }
  ],
  "match_sheets": {
-  "linked": 14003,
+  "linked": 14157,
   "reviewed": 1992,
   "imported_sheets": 1689,
   "held": 303,
-  "pending": 12010,
+  "pending": 12164,
   "issues": [
    {
     "source": "s-0233d63549960870",
@@ -9108,12 +9347,12 @@
     "pending": 1249
    },
    "2020-2021": {
-    "linked": 1033,
+    "linked": 1057,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 1033
+    "pending": 1057
    },
    "2019-2020": {
     "linked": 952,
@@ -9124,52 +9363,52 @@
     "pending": 952
    },
    "2018-2019": {
-    "linked": 1312,
+    "linked": 1339,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 1312
+    "pending": 1339
    },
    "2017-2018": {
-    "linked": 1024,
+    "linked": 1067,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 1024
+    "pending": 1067
    },
    "2016-2017": {
-    "linked": 1059,
+    "linked": 1065,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 1059
+    "pending": 1065
    },
    "2015-2016": {
-    "linked": 768,
+    "linked": 784,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 768
+    "pending": 784
    },
    "2014-2015": {
-    "linked": 617,
+    "linked": 631,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 617
+    "pending": 631
    },
    "2013-2014": {
-    "linked": 512,
+    "linked": 536,
     "reviewed": 0,
     "accepted": 0,
     "held": 0,
     "unavailable": 0,
-    "pending": 512
+    "pending": 536
    },
    "2012-2013": {
     "linked": 306,
