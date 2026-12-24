@@ -188,15 +188,20 @@ the review: only its `additional_fixtures`, read by eye, are imported. Check the
 the group tables and the count on the page. A document no competition page links also needs
 an entry in `data/extra-sources.json` (16 were added this way on 2026-12-24).
 
-### Reviewed PDF or image held (not yet exercised)
+### Reviewed PDF or image held (verified 2026-12-24, three 2026-27 cups)
 
-`data/document-reviews.json` pins each reviewed document to its SHA-256. A new
-version needs a fresh visual review: compare the held file in `capture/held/` with
-the reviewed one, update the entry (sha256, pages, corrections, additional fixtures,
-`fixture_digest`), move the new bytes into `capture/` with the data commit, run
-`refresh_documents.py --offline` and, for cup PDFs, `cup_draws.py`, and apply the
-difference by delta. Do the visual review with the user's agreement; work the steps
-out in a scratch clone first and record them here.
+`data/document-reviews.json` pins each reviewed document to its SHA-256, so a new version needs a
+fresh visual review.
+
+1. Render the copy in `capture/held/` and read every page against the machine reading
+   (`reviewed_documents.extract_document` on the held file) and the stored fixtures.
+2. A cup draw that gained scores moves the others to new positions. Map each position to the id
+   already published for the same two teams (`fixture_ids`), and give a new result an id no stored
+   fixture uses. No published result may lose its id, its score or its teams.
+3. Update `sha256`, `pages`, `expected_fixtures`, `fixture_digest` and `reviewed_at`.
+4. Collect with the held files as the overlay, apply the difference by delta, and redraw cups with
+   `cup_draws.py --cache <capture with the overlay on top>`.
+5. Land it, moving the held bytes into `capture/` with the data commit.
 
 ### A workbook misprints a date, a score or a competition (verified 2026-12-24)
 

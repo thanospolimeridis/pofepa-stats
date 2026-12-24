@@ -11,9 +11,9 @@
   },
   {
     "url": "http://files.ping-pong.gr/2026-2027/CUP-ATTIKI-ANEX-2026-27.pdf",
-    "sha256": "3009d77757cdc6d2a2d1b08745cf2c6ce785f581d663d79587501f1e08b716f6",
+    "sha256": "9e134cd9d3d783a7e9a669c738940aaab0719ae4805457a80829c52125b50239",
     "pages": 3,
-    "reviewed_at": "2026-12-23",
+    "reviewed_at": "2026-12-24",
     "status": "results_imported",
     "expected_fixtures": 29,
     "fixture_digest": "1d15e672f12776ab096f580916212d3b76619a3864bd9a0421bed90fdc78eb13"
@@ -38,15 +38,24 @@
   },
   {
     "url": "http://files.ping-pong.gr/2026-2027/CUP-ATTIKI-A1A2-2026-27.pdf",
-    "sha256": "1d8ee14412dd03863bb17c891e025c17b990893eea1cf2bdc5450abcd07a4497",
+    "sha256": "3a2d51cc138a83d69d7ec148864c47d4d9c585fd01ff5f20bfde62e6ad4c5ca2",
     "pages": 1,
-    "reviewed_at": "2026-12-23",
+    "reviewed_at": "2026-12-24",
     "status": "results_imported",
-    "expected_fixtures": 10,
-    "fixture_digest": "0061e64848beaa721abb149dd5811bbac2fa9fc1b60b7c3f975a4a2a7015b88d",
+    "expected_fixtures": 15,
+    "fixture_digest": "ff209afe5770d2eb9458d0a11577cbf723ec5dfb1e37c0e7a3b3428763407f30",
     "fixture_ids": {
-      "f-b5a8bfb875fe0973": "f-b592691dc277e621",
-      "f-b3e935a9a01b01c9": "f-b5a8bfb875fe0973"
+      "f-240739530a8538df": "f-fd6d78a6c9e803e7",
+      "f-b5a8bfb875fe0973": "f-21e701fa93def1c7",
+      "f-bd9ed6fbdaf879ef": "f-b592691dc277e621",
+      "f-a2a7a9a3a20e9786": "f-913aa2aee4177d7f",
+      "f-b3e935a9a01b01c9": "f-2d002cd73da23dde",
+      "f-84c48dcd8d83162a": "f-b5a8bfb875fe0973",
+      "f-b0a825af45c1b39d": "f-c189c0d94a688942",
+      "f-ef9d550a4109a313": "f-ecf69bddbb0ade63",
+      "f-5915374bdd073625": "f-8196762900c017e2",
+      "f-a6de390878d6e9e8": "f-7d7d96d0b9088f4e",
+      "f-34880c9571763a46": "f-b0c99b66b04a4562"
     }
   },
   {
@@ -126,9 +135,9 @@
   },
   {
     "url": "http://files.ping-pong.gr/2026-2027/CUP-KMAK-2026-27.pdf",
-    "sha256": "22e9e08e388fb7ef5981347e2e2515d66335d8ec49dc3c6698b02d4595b5337e",
+    "sha256": "62730b3b7d1d418de0f0b27e8a08c7f9ccdaa92095f3fd36f1a3d7e153537068",
     "pages": 1,
-    "reviewed_at": "2026-12-23",
+    "reviewed_at": "2026-12-24",
     "status": "results_imported",
     "additional_fixtures": [
       {
@@ -147,8 +156,8 @@
         ]
       }
     ],
-    "expected_fixtures": 20,
-    "fixture_digest": "3a7ba9ddfb06a08b875a310a055df8d8e455227fde640266548d56deeb2b7d49",
+    "expected_fixtures": 22,
+    "fixture_digest": "2d6c3f39ffc429f10e8089ef41052cd7ae7fc3c925d9a92acf7e0bf6ef380040",
     "fixture_ids": {
       "f-a579eae01d81231a": "f-4ebbe3898a598b7a",
       "f-4f7493f70a9fa8e9": "f-05473281fded4f98",
@@ -159,10 +168,13 @@
       "f-a4d65655b941bb74": "f-588f0234536e3a46",
       "f-cb93bda996c27b61": "f-c7f6075732a26153",
       "f-fb7919de609bb431": "f-5c17ed2cd058deb3",
-      "f-7e070658ef3351ac": "f-0031d17b7610f45d",
-      "f-39aa5c47e14a3a09": "f-fa0d9e7930f50390",
-      "f-cb6c7c8d4d892357": "f-7e070658ef3351ac",
-      "f-a94798e02e812754": "f-39aa5c47e14a3a09"
+      "f-14baf38b0f553db8": "f-48163fbcc3aada55",
+      "f-13dae651ca8bc653": "f-489f9305b17f5889",
+      "f-20851384efc463b7": "f-0031d17b7610f45d",
+      "f-3d1eb3e135abf995": "f-fa0d9e7930f50390",
+      "f-cb6c7c8d4d892357": "f-b769fc305a01c87e",
+      "f-a94798e02e812754": "f-7e070658ef3351ac",
+      "f-2ad666ff13959e15": "f-39aa5c47e14a3a09"
     }
   },
   {
