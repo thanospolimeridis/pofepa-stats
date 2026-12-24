@@ -1,12 +1,21 @@
 """Discover the official archive and read both generations of Excel files."""
+import hashlib
+import json
 import re
 from collections import Counter
 from datetime import date, datetime
+from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup
 import openpyxl
 import xlrd
+
+
+# Results a workbook misprints (a date, a score, a missing competition), each reviewed against the
+# match sheet or the rows around it and pinned to the file's hash: a re-issued workbook is read as printed.
+CORRECTIONS = json.loads((Path(__file__).resolve().parents[1] / 'data/workbook-corrections.json').read_text(encoding='utf-8'))
+CORRECTED_COLUMN = {'date': 0, 'event': 7}
 
 
 def inventory(html, base):
@@ -231,3 +240,31 @@ def result_rows(sheet):
         if walkover:
             context['walkover'] = True  # excluded by the collector; never stored as evidence
         yield rownum, (date_value, row[1], row[2], a, b, *clubs, event_value), context
+
+
+def corrections_for(path):
+    """The reviewed corrections of this exact workbook file."""
+    entries = [c for c in CORRECTIONS if c['workbook'] == Path(path).name]
+    if not entries:
+        return []
+    digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    return [{**c, 'value': datetime.fromisoformat(c['value'])} if c['field'] == 'date' else c for c in entries if c['sha256'] == digest]
+
+
+def corrected_rows(rows, corrections):
+    """Result rows with the reviewed corrections applied; the printed value stays in the row's evidence."""
+    for rownum, values, context in rows:
+        for item in corrections:
+            if not item['rows'][0] <= rownum <= item['rows'][1]:
+                continue
+            values = list(values)
+            if item['field'] == 'score':
+                printed, values[3:5] = values[3:5], item['value']
+            else:
+                column = CORRECTED_COLUMN[item['field']]
+                printed = str(values[column] or '')[:10 if item['field'] == 'date' else None]
+                values[column] = item['value']
+            if printed != item['printed']:
+                raise ValueError(f"{item['workbook']} row {rownum}: {item['field']} reads {printed!r}, not {item['printed']!r}")
+            context = {**context, 'corrected': {**context.get('corrected', {}), item['field']: item['printed']}}
+        yield rownum, tuple(values), context

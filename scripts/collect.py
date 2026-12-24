@@ -19,7 +19,7 @@ from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup
-from workbooks import inventory as workbook_inventory, open_book, canonical_list, result_rows, result_date
+from workbooks import inventory as workbook_inventory, open_book, canonical_list, corrected_rows, corrections_for, result_rows, result_date
 from season_sources import EXTRA_SOURCES, content_links, seasons, with_extras
 from competition_regions import regional_links
 from reviewed_documents import extract_document
@@ -628,7 +628,7 @@ def collect(cache, as_of):
         ranking_sheets, results = [], []
         for sheet in book:
             if sheet.title in ("ΑΠΟΤΕΛΕΣΜΑΤΑ", "Sheet1"):
-                results.extend(result_rows(sheet) or [])
+                results.extend(corrected_rows(result_rows(sheet) or [], corrections_for(path)))
             else:
                 ranking_sheets.append((sheet.title, list(ranking_rows(sheet))))
         book.close()

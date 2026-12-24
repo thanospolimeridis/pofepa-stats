@@ -5372,6 +5372,8 @@
 {"id":"u-026bdaae6be8b5b6","registration":"","name":"ΔΑΣΚΑΛΑΚΗΣ ΝΙΚΟΛΑΟΣ","aliases":[],"club":"c-457a65873e90283f","category":"","period":"2015-11","provisional":true}
 {"id":"u-b27abe89d5c5bd0e","registration":"","name":"ΧΟΛΗΣ/ΒΑΤΣΑΚΛΗΣ","aliases":[],"club":"c-8d4cde7c4115d0b8","category":"","period":"2015-11","provisional":true}
 {"id":"u-7a7ccdfb7a26a74f","registration":"","name":"ΞΕΝΟΣ/ΓΙΑΝΝΟΥ","aliases":[],"club":"c-457a65873e90283f","category":"","period":"2015-11","provisional":true}
+{"id":"u-76bcaf2cada8940e","registration":"","name":"ΜΟΥΧΤΟΥΡΗΣ/ΔΕΣΗΣ","aliases":[],"club":"c-31c0cbde9a67a0f9","category":"","period":"2015-11","provisional":true}
+{"id":"u-490996d6634d5bd1","registration":"","name":"ΜΑΝΤΑΣ/ΚΑΤΣΑΒΡΙΑΣ","aliases":[],"club":"c-4f7e68e70b43c128","category":"","period":"2015-11","provisional":true}
 {"id":"u-c747f4939a254bb8","registration":"","name":"ΠΑΠΑΔΗΜΗΤΡΙΟΥ ΜΙΧΑΗΛ-ΙΩΣΗΦ","aliases":[],"club":"c-a8579581d7b7aad3","category":"","period":"2015-11","provisional":true}
 {"id":"u-40b70f5fed33cf2a","registration":"","name":"ΣΟΛΟΜΩΝ ΣΟΛΟΜΩΝ","aliases":[],"club":"c-5693d9e79629555f","category":"","period":"2015-11","provisional":true}
 {"id":"u-00fd010b647b2da5","registration":"","name":"ΜΠΕΡΝΑΡΝΤΟΥΤ ΙΣΑΑΚ","aliases":[],"club":"c-5693d9e79629555f","category":"","period":"2015-11","provisional":true}
@@ -6499,6 +6501,7 @@
 {"id":"u-aedc08c581acf37a","registration":"","name":"ΤΣΑΡΣΙΤΑΛΙΔΗΣ ΠΑΝΑΓΙΩΤΗΣ","aliases":[],"club":"c-519416905ed5f6d0","category":"","period":"2017-01","provisional":true}
 {"id":"u-823a8e4028058d09","registration":"","name":"ΠΑΝΤΕΛΕΩΝ ΓΡΗΓΟΡΙΟΣ","aliases":[],"club":"c-519416905ed5f6d0","category":"","period":"2017-01","provisional":true}
 {"id":"u-d9330facf332db31","registration":"","name":"ΠΑΠΑΔΗΜΗΤΡΙΟΥ ΜΙΧΑΗΛ-ΙΑΣΩΝ","aliases":[],"club":"c-319bae41f4ec50e0","category":"","period":"2017-01","provisional":true}
+{"id":"u-c6e1d4f83beddf0a","registration":"","name":"DRZEWASZEWSKI ZBIGNIEW","aliases":[],"club":"c-a59cc0012c926117","category":"","period":"2017-01","provisional":true}
 {"id":"u-effdb6bd91bb2854","registration":"","name":"ΜΠΙΜΠΙΚΟΣ ΠΑΝΑΓΙΩΤΗΣ","aliases":[],"club":"c-9e01b5e0f133441f","category":"","period":"2017-01","provisional":true}
 {"id":"u-1fc401de302f0883","registration":"","name":"ΑΝΔΡΙΑΝΟΣ ΝΕΣΤΩΡ","aliases":[],"club":"c-841f8b3253469a51","category":"","period":"2017-01","provisional":true}
 {"id":"u-ff74e57a12503177","registration":"","name":"ΠΟΛΥΧΡΟΝΟΠΟΥΛΟΣ ΠΑΝΑΓΙΩΤΗΣ","aliases":[],"club":"c-fabac1188a4a99cd","category":"","period":"2017-01","provisional":true}
@@ -6517,7 +6520,6 @@
 {"id":"u-9bc4c4f0aa6e5ebb","registration":"","name":"ΑΝΤΝΩΙΟΥ ΧΡΙΣΤΑΚΗΣ","aliases":[],"club":"c-ebb145fbe91bb0aa","category":"","period":"2017-01","provisional":true}
 {"id":"u-61d82e966cff7e13","registration":"","name":"ΣΤΑΜΕΛΟΣ ΑΘΑΝΑΣΙΟΣ","aliases":[],"club":"c-ebb145fbe91bb0aa","category":"","period":"2017-01","provisional":true}
 {"id":"u-289ac96528e544e9","registration":"","name":"ΧΑΤΖΗΠΑΠΑΣ ΠΕΤΡΟΣ","aliases":[],"club":"c-b42d3decd2d7409f","category":"","period":"2017-01","provisional":true}
-{"id":"u-c6e1d4f83beddf0a","registration":"","name":"DRZEWASZEWSKI ZBIGNIEW","aliases":[],"club":"c-a59cc0012c926117","category":"","period":"2017-01","provisional":true}
 {"id":"u-b0d040691efe54be","registration":"","name":"ΚΑΖΑΚΗΣ ΚΩΣΤΑΣ","aliases":[],"club":"c-2f774315c12ccd04","category":"","period":"2017-02","provisional":true}
 {"id":"u-e309217561fd71d9","registration":"","name":"ΕΛΕΥΘΕΡΙΑΔΗΣ ΑΛΕΞ.","aliases":[],"club":"c-027bfda78385247b","category":"","period":"2017-02","provisional":true}
 {"id":"u-4066c86bb2c05a98","registration":"","name":"ΠΕΤΡΙΔΗΣ Κ. Του Π.","aliases":[],"club":"c-bc61237dae75ff6d","category":"","period":"2017-02","provisional":true}
@@ -7844,6 +7846,10 @@
 {"id":"u-f29a3d5c6ee72f75","registration":"","name":"ΧΟΥΛΙΑΡΑΣ/ΘΕΟΔΩΡΟΥ","aliases":[],"club":"c-d881f93b1ab67842","category":"","period":"2018-03","provisional":true}
 {"id":"u-532e173c2f44de81","registration":"","name":"ΓΑΛΑΝΗΣ/ΓΙΑΝΝΟΠΟΥΛΟΣ","aliases":[],"club":"c-ef717beea3135e51","category":"","period":"2018-03","provisional":true}
 {"id":"u-71018b42da39a78d","registration":"","name":"ΖΗΚΟΣ/ΠΑΠΑΔΗΜΗΤΡΙΟΥ","aliases":[],"club":"c-35cf4462f6a5ca9d","category":"","period":"2018-03","provisional":true}
+{"id":"u-3ed95af74009cc9e","registration":"","name":"ΓΑΛΑΝΗΣ/ΓΙΑΝΝΟΠΟΥΛΟΣ","aliases":[],"club":"c-d881f93b1ab67842","category":"","period":"2018-03","provisional":true}
+{"id":"u-3349abfcce6477a1","registration":"","name":"ΔΟΥΠΟΛΗΣ/ΧΟΥΛΙΑΡΑΣ","aliases":[],"club":"c-ef717beea3135e51","category":"","period":"2018-03","provisional":true}
+{"id":"u-315dce2998186062","registration":"","name":"ΖΗΚΟΣ/ΔΑΣΚΑΛΟΠΟΥΛΟΣ","aliases":[],"club":"c-35cf4462f6a5ca9d","category":"","period":"2018-03","provisional":true}
+{"id":"u-a7a045fc345ac49d","registration":"","name":"ΚΑΤΣΙΚΑΔΕΛΗΣ/ΠΑΠΑΕΥΓΕΝΙΟΥ","aliases":[],"club":"c-9b80ec67e419ed2b","category":"","period":"2018-03","provisional":true}
 {"id":"u-6b327638929266c0","registration":"","name":"ΠΕΤΡΑΚΗ ΕΜΜ. ΕΥΓΕΝΙΑ","aliases":[],"club":"c-3123c8b93cf4a641","category":"","period":"2018-03","provisional":true}
 {"id":"u-efd9561bd4acfd7f","registration":"","name":"ΠΑΠΑΔΗΜΗΤΡΙΟΥ ΜΙΧΑΗΛ ΙΑΣΩΝ","aliases":[],"club":"c-319bae41f4ec50e0","category":"","period":"2018-03","provisional":true}
 {"id":"u-620c227b83c83932","registration":"","name":"ΧΕΛΒΑΖΙΑΝ ΝΕΡΣΕΣ","aliases":[],"club":"c-b2d11ccb256fd87c","category":"","period":"2018-03","provisional":true}
@@ -7894,6 +7900,11 @@
 {"id":"u-af1ae74540810f31","registration":"","name":"ΜΕΡΚΟΥΡΟΠΟΥΛΟΣ ΧΑΡΗΣ","aliases":[],"club":"c-d070771a38975801","category":"","period":"2018-04","provisional":true}
 {"id":"u-1b75b8c1fce4aed0","registration":"","name":"ΔΑΛΙΕΤΟΣ ΧΑΡΗΣ","aliases":[],"club":"c-d070771a38975801","category":"","period":"2018-04","provisional":true}
 {"id":"u-853b3f8aa4970e93","registration":"","name":"ΠΕΤΡΙΔΗΣ Π. ΚΩΝ/ΝΟΣ","aliases":[],"club":"c-bc61237dae75ff6d","category":"","period":"2018-04","provisional":true}
+{"id":"u-f07504ae03775a76","registration":"","name":"ΚΑΡΤΣΩΝΗΣ ΧΑΡΑΛΑΜΠΟΣ","aliases":[],"club":"","category":"","period":"2018-04","provisional":true}
+{"id":"u-f3f71e6101e368fa","registration":"","name":"ΜΑΚΡΕΛΛΗΣ ΣΤΥΛΙΑΝΟΣ","aliases":[],"club":"","category":"","period":"2018-04","provisional":true}
+{"id":"u-5a633a668518704e","registration":"","name":"ΤΖΑΒΕΛΛΣ ΙΩΑΝΝΗΣ","aliases":[],"club":"","category":"","period":"2018-04","provisional":true}
+{"id":"u-bad6696102b0627e","registration":"","name":"ΤΖΑΒΕΛΛΑΣ ΙΩΑΝΝΗΣ","aliases":[],"club":"c-9b80ec67e419ed2b","category":"","period":"2018-04","provisional":true}
+{"id":"u-f48e4b53ca5ddf2d","registration":"","name":"ΚΟΝΤΟΓΕΩΡΓΑΣ ΓΕΩΡΓΙΟΣ","aliases":[],"club":"c-9b80ec67e419ed2b","category":"","period":"2018-04","provisional":true}
 {"id":"u-5618777f52d3d0a5","registration":"","name":"ΠΑΝΤΕΛΕΩΝ ΓΡΗΓΟΡΙΟΣ","aliases":[],"club":"c-519416905ed5f6d0","category":"","period":"2018-04","provisional":true}
 {"id":"u-dad873c202a99db7","registration":"","name":"WACLAVECK MACIEJ","aliases":[],"club":"c-7e19998654977174","category":"","period":"2018-04","provisional":true}
 {"id":"u-935280c15e926344","registration":"","name":"ΣΙΕΤΤΟΣ ΧΡΗΣΤΟΣ","aliases":[],"club":"c-a1a61b76a9db83fd","category":"","period":"2018-04","provisional":true}
@@ -7966,6 +7977,8 @@
 {"id":"u-ecce6b839c5defdb","registration":"","name":"ΠΑΠΑΔΑΚΗΣ/ΜΑΡΙΔΑΚΗΣ","aliases":[],"club":"c-90c37365f475db08","category":"","period":"2018-06","provisional":true}
 {"id":"u-ba84600813bd1cde","registration":"","name":"ΖΑΝΕΒΑ ΒΑΝΙΑ","aliases":[],"club":"c-32edf96a0fbc9ca4","category":"","period":"2018-06","provisional":true}
 {"id":"u-e572e3042005848b","registration":"","name":"ΒΛΟΤΙΝΟΣ/ΓΕΡΟΓΙΑΝΝΗΣ","aliases":[],"club":"c-32edf96a0fbc9ca4","category":"","period":"2018-06","provisional":true}
+{"id":"u-64339d41cd680143","registration":"","name":"ΒΛΟΤΙΝΟΣ/ΖΑΝΕΒΑ","aliases":[],"club":"c-32edf96a0fbc9ca4","category":"","period":"2018-06","provisional":true}
+{"id":"u-baa8292056719fb0","registration":"","name":"ΔΑΛΑΤΣΗΣ/ΑΚΟΥΔΗΣ","aliases":[],"club":"c-4c09e4d6c8130ad6","category":"","period":"2018-06","provisional":true}
 {"id":"u-8b3f2da3a6b76be9","registration":"","name":"ΚΑΠΕΤΑΝΙΔΗΣ/ΣΙΧΛΙΜΙΡΗΣ","aliases":[],"club":"c-ea57459bb2703d96","category":"","period":"2018-06","provisional":true}
 {"id":"u-b97fbaa2dbcdec73","registration":"","name":"ΖΑΝΕΒΑ ΒΑΝΙΑ","aliases":[],"club":"","category":"","period":"2018-06","provisional":true}
 {"id":"u-b25f05ba60d03c4a","registration":"","name":"ΜΕΧΙΛΛΗΣ ΑΛΕΞΗΣ","aliases":[],"club":"","category":"","period":"2018-06","provisional":true}
@@ -8018,12 +8031,12 @@
 {"id":"u-36ed3bf1b3515737","registration":"","name":"ΚΑΡΑΚΑΣΙΔΗΣ ΔΗΜΗΤΡΗΣ","aliases":[],"club":"c-0d8b5e4eede3e01a","category":"","period":"2018-06","provisional":true}
 {"id":"u-8fb746eaa23876dc","registration":"","name":"ΚΑΒΕΛΙΔΗΣ/ΚΑΡΑΚΑΣΙΔΗΣ","aliases":[],"club":"c-0d8b5e4eede3e01a","category":"","period":"2018-06","provisional":true}
 {"id":"u-bb53e9bdcf5d274e","registration":"","name":"ΛΑΜΠΡΟΥ/ΒΟΥΒΑΛΙΔΗΣ","aliases":[],"club":"c-32edf96a0fbc9ca4","category":"","period":"2018-06","provisional":true}
+{"id":"u-9e3ebfbc0b8a1fcc","registration":"","name":"ΠΑΥΛΙΔΗΣ/ΔΙΔΑΣΚΑΛΟΥ","aliases":[],"club":"c-cf1663b33b648226","category":"","period":"2018-06","provisional":true}
 {"id":"u-6c7693ec984cc93a","registration":"","name":"ΣΥΡΙΔΗΣ/ΛΑΜΠΡΟΥ","aliases":[],"club":"c-32edf96a0fbc9ca4","category":"","period":"2018-06","provisional":true}
 {"id":"u-f8ee33dbafaa59c4","registration":"","name":"ΑΠΟΣΤΟΛΙΔΗΣ/ΚΑΛΟΤΕΡΑΚΗΣ","aliases":[],"club":"c-582a0cc9170d092c","category":"","period":"2018-06","provisional":true}
 {"id":"u-3990dbae8291acc3","registration":"","name":"ΠΑΥΛΙΔΗΣ/ΚΑΦΑΤΑΡΙΔΗΣ","aliases":[],"club":"c-cf1663b33b648226","category":"","period":"2018-06","provisional":true}
 {"id":"u-e67052f597761896","registration":"","name":"ΚΑΒΕΛΙΔΗΣ/ΦΕΤΦΑΤΖΙΔΗΣ","aliases":[],"club":"c-0d8b5e4eede3e01a","category":"","period":"2018-06","provisional":true}
 {"id":"u-e4f35267b79ad89e","registration":"","name":"ΚΑΦΑΡΑΤΙΔΗΣ ΑΛΜΠΕΡΤ","aliases":[],"club":"c-cf1663b33b648226","category":"","period":"2018-06","provisional":true}
-{"id":"u-9e3ebfbc0b8a1fcc","registration":"","name":"ΠΑΥΛΙΔΗΣ/ΔΙΔΑΣΚΑΛΟΥ","aliases":[],"club":"c-cf1663b33b648226","category":"","period":"2018-06","provisional":true}
 {"id":"u-a22079ae7e4b59b4","registration":"","name":"ΚΑΡΑΚΑΣΙΔΗΣ/ΚΑΒΕΛΙΔΗΣ","aliases":[],"club":"c-0d8b5e4eede3e01a","category":"","period":"2018-06","provisional":true}
 {"id":"u-2fa28f5984363d61","registration":"","name":"ΦΑΚΟΥΔΗΣ/ΣΚΟΛΙΔΗΣ","aliases":[],"club":"c-d7ea48e1a487dc1a","category":"","period":"2018-06","provisional":true}
 {"id":"u-ac2e4e2701f4082e","registration":"","name":"ΚΑΒΕΛΙΔΗΣ /ΚΑΡΑΚΑΣΙΔΗΣ","aliases":[],"club":"c-0d8b5e4eede3e01a","category":"","period":"2018-06","provisional":true}
@@ -8780,6 +8793,7 @@
 {"id":"u-4067511ff88f8477","registration":"","name":"ΚΑΜΠΟΥΤΖ ΜΑΞΙΜΙΛΙΑΝ","aliases":[],"club":"","category":"","period":"2019-03","provisional":true}
 {"id":"u-ea9ace913bbadabd","registration":"","name":"RAZGULYAV DIMITRI","aliases":[],"club":"","category":"","period":"2019-03","provisional":true}
 {"id":"u-c960b04aab9861a9","registration":"","name":"ΜΑΡΙΔΑΚΗΣ ΔΗΜΗΤΡΗΣ","aliases":[],"club":"c-ee0ef80e0279b1cb","category":"","period":"2019-03","provisional":true}
+{"id":"u-3e4f9bccef90f90c","registration":"","name":"ΜΑΡΙΔΑΚΗΣ ΔΗΜΗΤΡΗΣ","aliases":[],"club":"","category":"","period":"2019-03","provisional":true}
 {"id":"u-c1e71ffb07eb0c3f","registration":"","name":"ΠΗΤΤΑΣ ΑΛΕΞΙΟΣ","aliases":[],"club":"c-d0ca7849269a5e6c","category":"","period":"2019-04","provisional":true}
 {"id":"u-ada25047530ccbde","registration":"","name":"ΖΑΝΕΒΑ/ΒΛΟΤΙΝΟΣ","aliases":[],"club":"c-32edf96a0fbc9ca4","category":"","period":"2019-04","provisional":true}
 {"id":"u-264c26154d379925","registration":"","name":"ΠΗΤΤΑΣ/ΓΡΑΜΜΕΝΟΣ","aliases":[],"club":"c-d0ca7849269a5e6c","category":"","period":"2019-04","provisional":true}
@@ -8851,6 +8865,7 @@
 {"id":"u-d162ec8e6345bce4","registration":"","name":"ΠΕΤΡΑΚΗ ΕΜΜ. ΕΥΓΕΝΙΑ","aliases":[],"club":"c-3123c8b93cf4a641","category":"","period":"2019-04","provisional":true}
 {"id":"u-c10e419be9451241","registration":"","name":"KEMBER DAMEL","aliases":[],"club":"c-7146ceeb47bd9c33","category":"","period":"2019-04","provisional":true}
 {"id":"u-355d8d8f55b39446","registration":"","name":"ΚΑΤΑΚΑΛΟΥ ΕΛΕΝΑ","aliases":[],"club":"c-7146ceeb47bd9c33","category":"","period":"2019-04","provisional":true}
+{"id":"u-ed0d5fbb009a9712","registration":"","name":"ΧΑΡΑΛΑΜΠΟΥΣ Ν. ΠΑΝΑΓΙΩΤΗΣ","aliases":[],"club":"c-a8bc849b3f2bc386","category":"","period":"2019-04","provisional":true}
 {"id":"u-594de1b4b38f15d7","registration":"","name":"ΛΟΥΚΑΝΗ ΛΕΟΝΑΡΝΤΟ","aliases":[],"club":"c-d1d2ca99b80ee4ff","category":"","period":"2019-04","provisional":true}
 {"id":"u-82a0f0066af55783","registration":"","name":"ΠΕΡΓΑΛΗΣ ΑΛΕΞΗΣ","aliases":[],"club":"c-bf3376c09300f4cb","category":"","period":"2019-04","provisional":true}
 {"id":"u-bc1a53a2598ac4b3","registration":"","name":"ΚΟΧΥΛΗΣ ΝΙΚΟΛΑΟΣ","aliases":[],"club":"c-a8937839040cd464","category":"","period":"2019-04","provisional":true}

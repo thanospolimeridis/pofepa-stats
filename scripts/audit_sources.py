@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 
 from dataset import load
-from workbooks import open_book, number, result_date
+from workbooks import corrections_for, open_book, number, result_date
 from collect import clean, key
 from validate import bye
 
@@ -85,6 +85,7 @@ def audit(directory=ROOT / 'capture'):
             continue
         book_path = paths[source['sha256']]
         book = open_book(book_path)
+        fixes = corrections_for(book_path)
         try:
             sheets = {s.title: list(s.iter_rows(values_only=True)) for s in book}
         finally:
@@ -124,10 +125,13 @@ def audit(directory=ROOT / 'capture'):
             rows = sheets[proof['sheet']]
             row = rows[proof['row'] - 1]
             layout = proof['layout'].split('-')[0]
-            scores = list(map(int, re.split(r'[-:]', str(row[3])))) if layout == 'combined' else list(map(number, row[int(layout):int(layout) + 2]))
+            corrected = {c['field']: c['value'] for c in fixes if c['rows'][0] <= proof['row'] <= c['rows'][1]}
+            if set(corrected) != set(proof.get('corrected', {})):
+                raise ValueError(f"{where}: corrections differ from data/workbook-corrections.json")
+            scores = corrected['score'] if 'score' in corrected else list(map(int, re.split(r'[-:]', str(row[3])))) if layout == 'combined' else list(map(number, row[int(layout):int(layout) + 2]))
             if not (sorted([(key(row[1]), scores[0]), (key(row[2]), scores[1])]) == sorted(zip(map(key, match['names']), match['score']))):
                 raise ValueError(f"{where}: opponents or score differs")
-            raw_date = rows[proof['date_row'] - 1][0]
+            raw_date = corrected.get('date', rows[proof['date_row'] - 1][0])
             if not (result_date(raw_date).isoformat() == match['date']):
                 raise ValueError(f"{where}: date differs")
             result_count += 1

@@ -1,12 +1,16 @@
 """Which legacy workbook cells name teams: pairs, wrapped names and event headings."""
 from datetime import datetime
+import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from workbooks import LegacySheet, result_date, result_days, result_rows, team_pair
+import workbooks  # noqa: E402
+from workbooks import LegacySheet, corrected_rows, corrections_for, result_date, result_days, result_rows, team_pair
 
 
 class Sheet(LegacySheet):
@@ -157,6 +161,55 @@ class WalkoverMarkTests(unittest.TestCase):
     def test_names_that_only_start_with_alpha_are_not_marks(self):
         out = self.rows([row(datetime(2016, 2, 7), 'ΑΑΡΩΝ ΚΩΝ.', 'Α.ΑΝΤΩΝΙΟΥ', (3, 0), 'ΑΛΦΑ', 'ΑΚΤΩΡ', 'ΠΡΩΤΑΘΛΗΜΑ')])
         self.assertNotIn('walkover', out[1][1])
+
+
+class CorrectionTests(unittest.TestCase):
+    ROWS = [row('2/6/208', 'Α', 'Β', (3, 1), 'ΑΚΤΩΡ', 'ΠΑΝΘΕΟ', 'ΠΑΝΕΛΛΗΝΙΟ'), row(None, 'Γ', 'Δ', (3, 'Ο'))]
+
+    def fix(self, **fields):
+        return {'workbook': 'w.xls', 'sha256': '', 'rows': [1, 2], **fields}
+
+    def read(self, *corrections):
+        return {num: (values, context) for num, values, context in corrected_rows(result_rows(Sheet(self.ROWS)), corrections)}
+
+    def test_a_review_corrects_the_value_and_keeps_what_was_printed(self):
+        out = self.read(self.fix(field='date', printed='2/6/208', value=datetime(2018, 6, 2)),
+                        self.fix(field='score', rows=[2, 2], printed=[3, 'Ο'], value=[3, 0]),
+                        self.fix(field='event', printed='ΠΑΝΕΛΛΗΝΙΟ', value='ΠΑΝΕΛΛΗΝΙΟ 2018'))
+        self.assertEqual([result_date(out[n][0][0]).isoformat() for n in (1, 2)], ['2018-06-02'] * 2)
+        self.assertEqual((out[1][0][3:5], out[2][0][3:5]), ((3, 1), (3, 0)))
+        self.assertEqual(out[2][0][7], 'ΠΑΝΕΛΛΗΝΙΟ 2018')
+        self.assertEqual(out[2][1]['corrected'], {'date': '2/6/208', 'score': [3, 'Ο'], 'event': 'ΠΑΝΕΛΛΗΝΙΟ'})
+
+    def test_rows_outside_the_review_are_read_as_printed(self):
+        out = self.read(self.fix(field='date', rows=[1, 1], printed='2/6/208', value=datetime(2018, 6, 2)))
+        self.assertIsNone(result_date(out[2][0][0]))
+        self.assertNotIn('corrected', out[2][1])
+
+    def test_a_row_that_does_not_hold_the_printed_value_stops_the_import(self):
+        with self.assertRaisesRegex(ValueError, r"w.xls row 1: score reads \[3, 1\]"):
+            self.read(self.fix(field='score', rows=[1, 1], printed=[3, 3], value=[3, 2]))
+
+    def test_corrections_belong_to_one_exact_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'w.xls'
+            path.write_bytes(b'reviewed')
+            entry = self.fix(field='date', printed='2/6/208', value='2018-06-02')
+            entry['sha256'] = workbooks.hashlib.sha256(b'reviewed').hexdigest()
+            with mock.patch.object(workbooks, 'CORRECTIONS', [entry]):
+                self.assertEqual([c['value'] for c in corrections_for(path)], [datetime(2018, 6, 2)])
+                path.write_bytes(b're-issued')
+                self.assertEqual(corrections_for(path), [])
+
+    def test_every_reviewed_correction_reaches_the_archive(self):
+        from dataset import load
+        data = load()
+        files = {s['id']: s['url'].rsplit('/', 1)[-1] for s in data['sources']}
+        proofs = {(files[e['source']], e['row'], field) for m in data['matches'] for e in m['evidence'] for field in e.get('corrected', {})}
+        for item in json.loads((ROOT / 'data/workbook-corrections.json').read_text(encoding='utf-8')):
+            rows = range(item['rows'][0], item['rows'][1] + 1)
+            self.assertTrue(any((item['workbook'], n, item['field']) in proofs for n in rows), item)
+            self.assertTrue(item['evidence'])
 
 
 if __name__ == '__main__':

@@ -198,6 +198,15 @@ the reviewed one, update the entry (sha256, pages, corrections, additional fixtu
 difference by delta. Do the visual review with the user's agreement; work the steps
 out in a scratch clone first and record them here.
 
+### A workbook misprints a date, a score or a competition (verified 2026-12-24)
+
+`data/workbook-corrections.json` holds reviewed corrections of workbook rows. Add one only with
+evidence that settles it (the match sheet, the results PDF, the rows around it, or who received the
+points), giving the workbook, its sha256, the rows, the printed value and the corrected one. Apply it
+by the delta method. The import stops if the row does not hold the printed value, and a re-issued
+workbook has another hash, so it is read as printed: `data_guard.py` then names any result that
+disappears, and the entry needs a new review. Leave out what nothing settles.
+
 ### Code or parser change that alters data (delta method)
 
 Collect offline twice into a scratch folder, on the old code and on the new
