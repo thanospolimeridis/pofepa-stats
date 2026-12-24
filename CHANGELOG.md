@@ -5,6 +5,11 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.20.0 — 2026-12-24
+
+- Keep doubles in a table of their own and show them on athlete and competition pages
+- Add 618 games of six doubles tournaments read from their result PDFs
+
 ## 0.19.0 — 2026-12-24
 
 - Read the league layouts and rounds the parser missed, and flag any page not read in full
