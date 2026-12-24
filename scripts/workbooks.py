@@ -15,7 +15,7 @@ import xlrd
 # Results a workbook misprints (a date, a score, a missing competition), each reviewed against the
 # match sheet or the rows around it and pinned to the file's hash: a re-issued workbook is read as printed.
 CORRECTIONS = json.loads((Path(__file__).resolve().parents[1] / 'data/workbook-corrections.json').read_text(encoding='utf-8'))
-CORRECTED_COLUMN = {'date': 0, 'event': 7}
+CORRECTED_COLUMN = {'date': 0, 'event': 7, 'repeat': 0}  # a repeat is recognised by its printed date
 
 
 def inventory(html, base):
@@ -252,7 +252,9 @@ def corrections_for(path):
 
 
 def corrected_rows(rows, corrections):
-    """Result rows with the reviewed corrections applied; the printed value stays in the row's evidence."""
+    """Result rows with the reviewed corrections applied; the printed value stays in the row's evidence.
+
+    A `repeat` marks rows that enter a team match a second time; its value names the rows that are kept."""
     for rownum, values, context in rows:
         for item in corrections:
             if not item['rows'][0] <= rownum <= item['rows'][1]:
@@ -262,9 +264,13 @@ def corrected_rows(rows, corrections):
                 printed, values[3:5] = values[3:5], item['value']
             else:
                 column = CORRECTED_COLUMN[item['field']]
-                printed = str(values[column] or '')[:10 if item['field'] == 'date' else None]
-                values[column] = item['value']
+                printed = str(values[column] or '')[:None if item['field'] == 'event' else 10]
+                if item['field'] != 'repeat':
+                    values[column] = item['value']
             if printed != item['printed']:
                 raise ValueError(f"{item['workbook']} row {rownum}: {item['field']} reads {printed!r}, not {item['printed']!r}")
+            if item['field'] == 'repeat':
+                context = {**context, 'repeat': item['value']}
+                continue
             context = {**context, 'corrected': {**context.get('corrected', {}), item['field']: item['printed']}}
         yield rownum, tuple(values), context

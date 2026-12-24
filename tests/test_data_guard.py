@@ -201,6 +201,48 @@ class MisdatedTests(unittest.TestCase):
         self.assertEqual(self.check('2025-10-12', held=True)[0], [])
 
 
+class RepeatedTests(unittest.TestCase):
+    """A team match entered twice, as the workbooks of 2022 and the sheets of November 2026 were."""
+    NAMES = [('ΑΛΦΑ ΑΝΝΑ', 'ΒΗΤΑ ΒΑΣΩ'), ('ΓΑΜΑ ΓΗ', 'ΔΕΛΤΑ ΔΩΡΑ'), ('ΑΛΦΑ ΑΝΝΑ', 'ΔΕΛΤΑ ΔΩΡΑ'), ('ΓΑΜΑ ΓΗ', 'ΒΗΤΑ ΒΑΣΩ')]
+    SCORES = [[3, 0], [1, 3], [3, 2], [0, 3]]
+
+    def tie(self, day, source='s-1', clubs=('c-1', 'c-2'), scores=None, swap=False):
+        out = []
+        for n, (names, score) in enumerate(zip(self.NAMES, scores or self.SCORES)):
+            names, score, sides = (names[::-1], score[::-1], clubs[::-1]) if swap else (names, score, clubs)
+            out.append({**match(f'm-{day}-{source}-{swap}-{n}', day, '', '', list(names), list(score)), 'clubs': list(sides), 'source': source})
+        return out
+
+    def check(self, old, new):
+        before, after = catalog(), catalog()
+        before['matches'] += old
+        after['matches'] += old + new
+        lines = data_guard.repeated(before, after)
+        self.assertEqual([p for p in data_guard.problems(before, after) if p.startswith('entered twice')], [f'entered twice: {l}' for l in lines])
+        return lines
+
+    def test_a_late_result_listed_again_is_named(self):
+        lines = self.check(self.tie('2026-10-28'), self.tie('2026-11-01', 's-2'))
+        self.assertEqual(len(lines), 1)
+        self.assertIn('4 game(s) also entered on 2026-10-28', lines[0])
+
+    def test_a_team_spelled_otherwise_or_one_other_score_does_not_hide_it(self):
+        self.assertTrue(self.check(self.tie('2026-10-28'), self.tie('2026-11-01', clubs=('c-1', 'c-9'))))
+        self.assertTrue(self.check(self.tie('2026-10-28'), self.tie('2026-11-01', scores=[[3, 1], *self.SCORES[1:]])))
+
+    def test_the_same_day_from_another_source_is_named_whichever_side_is_first(self):
+        self.assertTrue(self.check(self.tie('2026-11-17'), self.tie('2026-11-17', 's-2', swap=True)))
+
+    def test_return_legs_and_other_results_are_ordinary(self):
+        held = self.tie('2026-10-28')
+        self.assertEqual(self.check(held, self.tie('2026-11-20', 's-2', swap=True)), [])
+        self.assertEqual(self.check(held, self.tie('2026-10-28', swap=True)), [])
+        self.assertEqual(self.check(held, self.tie('2026-11-20', scores=[[0, 3], [3, 1], [3, 2], [3, 0]])), [])
+
+    def test_only_a_new_result_raises_it(self):
+        self.assertEqual(self.check(self.tie('2026-10-28') + self.tie('2026-11-01', 's-2'), []), [])
+
+
 class ShrunkTests(unittest.TestCase):
     def test_fewer_records_are_reported_by_table(self):
         before, after = catalog(), catalog()

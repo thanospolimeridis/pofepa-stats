@@ -190,6 +190,14 @@ class CorrectionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"w.xls row 1: score reads \[3, 1\]"):
             self.read(self.fix(field='score', rows=[1, 1], printed=[3, 3], value=[3, 2]))
 
+    def test_a_repeated_match_is_marked_and_its_values_stay_as_printed(self):
+        kept = {'workbook': 'v.xls', 'rows': [8, 9]}
+        out = self.read(self.fix(field='repeat', printed='2/6/208', value=kept))
+        self.assertEqual([out[n][1]['repeat'] for n in (1, 2)], [kept, kept])
+        self.assertEqual((out[1][0][0], 'corrected' in out[1][1]), ('2/6/208', False))
+        with self.assertRaisesRegex(ValueError, 'w.xls row 1: repeat reads'):
+            self.read(self.fix(field='repeat', printed='3/6/2018', value=kept))
+
     def test_corrections_belong_to_one_exact_file(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'w.xls'
@@ -206,8 +214,12 @@ class CorrectionTests(unittest.TestCase):
         data = load()
         files = {s['id']: s['url'].rsplit('/', 1)[-1] for s in data['sources']}
         proofs = {(files[e['source']], e['row'], field) for m in data['matches'] for e in m['evidence'] for field in e.get('corrected', {})}
+        skipped = {(files[i['source']], i['row']) for i in data['issues'] if i['reason'] == 'repeated_team_match'}
         for item in json.loads((ROOT / 'data/workbook-corrections.json').read_text(encoding='utf-8')):
             rows = range(item['rows'][0], item['rows'][1] + 1)
+            if item['field'] == 'repeat':
+                self.assertTrue(all((item['workbook'], n) in skipped for n in rows), item)
+                continue
             self.assertTrue(any((item['workbook'], n, item['field']) in proofs for n in rows), item)
             self.assertTrue(item['evidence'])
 

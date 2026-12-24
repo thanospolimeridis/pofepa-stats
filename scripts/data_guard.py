@@ -22,6 +22,8 @@ closed_changes() any change, added records included, in periods the weekly
                 competitions of seasons older than the two newest;
 misdated()      new results dated far from the month of the workbook that lists
                 them, which is how a mistyped year or month shows;
+repeated()      new results that enter a team match a second time, under another
+                date or from another source;
 shrunk()        tables that hold fewer records than before.
 
 The command compares the committed catalog with a published release
@@ -35,6 +37,7 @@ The weekly job publishes nothing unless it exits 0.
 """
 import argparse
 from collections import Counter, defaultdict
+from datetime import date
 import json
 import re
 from pathlib import Path
@@ -48,6 +51,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / 'tests/data/archive-sample.json'
 NEWEST_SEASONS = 2  # the seasons update.py checks every week
 EXAMPLES = 8
+REPEAT_DAYS = 240  # the longest gap seen between two entries of one match
+REPEAT_SHARE = .7  # of the shorter entry's games: a sheet and a workbook may differ in a score
 WORKBOOK_MONTHS = range(-6, 2)  # a workbook lists its own month, late results of earlier ones and the first days of the next
 
 
@@ -249,6 +254,52 @@ def misdated(before, after):
     return listed("new result(s) dated far from their workbook's month", found)
 
 
+def repeated(before, after):
+    """Team matches entered a second time by results `before` does not hold.
+
+    The federation lists a late result again in the next workbook under another
+    date, and a workbook may date a match otherwise than its reviewed sheet. A
+    return match has the other team at home, and a team's name may be spelled two
+    ways, so two entries are compared when one team stands on the same side of both.
+    One source that lists both sides at home on one day holds two legs.
+    """
+    def day(text):
+        return date.fromisoformat(text).toordinal()
+
+    def game(m, ordered):
+        sides = [(norm(n), s) for n, s in zip(m['names'], m['score'])]
+        return tuple(sides if ordered else sorted(sides))
+    seasons = {e['id']: e.get('season') for e in after['events']}
+    held, ties = results(before), defaultdict(list)
+    for m in after['matches']:
+        clubs = tuple(m.get('clubs') or ())
+        if len(clubs) == 2 and all(clubs):
+            ties[(clubs, seasons.get(m['event']), m['date'], m.get('source') or '')].append(m)
+    beside = defaultdict(list)
+    for tie in ties:
+        for side, club in enumerate(tie[0]):
+            beside[(side, club, tie[1])].append(tie)
+    names = {c['id']: c['name'] for c in after.get('clubs', [])}
+    fresh = {tie for tie, games in ties.items() if any(not held[result_key(m)] for m in games)}
+    found = {}
+    for new in fresh:
+        clubs, season, played, source = new
+        others = {tie for side, club in enumerate(clubs) for tie in beside[(side, club, season)]}
+        others |= {tie for tie in beside[(1, clubs[0], season)] 
+                   if tie[2] == played and tie[0] == clubs[::-1] and tie[3] != source}
+        for old in others - {new}:
+            same_day = old[2] == played
+            if abs(day(played) - day(old[2])) > REPEAT_DAYS:
+                continue
+            a, b = (Counter(game(m, ordered=not same_day) for m in ties[tie]) for tie in (new, old))
+            shared = sum((a & b).values())
+            if shared >= (1 if same_day else max(2, REPEAT_SHARE * min(a.total(), b.total()))):
+                first, last = sorted((new, old), key=lambda tie: (tie[2], tie[3]))
+                found[first, last] = (f"{last[2]} {' – '.join(names.get(c, c) for c in last[0])}: "
+                                      f"{shared} game(s) also entered on {first[2]}")
+    return listed('team match(es) entered twice', found.values())
+
+
 def counts(data):
     return {'results': len(data['matches']), 'team results': sum(bool(f.get('score')) for f in data['fixtures']),
             'ranking rows': sum(len(s['rows']) for s in data['snapshots']), 'athletes': len(athletes(data)),
@@ -265,6 +316,7 @@ def problems(before, after):
     return ([f'lost or rewritten: {line}' for line in lost(before, after)]
             + [f'closed period: {line}' for line in closed_changes(before, after)]
             + [f'date to check: {line}' for line in misdated(before, after)]
+            + [f'entered twice: {line}' for line in repeated(before, after)]
             + [f'fewer {line}' for line in shrunk(before, after)])
 
 

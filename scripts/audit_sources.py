@@ -78,6 +78,7 @@ def audit(directory=ROOT / 'capture'):
             if row.get('kind') != 'match_sheet':
                 evidence[row['source']].append((match, row))
     ranking_count = result_count = 0
+    imported, repeats = set(), []
     for source in data['sources']:
         if source['sha256'] not in paths:
             raise ValueError(f"Missing original bytes for {source['url']}")
@@ -86,6 +87,8 @@ def audit(directory=ROOT / 'capture'):
         book_path = paths[source['sha256']]
         book = open_book(book_path)
         fixes = corrections_for(book_path)
+        repeats += [(book_path.name, c) for c in fixes if c['field'] == 'repeat']
+        imported |= {(book_path.name, row['row']) for _, row in evidence[source['id']]}
         try:
             sheets = {s.title: list(s.iter_rows(values_only=True)) for s in book}
         finally:
@@ -135,6 +138,12 @@ def audit(directory=ROOT / 'capture'):
             if not (result_date(raw_date).isoformat() == match['date']):
                 raise ValueError(f"{where}: date differs")
             result_count += 1
+    for name, c in repeats:
+        kept = c['value']
+        if any((name, n) in imported for n in range(c['rows'][0], c['rows'][1] + 1)):
+            raise ValueError(f"{name} rows {c['rows']}: a repeated team match was imported")
+        if not all((kept['workbook'], n) in imported for n in range(kept['rows'][0], kept['rows'][1] + 1)):
+            raise ValueError(f"{name} rows {c['rows']}: the rows they repeat are not all in the archive")
     if ranking_count != data['coverage']['ranking_rows'] or result_count != sum(map(len, evidence.values())):
         raise ValueError('Unverified ranking rows or original workbook results')
     print(f'Verified {len(data["sources"])} source hashes, {ranking_count:,} ranking rows and {result_count:,} original result rows for {len(data["matches"]):,} distinct singles matches.')

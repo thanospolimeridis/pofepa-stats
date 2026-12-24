@@ -928,12 +928,10 @@
 {"id":"e-2882288881e65452","name":"Πίνακας αποτελεσμάτων · 2043880_orig.jpg","season":"2007-2008","kind":"fixtures","sources":["s-2882288881e65452"]}
 {"id":"e-8b841dedaee9155e","name":"Πίνακας αποτελεσμάτων · 7039928_orig.jpg","season":"2007-2008","kind":"fixtures","sources":["s-8b841dedaee9155e"]}
 {"id":"e-94506e26eccac426","name":"Πίνακας αποτελεσμάτων · 6537061_orig.jpg","season":"2007-2008","kind":"fixtures","sources":["s-94506e26eccac426"]}
-{"id":"e-0ccbf9090b2daa8b","name":"Α2 ΚΑΤΗΓΟΡΙΑ ΑΤΤΙΚΗΣ 2026-2027 · Φύλλα αγώνων","season":"2026-2027","kind":"singles","region":"national","regions":["national"],"sources":["s-ae4855d5b8eb27f7","s-0ec1cd225cef335c"]}
-{"id":"e-06859e10b8cb6dfe","name":"Γ ΚΑΤΗΓΟΡΙΑ (Α' όμιλος) ΑΤΤΙΚΗΣ 2026-2027 · Φύλλα αγώνων","season":"2026-2027","kind":"singles","region":"national","regions":["national"],"sources":["s-0b0681abd173dd28"]}
+{"id":"e-0ccbf9090b2daa8b","name":"Α2 ΚΑΤΗΓΟΡΙΑ ΑΤΤΙΚΗΣ 2026-2027 · Φύλλα αγώνων","season":"2026-2027","kind":"singles","region":"national","regions":["national"],"sources":["s-0ec1cd225cef335c"]}
 {"id":"e-545732b054493ab6","name":"Δ ΚΑΤΗΓΟΡΙΑ (Α' όμιλος) ΑΤΤΙΚΗΣ 2026-2027 · Φύλλα αγώνων","season":"2026-2027","kind":"singles","region":"national","regions":["national"],"sources":["s-d6a35b380d113fb6"]}
-{"id":"e-ca70ce63e4dbd538","name":"Ε ΚΑΤΗΓΟΡΙΑ (Α' όμιλος) ΑΤΤΙΚΗΣ 2026-2027 · Φύλλα αγώνων","season":"2026-2027","kind":"singles","region":"national","regions":["national"],"sources":["s-aaf8c093324c4897"]}
 {"id":"e-60d876190e65b5e3","name":"Ε ΚΑΤΗΓΟΡΙΑ (Β' όμιλος) ΑΤΤΙΚΗΣ 2026-2027 · Φύλλα αγώνων","season":"2026-2027","kind":"singles","region":"national","regions":["national"],"sources":["s-35038a3ca0c4b68a"]}
-{"id":"e-f59f38887523a686","name":"ΣΤ ΚΑΤΗΓΟΡΙΑ (Β' όμιλος) ΑΤΤΙΚΗΣ 2026-2027 · Φύλλα αγώνων","season":"2026-2027","kind":"singles","region":"national","regions":["national"],"sources":["s-5b09196eb7924425","s-2aba7c0307785268"]}
+{"id":"e-f59f38887523a686","name":"ΣΤ ΚΑΤΗΓΟΡΙΑ (Β' όμιλος) ΑΤΤΙΚΗΣ 2026-2027 · Φύλλα αγώνων","season":"2026-2027","kind":"singles","region":"national","regions":["national"],"sources":["s-2aba7c0307785268"]}
 {"id":"e-9c50d631f1dc7316","name":"ΝΗΣΙΑ ΒΟΡΕΙΟΥ ΑΙΓΑΙΟΥ 2026-2027 · Φύλλα αγώνων","season":"2026-2027","kind":"singles","region":"national","regions":["national"],"sources":["s-b2ce56ed9dcae392","s-e617b53f9d47bbdc"]}
 {"id":"e-74588264576542da","name":"ΚΡΗΤΗ ΑΝΑΤΟΛΙΚΟΣ ΟΜΙΛΟΣ 2026-2027 · Φύλλα αγώνων","season":"2026-2027","kind":"singles","region":"national","regions":["national"],"sources":["s-d3848fb9b3952329"]}
 {"id":"e-81f62ed825ebc99d","name":"Β ΚΑΤΗΓΟΡΙΑ ΑΤΤΙΚΗΣ 2025-2026 · Φύλλα αγώνων","season":"2025-2026","kind":"singles","region":"national","regions":["national"],"sources":["s-50aeb57790cfbbe9"]}

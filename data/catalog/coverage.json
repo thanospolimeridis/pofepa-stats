@@ -140,34 +140,35 @@
   "2026-10",
   "2026-11"
  ],
- "matches": 137939,
- "players": 9177,
+ "matches": 137772,
+ "players": 9176,
  "ranked_players": 3891,
- "provisional_players": 5286,
+ "provisional_players": 5285,
  "fixtures": 20857,
  "reported_fixtures": 17850,
  "ranking_rows": 751602,
- "events": 943,
+ "events": 941,
  "match_date_min": "2011-10-26",
  "match_date_max": "2026-11-30",
  "excluded_rows": {
   "repeated_source_ranking": 56,
   "nonstandard_score": 2558,
-  "overlapping_source_result": 5454,
+  "overlapping_source_result": 5453,
   "no_opponent": 1044,
   "walkover_mark": 239,
+  "repeated_team_match": 144,
   "invalid_participants": 61,
   "bonus": 1839
  },
  "identity_methods": {
-  "exact_name_and_team": 186029,
-  "unique_name_team_differs": 26082,
-  "name_not_found": 11025,
+  "exact_name_and_team": 185773,
+  "unique_name_team_differs": 26057,
+  "name_not_found": 11024,
   "unique_name_in_month": 51472,
-  "sheet_registration": 129,
-  "reviewed_sheet_name_and_team": 54,
+  "sheet_registration": 101,
+  "reviewed_sheet_name_and_team": 34,
   "ambiguous_name": 314,
-  "team_mismatch": 773
+  "team_mismatch": 769
  },
  "identity_conflicts": [
   {
@@ -9416,8 +9417,8 @@
     "pending": 306
    }
   },
-  "imported": 88,
-  "corroborated": 10945,
+  "imported": 64,
+  "corroborated": 10969,
   "excluded_team_walkovers": 11,
   "excluded_walkovers": 327,
   "reviews": [
@@ -9616,9 +9617,8 @@
     "fixture": "f-2070ec816e0e98f6",
     "date": "2026-11-17",
     "season": "2026-2027",
-    "corroborated": 5,
-    "imported": 3,
-    "notes": "ΤΑΡΑΜΠΟΥΛΟΥΣ ΖΑΚ is absent from ranking lists but appears for ΜΑΚΑΜΠΗ 2 in the October results. Keep that existing provisional profile; do not merge historical same-name profiles or promote the handwritten 2662 to a verified registration."
+    "corroborated": 8,
+    "notes": "ΤΑΡΑΜΠΟΥΛΟΥΣ ΖΑΚ is absent from ranking lists. The sheet uses the provisional profile of the November workbook, which lists these eight games; same-name profiles are not merged, and the handwritten 2662 is not a verified registration."
    },
    {
     "source": "s-d6a35b380d113fb6",
@@ -9697,10 +9697,10 @@
     "source": "s-aaf8c093324c4897",
     "url": "http://files.ping-pong.gr/FA26-27/AP5-NS2.jpg",
     "fixture": "f-692c53f36609397a",
-    "date": "2026-11-19",
+    "date": "2026-11-14",
     "season": "2026-2027",
-    "imported": 8,
-    "notes": ""
+    "corroborated": 8,
+    "notes": "Date read again on 2026-12-24: 2026-11-14, as the November workbook has it. Rows 6 and 7 had been swapped: 3-1 and 3-0."
    },
    {
     "source": "s-3f34fd1dfaff16c1",
@@ -9805,10 +9805,10 @@
     "source": "s-5b09196eb7924425",
     "url": "http://files.ping-pong.gr/FA26-27/ATR-AD2.jpg",
     "fixture": "f-e0f2fd59c0906a29",
-    "date": "2026-11-20",
+    "date": "2026-11-10",
     "season": "2026-2027",
-    "imported": 7,
-    "notes": ""
+    "corroborated": 7,
+    "notes": "Date read again on 2026-12-24: 2026-11-10, as the November workbook has it."
    },
    {
     "source": "s-5c5b84a5c00bd3c8",
@@ -9860,11 +9860,11 @@
     "source": "s-ae4855d5b8eb27f7",
     "url": "http://files.ping-pong.gr/FA26-27/TPZ-PRD.jpg",
     "fixture": "f-995ba332d95664bc",
-    "date": "2026-11-14",
+    "date": "2026-11-24",
     "season": "2026-2027",
-    "imported": 6,
+    "corroborated": 6,
     "walkover": 2,
-    "notes": "Away Y is absent. Rows 2 and 6 have no games; the cumulative team score awards them to the home team. Administrative 3–0 values are excluded from played singles."
+    "notes": "Away Y is absent. Rows 2 and 6 have no games; the cumulative team score awards them to the home team. Administrative 3–0 values are excluded from played singles. Date read again on 2026-12-24: 2026-11-24, as the November workbook has it."
    },
    {
     "source": "s-aaed52c230d216f4",

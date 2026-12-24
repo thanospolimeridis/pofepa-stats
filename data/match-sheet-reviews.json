@@ -2534,9 +2534,10 @@
         "label": "ΜΠΟΡΜΠΟΛΗΣ ΗΛΙΑΣ ΜΑΡΚΟΣ"
       },
       "X2": {
-        "id": "u-8d0c7fea5a62c2ed",
+        "id": "u-f967f922386e3b0a",
         "label": "ΤΑΡΑΜΠΟΥΛΟΥΣ Ζ.",
-        "identity_match": "m-7ff82c36cfc08d92"
+        "identity_match": "m-d4a8500909fe987b",
+        "identity_basis": "same_day_workbook"
       }
     },
     "rows": [
@@ -2629,7 +2630,7 @@
         ]
       }
     ],
-    "notes": "ΤΑΡΑΜΠΟΥΛΟΥΣ ΖΑΚ is absent from ranking lists but appears for ΜΑΚΑΜΠΗ 2 in the October results. Keep that existing provisional profile; do not merge historical same-name profiles or promote the handwritten 2662 to a verified registration."
+    "notes": "ΤΑΡΑΜΠΟΥΛΟΥΣ ΖΑΚ is absent from ranking lists. The sheet uses the provisional profile of the November workbook, which lists these eight games; same-name profiles are not merged, and the handwritten 2662 is not a verified registration."
   },
   "http://files.ping-pong.gr/FA26-27/ATS-ELT.jpg": {
     "sha256": "1eaf91e613ecfa017c02489fd72bf28411df03a2851a6fcf0f775aea06ef9d55",
@@ -3683,8 +3684,8 @@
   "http://files.ping-pong.gr/FA26-27/AP5-NS2.jpg": {
     "sha256": "091f22238064269c64c70e090aef1975ac159aaf1685510f63969354b030fdaa",
     "fixture": "f-692c53f36609397a",
-    "reviewed_at": "2026-11-26",
-    "date": "2026-11-19",
+    "reviewed_at": "2026-12-24",
+    "date": "2026-11-14",
     "team_score": [
       3,
       5
@@ -3789,7 +3790,7 @@
         ],
         "score": [
           3,
-          0
+          1
         ]
       },
       {
@@ -3800,7 +3801,7 @@
         ],
         "score": [
           3,
-          1
+          0
         ]
       },
       {
@@ -3815,7 +3816,7 @@
         ]
       }
     ],
-    "notes": ""
+    "notes": "Date read again on 2026-12-24: 2026-11-14, as the November workbook has it. Rows 6 and 7 had been swapped: 3-1 and 3-0."
   },
   "http://files.ping-pong.gr/FA26-27/ATC-TBL.jpg": {
     "sha256": "3cf670adf137c8ef5f87b7baf42ba6499ecade05e74c620ba2e5b0450a1fe251",
@@ -5100,8 +5101,8 @@
   "http://files.ping-pong.gr/FA26-27/ATR-AD2.jpg": {
     "sha256": "0550a64da5a81d2d2f1050de8cbf978f7f3e043392b57e0e0596e8c6ad8c996b",
     "fixture": "f-e0f2fd59c0906a29",
-    "reviewed_at": "2026-11-26",
-    "date": "2026-11-20",
+    "reviewed_at": "2026-12-24",
+    "date": "2026-11-10",
     "team_score": [
       5,
       2
@@ -5221,7 +5222,7 @@
         ]
       }
     ],
-    "notes": ""
+    "notes": "Date read again on 2026-12-24: 2026-11-10, as the November workbook has it."
   },
   "http://files.ping-pong.gr/FA26-27/XML-PNR.jpg": {
     "sha256": "e2f822c8a7ef81e6d7a8e6a94f5675a8ff9ba1e3f3780c8c817e1eb697d10b1b",
@@ -5746,8 +5747,8 @@
   "http://files.ping-pong.gr/FA26-27/TPZ-PRD.jpg": {
     "sha256": "4b172d43474f34827e652062509ee7c8772130ccbf0f4160c58744aff3bb07a8",
     "fixture": "f-995ba332d95664bc",
-    "reviewed_at": "2026-11-26",
-    "date": "2026-11-14",
+    "reviewed_at": "2026-12-24",
+    "date": "2026-11-24",
     "team_score": [
       3,
       5
@@ -5869,7 +5870,7 @@
         ]
       }
     ],
-    "notes": "Away Y is absent. Rows 2 and 6 have no games; the cumulative team score awards them to the home team. Administrative 3–0 values are excluded from played singles."
+    "notes": "Away Y is absent. Rows 2 and 6 have no games; the cumulative team score awards them to the home team. Administrative 3–0 values are excluded from played singles. Date read again on 2026-12-24: 2026-11-24, as the November workbook has it."
   },
   "http://files.ping-pong.gr/FA26-27/DXE-APE.jpg": {
     "sha256": "d5e063e28c64a65e10c907039291b8fc84a92d3cca4e467e21c4432a85f1ed02",

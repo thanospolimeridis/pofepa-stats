@@ -218,6 +218,22 @@ a late result can sit among the games of the month that lists it (two such dates
 After correcting a date, look for the same games in the neighbouring workbook. A match entered in both
 merges only when date and competition name agree; otherwise it stays in the archive twice.
 
+`entered twice: … also entered on …` names a new team match that repeats the games of another. Two
+causes (both first settled 2026-12-24):
+
+- *The workbook lists a late result again*, usually under the first of the next month. Compare the
+  rows; the same results in the same order are one match. Add a `repeat` entry to
+  `data/workbook-corrections.json` for the rows of the wrong date, whose `value` names the workbook
+  and rows that are kept. If the wrongly dated copy is the only complete one, correct its date
+  instead, so that the copies merge.
+- *The new workbook lists a match already read from its sheet*, under another date, score or
+  provisional athlete. Look at the sheet again, enlarged: correct the review where it was misread; if
+  the sheet really says otherwise, add `corrections` to the review. Point a provisional athlete at the
+  workbook's profile with `identity_match` and `identity_basis: same_day_workbook`.
+
+The same games with the sides swapped are a return match, and a cup match can repeat the results of a
+league match: check the competition and the fixtures before calling it a repeat.
+
 ### Code or parser change that alters data (delta method)
 
 Collect offline twice into a scratch folder, on the old code and on the new
