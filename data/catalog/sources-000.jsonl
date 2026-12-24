@@ -273,7 +273,7 @@
 {"id":"s-3c4adc33a7e0a828","url":"https://www.pofepa.gr/2026-2027.html","retrieved_at":"2026-12-15T08:42:08+00:00","sha256":"93f484486f109b647b9483ad5d0650e86fb07d3fe96a2ecd688df596c9dc6a45","bytes":87394}
 {"id":"s-0a4444a448b58221","url":"https://www.pofepa.gr/2026-2027-a1.html","retrieved_at":"2026-12-24T07:49:57+00:00","sha256":"45162dc0acec8ebd9bb2c43b06b25623fc4ca975e52b921e672596818e765ef7","bytes":235402}
 {"id":"s-992b760180babc1a","url":"https://www.pofepa.gr/2026-2027-a2.html","retrieved_at":"2026-12-24T07:50:03+00:00","sha256":"c0fe2526bfeed0ad1f7165b3b4771fdfdb66d28e9036d69a228d41e38c51c500","bytes":239418}
-{"id":"s-f49c2204cc1a5a3e","url":"https://www.pofepa.gr/2026-2027-b.html","retrieved_at":"2026-12-24T07:50:09+00:00","sha256":"ca45e3c64e6b23f1ad0e812753e84ceb2d68f193f9cafaaee7f59377c6924b5a","bytes":234443}
+{"id":"s-f49c2204cc1a5a3e","url":"https://www.pofepa.gr/2026-2027-b.html","retrieved_at":"2026-12-24T15:47:20+00:00","sha256":"5fa0e6ed94bc862a7fc1fe99823656daf490e90357d1ed411c876d1a1ab519fd","bytes":234470}
 {"id":"s-9be31104641ecc95","url":"https://www.pofepa.gr/2026-2027-c1.html","retrieved_at":"2026-12-24T10:14:36+00:00","sha256":"5f9e42d9d3eda6b4ede52d57437624ece5f03e5810682022807a46e985fe8b4b","bytes":234552}
 {"id":"s-8122b41d2e0d5bdc","url":"https://www.pofepa.gr/2026-2027-c2.html","retrieved_at":"2026-12-24T07:50:10+00:00","sha256":"caf08d60a3faadcfe93965db0dda3497b8ac14910b33ba76e4b941f4f5d929f5","bytes":233767}
 {"id":"s-57f499e3ab829abf","url":"https://www.pofepa.gr/2026-2027-d1.html","retrieved_at":"2026-12-24T10:14:37+00:00","sha256":"67be9689d1b292cf53da0d75bc0adef7efc31220827a7908fe2ef99d040fa1ff","bytes":233980}
@@ -291,8 +291,8 @@
 {"id":"s-99614e6ab58c56fa","url":"https://www.pofepa.gr/2026-27-crete-a.html","retrieved_at":"2026-12-21T06:20:25+00:00","sha256":"70ddf221e100a018ea294e5a629215da4ca8a9e18dcfd7181db82a8165f9071e","bytes":182147}
 {"id":"s-66dcedb84af0e353","url":"https://www.pofepa.gr/2026-27-crete-d.html","retrieved_at":"2026-12-23T17:45:09+00:00","sha256":"c4e6d4874ce969cf11f3f431d7943811598508e978a714da3166f5496ebb4158","bytes":146798}
 {"id":"s-1066705a56d07b16","url":"https://www.pofepa.gr/2026-27-d-mak.html","retrieved_at":"2026-12-15T08:42:20+00:00","sha256":"096ff7cf9cf08b0b7008525d034fe7bea4bac219c493d411e363f07b313edbc3","bytes":150101}
-{"id":"s-c374dcab909f7967","url":"https://www.pofepa.gr/2025-26-a-mak-a.html","retrieved_at":"2026-11-26T06:25:27+00:00","sha256":"7f456c894f49012af68b581dd8f91914df48781af216389827e585ead3a440fe","bytes":145232}
-{"id":"s-30027e6829ab8239","url":"https://www.pofepa.gr/2026-27-a-mak-d.html","retrieved_at":"2026-11-26T05:53:03+00:00","sha256":"2ba9f2361f50509ee7c383cdc274187e5ac4b5ee698795fa076746a761b3c695","bytes":132051}
+{"id":"s-c374dcab909f7967","url":"https://www.pofepa.gr/2025-26-a-mak-a.html","retrieved_at":"2026-12-24T15:47:33+00:00","sha256":"0e4f0c0c82b03a0dbae00e9e3ee3bd56557c854cff55a42a5829a4c17ccab25b","bytes":145776}
+{"id":"s-30027e6829ab8239","url":"https://www.pofepa.gr/2026-27-a-mak-d.html","retrieved_at":"2026-12-24T15:47:34+00:00","sha256":"c5d63c66f3c1b362b60b27c877d5794cb04bed3df938bf2babb4cfea7c8c2da9","bytes":132821}
 {"id":"s-e88bdc6421997d2d","url":"https://www.pofepa.gr/2026-27-pelop.html","retrieved_at":"2026-12-21T06:20:30+00:00","sha256":"f820ae405bf22c06db9b2a9e0ab62dfb98b53bc33e393d573301c7a701869398","bytes":188659}
 {"id":"s-741f44a5502e9d6b","url":"https://www.pofepa.gr/2026-27-thessaly.html","retrieved_at":"2026-12-21T06:20:31+00:00","sha256":"34ca955f0d2e6017069bcbbd98354f7feec10ba107738b44a36dde90c07e3b8e","bytes":179095}
 {"id":"s-213b356c6453aa5b","url":"https://www.pofepa.gr/2026-27-aigaio.html","retrieved_at":"2026-12-15T08:42:23+00:00","sha256":"cff986e27398541b2295569448c992824201f5316ba8a4f758a771d5ca2c7c02","bytes":144449}

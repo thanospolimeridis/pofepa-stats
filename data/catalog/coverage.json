@@ -145,7 +145,7 @@
  "ranked_players": 3891,
  "provisional_players": 5279,
  "fixtures": 20559,
- "reported_fixtures": 17543,
+ "reported_fixtures": 17559,
  "ranking_rows": 751602,
  "events": 932,
  "match_date_min": "2011-10-26",
@@ -6018,11 +6018,11 @@
   }
  ],
  "match_sheets": {
-  "linked": 13987,
+  "linked": 14003,
   "reviewed": 1992,
   "imported_sheets": 1689,
   "held": 303,
-  "pending": 11994,
+  "pending": 12010,
   "issues": [
    {
     "source": "s-0233d63549960870",
@@ -9068,12 +9068,12 @@
   ],
   "seasons": {
    "2026-2027": {
-    "linked": 647,
+    "linked": 663,
     "reviewed": 396,
     "accepted": 326,
     "held": 70,
     "unavailable": 0,
-    "pending": 251
+    "pending": 267
    },
    "2025-2026": {
     "linked": 1626,
