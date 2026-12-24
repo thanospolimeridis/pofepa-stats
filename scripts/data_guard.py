@@ -53,6 +53,12 @@ def norm(name):
     return key(name)
 
 
+def teams_of(f):
+    """Both team names, without the footnote marks a page may add to them later."""
+    from collect import unmarked
+    return unmarked(f['home']), unmarked(f['away'])
+
+
 def athlete(pid, name):
     """Who played: the registered id, else the name as written (placeholder ids change with their source)."""
     return pid if not pid.startswith('u-') else 'name:' + norm(name)
@@ -71,11 +77,11 @@ def results(data):
 
 
 def team_results(data):
-    """(page, home, away) -> scores of the reported fixtures."""
+    """(page, home, away) -> scores of the reported fixtures; footnote marks are not part of a name."""
     found = defaultdict(Counter)
     for f in data['fixtures']:
         if f.get('score'):
-            found[(f['event'], f['home'], f['away'])][tuple(f['score'])] += 1
+            found[(f['event'], *teams_of(f))][tuple(f['score'])] += 1
     return found
 
 
@@ -115,7 +121,7 @@ def protected_links(data):
     for f in data['fixtures']:
         for r in f.get('rubbers', []):
             m = matches.get(r.get('match'))
-            rows[(f['id'], r['row'], tuple(f.get('clubs', [])), tuple(r.get('players', [])),
+            rows[(f['id'], r['row'], teams_of(f), tuple(r.get('players', [])),
                   tuple(r['score']), r.get('status', 'played'), result_key(m) if m else None)] += 1
     return rows
 
@@ -273,7 +279,7 @@ def missing_from(data, pinned):
     have, rows, teams = results(data), ranking_rows(data), team_results(data)
     gone = [f'result {r}' for r in pinned['results'] if have[(r[0], r[1], r[2], tuple(r[3]))] == 0]
     gone += [f'ranking row {k}' for k, v in pinned['ranking_rows'] if not rows[(*k, *v)]]
-    gone += [f'team result {t}' for t in pinned['team_results'] if teams.get(tuple(t[:3]), {}).get(tuple(t[3]), 0) == 0]
+    gone += [f'team result {t}' for t in pinned['team_results'] if teams.get((t[0], *teams_of({'home': t[1], 'away': t[2]})), {}).get(tuple(t[3]), 0) == 0]
     return gone
 
 

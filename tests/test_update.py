@@ -103,6 +103,24 @@ class ChangeTests(unittest.TestCase):
             'added': 1, 'removed': 1, 'results': 2, 'sheet_links': 1, 'schedule_only': 1, 'teams_changed': 1,
             'scores_changed': 1})
 
+    def test_a_footnote_mark_is_not_another_team_but_a_withdrawn_result_is_counted(self):
+        row = {'home': 'A', 'away': 'B', 'score': None, 'sheet_url': '', 'schedule_note': '', 'deadline': ''}
+        shown = {**row, 'score': [5, 1], 'sheet_url': 'http://files.ping-pong.gr/s.jpg'}
+        for mark in (' *', ' **', '*', ' (-)', ' (*)'):
+            with self.subTest(mark=mark):
+                changes = lambda old, new: update.fixture_changes([{'id': 'f', **old}], [{'id': 'f', **new, 'away': 'B' + mark}])
+                self.assertEqual(changes(row, {**row, 'score': [5, 0]}), {'results': 1})
+                self.assertEqual(changes(row, row), {'schedule_only': 1})
+                self.assertEqual(changes(shown, shown), {'schedule_only': 1})
+                self.assertEqual(changes(shown, row), {'withdrawn': 1})
+                self.assertEqual(changes(shown, {**shown, 'sheet_url': ''}), {'withdrawn': 1})
+                # A reviewed decision voided it: the page need not wait again.
+                self.assertNotIn('withdrawn', changes(shown, {**row, 'status': 'void'}))
+        # A name that only contains a mark's characters, or another number, is another team.
+        for other in ('B 2', 'B-', 'B (2)', 'B * C'):
+            self.assertEqual(update.fixture_changes([{'id': 'f', **row}], [{'id': 'f', **row, 'away': other}]), {'teams_changed': 1})
+        self.assertEqual(update.fixture_changes([{'id': 'f', **shown}], []), {'removed': 1, 'withdrawn': 1})
+
     def test_a_stray_dash_after_a_team_is_not_part_of_its_name(self):
         html = league_page([('ΠΑΝΘΗΡΕΣ -', 'ΒΕΤΕΡΑΝΟΙ ΚΕΦΑΛΟΝΙΑΣ - ΙΘΑΚΗΣ', '3-1'), ('-', 'ΑΕΚ –', '')])
         rows = [(f['home'], f['away']) for f in collect.parse_fixture_tables(html, 's', LEAGUE, 'e')]
@@ -113,6 +131,7 @@ class ChangeTests(unittest.TestCase):
         fixture = {'id': 'f1', 'home': 'A', 'away': 'B', 'score': None}
         report = {'changes': [{'kind': 'page'}]}
         update.guard({**control, 'fixtures': [fixture]}, {**control, 'fixtures': [{**fixture, 'score': [5, 0]}]}, report, set())
+        update.guard({**control, 'fixtures': [fixture]}, {**control, 'fixtures': [{**fixture, 'away': 'B (*)'}]}, report, set())
         with self.assertRaisesRegex(update.Stop, 'positional'):
             update.guard({**control, 'fixtures': [fixture]}, {**control, 'fixtures': [{**fixture, 'away': 'C'}]}, report, set())
         with self.assertRaisesRegex(update.Stop, 'reviewed or unavailable'):
@@ -260,6 +279,37 @@ class CheckTests(unittest.TestCase):
         self.assertNotIn('changed teams.', text.splitlines()[-1])  # held rows are not in the totals
         update.hold(report, self.staging, self.cache)
         self.assertEqual((self.cache / 'held' / Path(page['held']).name).read_text(), self.site[LEAGUE])
+
+    def test_a_footnote_mark_goes_ahead_and_a_withdrawn_result_holds_the_page(self):
+        rows = [('ΑΚΤΩΡ', 'PLAYS7', '5-2'), ('ΠΡΟΟΔΟΣ', 'ΑΤΝ', '')]
+        self.site[LEAGUE] = league_page(rows)
+        path = collect.Cache(self.cache, offline=True).get(LEAGUE)[1]
+        path.write_text(self.site[LEAGUE])
+        self.site[LEAGUE] = league_page([rows[0], ('ΠΡΟΟΔΟΣ', 'ΑΤΝ (*)', '5-0 (α.α.)')])
+        page = next(c for c in self.check()['changes'] if c['url'] == LEAGUE)
+        self.assertNotIn('held', page)
+        self.assertEqual(page['fixtures'], {'results': 1})
+        self.site[LEAGUE] = league_page([('ΑΚΤΩΡ', 'PLAYS7 *', '-'), rows[1]])
+        report = self.check()
+        page = next(c for c in report['changes'] if c['url'] == LEAGUE)
+        self.assertTrue(page['held'])
+        self.assertNotIn(LEAGUE, {c['url'] for c in update.applicable(report)})
+        self.assertIn('(changed; held because 1 row(s) no longer show a published result or sheet; look at the page by hand)',
+                      update.describe(report))
+
+    def test_a_page_that_outgrew_its_reviewed_decision_is_held_and_the_rest_goes_ahead(self):
+        self.site[LEAGUE] = league_page([('ΑΚΤΩΡ', 'PLAYS7', '5-2'), ('ΠΡΟΟΔΟΣ', 'ΑΤΝ', '5-3')])
+        real = update.page_view
+        def view(path, url):
+            if url == LEAGUE and self.staging in path.parents:
+                raise update.DecisionNeedsReview(f'Fixture decision needs review: {url}')
+            return real(path, url)
+        with mock.patch.object(update, 'page_view', view):
+            report = self.check()
+        page = next(c for c in report['changes'] if c['url'] == LEAGUE)
+        self.assertTrue(page['held'])
+        self.assertIn('(changed; held because its reviewed decision no longer matches the page; look at the page by hand)',
+                      update.describe(report))
 
     def test_an_index_change_waits_for_a_workbook_that_could_not_be_fetched(self):
         new_book = BASE + 'uploads/5/7/2/5/5725823/rl_be_11-2026.xlsx'

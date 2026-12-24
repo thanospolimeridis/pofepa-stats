@@ -138,6 +138,12 @@ const table=r=>r.groups.map(g=>g.map(t=>[t.position,t.name,t.played,t.won,t.lost
     'The most printed spelling names the team, without its footnote mark');
   assert.equal(row(r,'ΑΕΚ 4').club,'c-ΑΕΚ_4');
 }
+{
+  // A mark in brackets is left out of the shown name too; a bracketed word is not.
+  const r=leagueStandings([fx('1η','PINGI','ΜΑΚΑΜΠΗ 2 (*)',[5,0]),fx('1η','ΠΑΝΘΕΟ','RED LIONS (-)',[5,0]),fx('2η','PINGI','SPIN (B)',[5,0])]);
+  const names=r.groups.flat().map(t=>t.name);
+  for(const name of ['ΜΑΚΑΜΠΗ 2','RED LIONS','SPIN (B)'])assert.ok(names.includes(name),name);
+}
 
 // Later phases: a restart that brings back teams already seen, or a play-off heading, ends the table.
 {

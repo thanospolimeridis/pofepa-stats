@@ -229,7 +229,7 @@
         links.set(key, new Set());
       }
       const t = teams.get(key);
-      const shown = printed.replace(/\s*\*+\s*$/, '').trim().replace(/\s+/g, ' ');
+      const shown = printed.replace(/\s*(?:\*+|\((?:\*+|[-–])\))\s*$/, '').trim().replace(/\s+/g, ' ');
       t.clubs.set(club, (t.clubs.get(club) || 0) + 1);
       t.names.set(shown, (t.names.get(shown) || 0) + 1);
       t.spellings.add(club);

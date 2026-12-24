@@ -91,6 +91,12 @@ class LostTests(unittest.TestCase):
         del self.after['fixtures'][1]
         self.assertIn('(now gone)', data_guard.lost(self.before, self.after)[0])
 
+    def test_a_footnote_mark_on_a_published_team_result_is_not_a_loss(self):
+        self.after['fixtures'][1]['away'] = 'ΑΤΝ (*)'
+        self.assertEqual(data_guard.lost(self.before, self.after), [])
+        self.after['fixtures'][1].update(score=None, status='scheduled')
+        self.assertIn('ΑΚΤΩΡ – ΑΤΝ 5-3 (now gone)', data_guard.lost(self.before, self.after)[0])
+
     def test_a_vanished_competition_is_listed_once(self):
         self.after['events'] = [e for e in self.after['events'] if e['id'] != 'e-now']
         self.after['fixtures'] = [f for f in self.after['fixtures'] if f['event'] != 'e-now']

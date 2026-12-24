@@ -295,6 +295,19 @@ def team_name(name):
     return stripped or name
 
 
+def unmarked(name):
+    """A team name without the footnote mark a page prints after it: *, **, (-), (*).
+
+    Pages add the mark in mid-season (a forfeit, an expulsion, a short line-up), so
+    the same team is printed both with and without it.
+    """
+    return re.sub(r'\s*(?:\*+|\((?:\*+|[-–])\))$', '', clean(name)) or name
+
+
+class DecisionNeedsReview(ValueError):
+    """A page changed what its entry in data/fixture-decisions.json was reviewed against."""
+
+
 RESULT_NOTE = re.compile(r'α\s*[./]\s*α|μηδ|αντικανονικ')
 MEDIA_LABEL = re.compile(r'[\[{(]\s*(?:pic|vid|video)[^\]})]*[\]})]|[\[{(]?\s*αφίσα\s*[\]})]?', re.I)
 
@@ -464,18 +477,18 @@ def apply_fixture_decisions(fixtures, url, soup):
     if not marked and not notice:  # an earlier edition, before the decision
         return
     if not notice or [f['id'] for f, _ in marked] != rule['fixtures']:
-        raise ValueError(f'Fixture decision needs review: {url}')
+        raise DecisionNeedsReview(f'Fixture decision needs review: {url}')
     for f, side in marked:
         f['source_text'] = {side: f[side]}
         f[side] = rule['team']
         f['administrative_status'] = rule['decision']
         if rule['decision'] == 'expelled':
             if f['score'] or f['sheet_url']:
-                raise ValueError(f"Unexpected result after expulsion: {f['id']}")
+                raise DecisionNeedsReview(f"Unexpected result after expulsion: {f['id']}")
             f['status'] = 'void'
             if prior := rule['prior'].get(f['id']):
                 if any(f[k] != prior[k] for k in ('home', 'away')):
-                    raise ValueError(f"Historical result no longer matches: {f['id']}")
+                    raise DecisionNeedsReview(f"Historical result no longer matches: {f['id']}")
                 f['original_result'] = prior
                 f['sheet_url'] = prior['sheet_url']
 

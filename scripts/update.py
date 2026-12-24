@@ -86,7 +86,8 @@ from bs4 import BeautifulSoup
 
 from catalog_delta import Conflict, merge, summary, unordered
 import data_guard
-from collect import (BASE, FETCH_ERRORS, RANKINGS, Cache, OverlayCache, SourceUnavailable, clean, parse_fixture_tables,
+from collect import (BASE, FETCH_ERRORS, RANKINGS, Cache, OverlayCache, SourceUnavailable, DecisionNeedsReview, clean,
+                     parse_fixture_tables, unmarked,
                      safe_url, sha, uid, write_atomic)
 from competition_regions import manifest, regional_links, write_manifest
 from dataset import load, save
@@ -147,10 +148,21 @@ def page_view(path, url):
     return {'title': title, 'fixtures': fixtures, 'skipped': skipped}
 
 
+def same_teams(a, b):
+    """The same two teams, whatever footnote marks the page prints after them."""
+    return all(unmarked(a[side]) == unmarked(b[side]) for side in ('home', 'away'))
+
+
 def fixture_changes(before, after):
-    """Counts of what changed on a competition page, by fixture id."""
+    """Counts of what changed on a competition page, by fixture id.
+
+    'withdrawn' counts rows that no longer show a score or a sheet link they had,
+    unless a reviewed decision (data/fixture-decisions.json) voided them.
+    """
     old, new = {f['id']: f for f in before}, {f['id']: f for f in after}
     counts = Counter(added=len(new.keys() - old.keys()), removed=len(old.keys() - new.keys()))
+    shown = lambda f: f.get('score') or f.get('sheet_url')
+    counts['withdrawn'] = sum(bool(shown(old[fid])) for fid in old.keys() - new.keys())
     for fid, fixture in new.items():
         previous = old.get(fid)
         if fixture['sheet_url'] and (previous is None or previous['sheet_url'] != fixture['sheet_url']):
@@ -158,8 +170,11 @@ def fixture_changes(before, after):
         if previous is None:
             counts['results'] += fixture['score'] is not None
             continue
-        if (previous['home'], previous['away']) != (fixture['home'], fixture['away']):
+        if not same_teams(previous, fixture):
             counts['teams_changed'] += 1
+        elif (fixture.get('status') != 'void'
+              and any(previous[k] and not fixture[k] for k in ('score', 'sheet_url'))):
+            counts['withdrawn'] += 1
         elif previous['score'] != fixture['score']:
             counts['results' if previous['score'] is None else 'scores_changed'] += 1
         elif previous != fixture and previous['sheet_url'] == fixture['sheet_url']:
@@ -398,15 +413,21 @@ def check(cache_dir, staging, newest_seasons=2, deep=False, catalog=None):
             old, new = cached(url), fetch(url)
             if new is None:
                 continue
-            after = page_view(new, url)
+            try:
+                after = page_view(new, url)
+            except DecisionNeedsReview as error:
+                change('page', url, f'{season} · {label}', old, season=season, fixtures={},
+                       needs_decision=str(error), held=new.name)
+                continue
             previous = page_view(old, url) if old else {'title': '', 'fixtures': [], 'skipped': []}
             if previous == after:
                 discard(new)
                 continue
             counts = fixture_changes(previous['fixtures'], after['fixtures'])
             # Fixture ids are positional: a row that now names other teams means
-            # rows moved. That page waits for a person; the rest goes ahead.
-            held = {'held': new.name} if counts.get('teams_changed') else {}
+            # rows moved. A withdrawn result is one readers have already seen.
+            # Such a page waits for a person; the rest goes ahead.
+            held = {'held': new.name} if counts.get('teams_changed') or counts.get('withdrawn') else {}
             change('page', url, f'{season} · {after["title"] or label}', old, season=season, fixtures=counts,
                    title_changed=bool(old) and previous['title'] != after['title'],
                    skipped_rounds=[len(previous['skipped']), len(after['skipped'])] if previous['skipped'] != after['skipped'] else None,
@@ -519,7 +540,7 @@ def withhold_for_reviews(report, overlay, old_books, books, catalog):
 
 FIXTURE_LABELS = {'results': 'new results', 'scores_changed': 'changed scores', 'sheet_links': 'new match-sheet links',
                   'schedule_only': 'schedule changes', 'added': 'new fixtures', 'removed': 'removed fixtures',
-                  'teams_changed': 'changed teams'}
+                  'teams_changed': 'changed teams', 'withdrawn': 'withdrawn results or sheets'}
 
 
 def counted(counts):
@@ -538,8 +559,12 @@ def describe(report):
                 totals.update(counts)
             parts = [counted(counts)] if counts else []
             if item.get('held'):
-                lines.append(f'  {item["label"]} (changed; held because {counts["teams_changed"]} fixture row(s) now '
-                             f'name other teams; look at the page by hand): {", ".join(parts)}')
+                why = [text for text in (
+                    counts.get('teams_changed') and f'{counts["teams_changed"]} fixture row(s) now name other teams',
+                    counts.get('withdrawn') and f'{counts["withdrawn"]} row(s) no longer show a published result or sheet',
+                    item.get('needs_decision') and 'its reviewed decision no longer matches the page') if text]
+                lines.append(f'  {item["label"]} (changed; held because {" and ".join(why)}; look at the page by hand)'
+                             + (f': {", ".join(parts)}' if parts else ''))
                 continue
             if item.get('skipped_rounds'):
                 parts.append('unaligned rounds {} -> {}'.format(*item['skipped_rounds']))
@@ -709,7 +734,7 @@ def guard(control, new, report, reviews):
         previous = old.get(fixture['id'])
         if previous is None:
             continue
-        if (previous['home'], previous['away']) != (fixture['home'], fixture['away']):
+        if not same_teams(previous, fixture):
             moved.append(f'{fixture["id"]}: {previous["home"]} – {previous["away"]} -> {fixture["home"]} – {fixture["away"]}')
         elif fixture['id'] in reviews and previous['score'] != fixture['score']:
             cited.append(f'{fixture["id"]}: {previous["score"]} -> {fixture["score"]}')
