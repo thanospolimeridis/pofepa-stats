@@ -5,6 +5,10 @@ adds a section when a release is cut, one line per commit since the release
 before it. See "Releases and versions" in the README. The sections headed
 "Prototype updates" were written by hand before releases were numbered.
 
+## 0.20.1 — 2026-12-28
+
+- Update data from the source site (2026-12-28)
+
 ## 0.20.0 — 2026-12-24
 
 - Keep doubles in a table of their own and show them on athlete and competition pages
