@@ -20,12 +20,12 @@
   },
   {
     "url": "http://files.ping-pong.gr/2026-2027/CUP-KMAK-ANEX-2026-27.pdf",
-    "sha256": "114fbfe7e7ba5d91611982586cfd26503905ddb676ae7e3d0fa5cb13c60a5143",
+    "sha256": "1a78108400173b44647fab6238c327312ebd441217a4093c9be411452f334d66",
     "pages": 2,
-    "reviewed_at": "2026-12-23",
+    "reviewed_at": "2026-12-30",
     "status": "results_imported",
-    "expected_fixtures": 17,
-    "fixture_digest": "e04f7cca9ecbff7faebf958245f33460b5b7596f32f2ca8d7c150872c609b774"
+    "expected_fixtures": 22,
+    "fixture_digest": "5ab54394b1606aa419cb732c3c492fc7480a205d0258bbdfd149de1a34748211"
   },
   {
     "url": "http://files.ping-pong.gr/2026-2027/CUP-DMAK-ANEX-2026-27.pdf",
